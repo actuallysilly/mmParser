@@ -671,6 +671,18 @@ ActiveModelStatus() {
         if _SlotOwnsName(cfg, A_Index, active)
             hits.Push(A_Index)
     if (hits.Length = 1) {
+        if !_AM_TabStillLit() {
+            ; The name was read off a tab that is no longer the lit one: you just
+            ; switched model and Screen Map has not re-read it yet (< 1 s). Refuse
+            ; rather than send the previous model's message into this chat.
+            LOG_Bail("model.resolve", "name mode: '" active "' was read off a tab that"
+                                    . " is no longer lit — model just changed, refusing")
+            if !LOG_HUSH {
+                ToolTip("Model tab just changed — press again in a moment")
+                SetTimer(() => ToolTip(), -1500)
+            }
+            return {no: 0, name: active, state: "none"}
+        }
         LOGV("model.resolve", "name mode: OCR read '" active "' → model " hits[1])
         return {no: hits[1], name: active, state: "ok"}
     }
@@ -687,6 +699,40 @@ ActiveModelStatus() {
                         . " Add it under [ActiveMap] File<n> or [ModelAliases] in"
                         . " mass_gui.cfg, or rename the model to match.")
     return {no: 0, name: active, state: "unknown"}
+}
+
+; ── the stale-name guard (Screen Map) ─────────────────────────────────────────
+;  Screen Map writes, beside the name, three screen pixels on the lit tab and the
+;  colour they had when the name was read ([detector] check = "x,y,RRGGBB;...").
+;  If the screen no longer shows those colours there, a different tab is lit and
+;  the name is stale. No check written (the old detector) = trust the name.
+;  Cached 150 ms: this is reached from #HotIf on every keystroke.
+_AM_TabStillLit() {
+    static lastT := 0, lastR := true
+    if (A_TickCount - lastT < 150)
+        return lastR
+    lastT := A_TickCount
+    check := ""
+    try check := Trim(IniRead(MMA_DETECTOR, "detector", "check", ""))
+    if (check = "")
+        return lastR := true
+    _dpi := DpiScope()
+    CoordMode "Pixel", "Screen"
+    for pt in StrSplit(check, ";") {
+        p := StrSplit(pt, ",")
+        if (p.Length != 3)
+            continue
+        try c := PixelGetColor(Integer(p[1]), Integer(p[2]))
+        catch
+            continue
+        want := Integer("0x" p[3])
+        got := Integer(c)
+        if (Abs((got >> 16 & 0xFF) - (want >> 16 & 0xFF)) > 18
+         || Abs((got >> 8 & 0xFF) - (want >> 8 & 0xFF)) > 18
+         || Abs((got & 0xFF) - (want & 0xFF)) > 18)
+            return lastR := false
+    }
+    return lastR := true
 }
 
 ; ── positional mode, resolved from the screen ────────────────────────────────

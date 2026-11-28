@@ -36,8 +36,9 @@ STOP_EVENT_NAME = "Global\\MMA.screenmap.stop"
 ERROR_ALREADY_EXISTS = 183
 
 TICK_S = 0.25           # window list + focus
-FOCUS_S = 1.0           # re-look at the window you're in
+FOCUS_S = 0.3           # re-look at the window you're in (the model file follows it)
 OTHER_S = 5.0           # re-look at the rest
+CRLF = "\r\n"            # ini line ending for detector_status.ini
 HEARTBEAT_S = 2.0       # rewrite "updated" so readers know the service is alive
 
 u32 = ctypes.windll.user32
@@ -144,6 +145,24 @@ class Map:
         if s != p.get("head_sig"):
             p["head_sig"] = s
             rec["fan"] = S.read_fan(rgb, meas)
+        # Three pixels on the lit tab's solid bottom edge, in SCREEN coordinates,
+        # with the colour they had when the name above was read. AHK checks them
+        # at the moment you press a sending key: if the lit tab moved since, the
+        # name is stale and the key refuses instead of sending the old model's
+        # mass (see _AM_TabStillLit in core/active_model.ahk).
+        at = regions.get("active_tab")
+        if at and at[2] > 6:
+            wx, wy = win["rect"][0], win["rect"][1]
+            y = round(at[3] * 0.925)
+            probes = []
+            for f in (0.25, 0.5, 0.75):
+                x = at[0] + round(at[2] * f)
+                if 0 <= y < rgb.shape[0] and 0 <= x < rgb.shape[1]:
+                    r_, g_, b_ = (int(v) for v in rgb[y, x])
+                    probes.append([wx + x, wy + y, f"{r_:02X}{g_:02X}{b_:02X}"])
+            rec["tab_probe"] = probes
+        else:
+            rec["tab_probe"] = []
         if rec["status"] == "ok" and not rec.get("model"):
             # Layout fine, name unreadable: tools that need the model must not guess.
             rec["model_status"] = "unsure"
@@ -160,6 +179,7 @@ class Map:
                 self.recs.pop(h)
                 self.priv.pop(h, None)
         fg = int(u32.GetForegroundWindow() or 0)
+        self.fg = fg
         if fg in alive:
             self.focus = fg
         for w in wins:
@@ -186,6 +206,33 @@ class Map:
             S.write_map(doc)
             self.last_written = body
             self.last_beat = now
+        self.publish_detector()
+
+    def publish_detector(self) -> None:
+        """detector_status.ini: what the sending keys read (core/active_model.ahk).
+        Screen Map owns it since 2026-11-28; the old AHK model detector stands
+        down while Screen Map is on. The model of the Infloww window IN FRONT, by
+        name, or blank when Infloww is not in front or the name is unsure."""
+        rec = self.recs.get(getattr(self, "fg", 0))
+        name, probes, tabs = "", [], 0
+        if rec and rec.get("status") == "ok" and rec.get("model_status") == "ok":
+            name = rec.get("model") or ""
+            probes = rec.get("tab_probe") or []
+            tabs = len(rec.get("tabs") or [])
+        check = ";".join(f"{x},{y},{c}" for x, y, c in probes)
+        body = CRLF.join(["[detector]", f"active_model={name}", "active_index=0",
+                            f"tab_count={tabs}", "active_x=-1", "source=screenmap",
+                            f"check={check}", ""])
+        if body == getattr(self, "last_detector", None):
+            return
+        try:
+            S.write_detector_status(body)
+            self.last_detector = body
+            if name != getattr(self, "last_name", None):
+                log(f"active model -> {name or '(none)'}")
+                self.last_name = name
+        except Exception as e:
+            log(f"detector_status not written: {e}")
 
 
 def run() -> None:

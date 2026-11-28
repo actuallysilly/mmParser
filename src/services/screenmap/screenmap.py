@@ -318,6 +318,19 @@ def read_fan(rgb: np.ndarray, m: Measured) -> dict:
 
 
 # ================================================================ the file ==
+DETECTOR_FILE = MMA_ROOT / "userdata" / "detector_status.ini"
+
+
+def write_detector_status(body: str) -> None:
+    """Atomic replace, UTF-16 with BOM: AHK's IniRead (GetPrivateProfileString)
+    reads that reliably, and a reader never sees a half-written file."""
+    tmp = DETECTOR_FILE.with_suffix(".ini.tmp")
+    with open(tmp, "w", encoding="utf-16", newline="") as f:   # body already has \r\n
+        f.write(body)
+    import os
+    os.replace(tmp, DETECTOR_FILE)
+
+
 def write_map(doc: dict) -> None:
     """Atomic: a reader never sees half a file."""
     MAP_FILE.parent.mkdir(parents=True, exist_ok=True)

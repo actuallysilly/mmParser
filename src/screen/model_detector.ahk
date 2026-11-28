@@ -30,6 +30,16 @@
 ; ============================================================================
 
 CFG    := MMA_CFG
+; Screen Map (services/screenmap) owns model detection since 2026-11-28: it
+; writes detector_status.ini by NAME for the window in front, with a stale-name
+; guard. Two writers would fight over the file, so this one stands down while
+; Screen Map is switched on, and only runs if you turn Screen Map off.
+if (Trim(IniRead(MMA_CFG, "Settings", "ScreenMap", "1")) = "1") {
+    LOGI("detector.boot", "Screen Map is on and owns model detection — the old"
+                        . " detector is not needed, exiting")
+    ExitApp 0
+}
+
 STATUS := MMA_DETECTOR
 
 ; LOG_IniInt throughout — see the note in mass/runtime.ahk. Every one of these is
