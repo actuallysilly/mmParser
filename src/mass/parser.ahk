@@ -164,15 +164,32 @@ PositionalGroups(filtered) {
     while fi < filtered.Length {
         fi++
         t := filtered[fi]
-        if RegExMatch(t, "^-{3,}$") {
+        if RegExMatch(t, "^-+$") {
             gatherStart := prevFenceEnd + 1
+            sawPpv := false
             gs := fi - 1
             while gs > prevFenceEnd {
                 if RegExMatch(filtered[gs], "i)^ppv") {
                     gatherStart := gs
+                    sawPpv := true
                     break
                 }
                 gs--
+            }
+            ; No `ppv` marker before it: the dashes are a SEPARATOR (Discord masses
+            ; end with `---`, or use it between parts), so they break the group like
+            ; a blank line and nothing more. Before 2026-11-28 a `---` here
+            ; gathered everything from the top into one fenced block, and the whole
+            ; mass went into the PPV. `-` and `--` lines were already harmless; any
+            ; run of dashes is treated the same now.
+            if (!sawPpv || StrLen(t) < 3) {
+                if cur.Length {
+                    groups.Push(cur)
+                    groupStart.Push(curStart)
+                    cur := [], curStart := 0
+                }
+                prevFenceEnd := fi
+                continue
             }
             while groups.Length && groupStart[groups.Length] >= gatherStart {
                 groups.Pop()
