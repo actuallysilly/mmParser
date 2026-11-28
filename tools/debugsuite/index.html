@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMA Debug Suite</title>
+<style>
+:root{--bg:#121316;--panel:#1b1c21;--panel2:#22242b;--ink:#e9e9ec;--mute:#9a9aa3;--line:#2c2d34;
+--acc:#a993ff;--ok:#3fcf97;--warn:#f0a93a;--bad:#ff7a7a;--blue:#6fa2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+header h1{font-size:16px;margin:0}
+nav{display:flex;gap:4px}
+nav button{background:none;border:1px solid transparent;color:var(--mute);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+.right{margin-left:auto;color:var(--mute);font-size:12.5px}
+main{padding:14px 16px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.card h2 small{color:var(--mute);font-weight:400}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.big{font-size:22px;font-weight:700}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button.b{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+button.b:hover{border-color:var(--acc)}
+button.b:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+select,input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+input[type=search]{flex:1 1 240px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 Consolas,"Cascadia Mono",monospace}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:calc(100vh - 170px);overflow:auto}
+.log div{font:12.5px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word;border-bottom:1px solid #1f2026;padding:1px 0}
+.lv-WARN,.lv-BAIL{color:var(--warn)}.lv-ERROR{color:var(--bad)}.lv-VERB{color:var(--mute)}.lv-BOOT,.lv-EXIT{color:var(--blue)}
+.shot img{max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.test{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.test pre{max-height:260px;overflow:auto;background:var(--panel2);padding:8px;border-radius:6px;margin-top:6px}
+details summary{cursor:pointer;color:var(--mute)}
+.hint{color:var(--mute);font-size:12.5px;margin:4px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>MMA Debug Suite</h1>
+  <nav>
+    <button data-tab="status" class="on">Status</button>
+    <button data-tab="logs">Logs</button>
+    <button data-tab="screens">Screens</button>
+    <button data-tab="tests">Tests &amp; usage</button>
+  </nav>
+  <span class="right" id="clock"></span>
+</header>
+<main>
+
+<section id="status" class="on">
+  <div class="grid">
+    <div class="card"><h2>Model detection <small id="smAge"></small></h2><div id="model"></div></div>
+    <div class="card"><h2>Restarts in the last hour <small>a growing number = a loop</small></h2><div id="restarts"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>Infloww windows (Screen Map)</h2><div id="windows"></div></div>
+  <div class="card" style="margin-top:12px"><h2>MMA processes <small id="cpuTotal"></small></h2><div id="procs"></div>
+    <p class="hint">CPU is % of the whole PC. Refreshes every 2 s.</p></div>
+</section>
+
+<section id="logs">
+  <div class="row">
+    <select id="logFile"></select>
+    <select id="logLv">
+      <option value="noverb">info and up</option>
+      <option value="">everything</option>
+      <option value="problems">problems only</option>
+    </select>
+    <input type="search" id="logQ" placeholder="filter: a tag, a word, a process…">
+    <select id="logN"><option>200</option><option selected>500</option><option>2000</option></select>
+    <button class="b" id="logGo">Refresh</button>
+    <label class="mute"><input type="checkbox" id="logAuto"> auto</label>
+  </div>
+  <div class="log" id="logBox"></div>
+</section>
+
+<section id="screens">
+  <div class="card"><h2>Open a screen tool</h2><div class="tools" id="tools"></div>
+    <p class="hint">Chat View shows the chat as the AI reads it; Ghost OCR draws what OCR read beside each message (open again to switch it off); OCR to clipboard is Ctrl+Shift+Win+R.</p></div>
+  <div class="card shot" style="margin-top:12px"><h2>What Screen Map measured <small>regions drawn on a fresh capture</small></h2>
+    <div class="row" id="shotBtns"></div>
+    <div id="shotBox" class="mute">Pick a window above.</div></div>
+</section>
+
+<section id="tests">
+  <div class="grid">
+    <div class="card"><h2>Self-tests <small>safe: none of them touch your settings</small></h2><div id="testList"></div>
+      <button class="b" id="runAll" style="margin-top:10px">Run all</button></div>
+    <div class="card"><h2>Usage <small>what you actually used</small></h2>
+      <div class="row"><select id="usDays"><option value="1">today</option><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+      <button class="b" id="usGo">Show</button></div>
+      <pre id="usage" class="mute">Press Show.</pre></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get = u => fetch(u).then(r => r.json());
+const post = (u, b) => fetch(u, {method:"POST", body: JSON.stringify(b)}).then(r => r.json());
+const fmtUp = s => s < 60 ? s + "s" : s < 3600 ? Math.floor(s/60) + "m" : Math.floor(s/3600) + "h" + String(Math.floor(s%3600/60)).padStart(2,"0");
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+  if (b.dataset.tab === "logs" && !$("#logBox").childElementCount) loadLog();
+});
+
+// ---------------------------------------------------------------- status --
+async function status() {
+  let d;
+  try { d = await get("/api/status"); } catch { return; }
+  $("#clock").textContent = "updated " + d.time;
+  $("#cpuTotal").textContent = "whole PC: " + Math.round(d.cpu_total) + "% CPU";
+  const sm = d.screenmap, det = sm.detector || {};
+  $("#smAge").textContent = sm.updated_ago == null ? "Screen Map not running?" :
+    (sm.updated_ago > 6 ? "Screen Map silent " + sm.updated_ago + " s — not running?" : "Screen Map alive");
+  const g = sm.guard || {};
+  const name = det.active_model;
+  $("#model").innerHTML = `
+    <div class="big ${name ? "ok" : "warn"}">${name ? esc(name) : "no model"}</div>
+    <p class="hint">${name ? "what the sending keys use right now" : "Infloww not in front, or the name is unsure — shared keys will do nothing"}</p>
+    <table><tr><th>written by</th><td>${esc(det.source || "old detector")}</td></tr>
+    <tr><th>stale-tab guard</th><td><span class="pill ${g.ok === true ? "ok" : g.ok === false ? "bad" : "warn"}">${esc(g.state)}</span></td></tr>
+    <tr><th>tabs on the strip</th><td>${esc(det.tab_count)}</td></tr></table>`;
+  $("#restarts").innerHTML = d.restarts.length ? "<table><tr><th>what</th><th class='num'>times</th></tr>" +
+    d.restarts.map(r => `<tr><td>${esc(r.what)}</td><td class="num ${r.count > 6 ? "bad" : r.count > 2 ? "warn" : ""}">${r.count}</td></tr>`).join("") + "</table>"
+    : "<span class='ok'>none — nothing is crash-looping</span>";
+  $("#windows").innerHTML = sm.windows.length ? "<table><tr><th>window</th><th>kind</th><th>layout</th><th>model</th><th>fan</th><th>scale</th></tr>" +
+    sm.windows.map(w => `<tr><td>${w.focus ? "▶ " : ""}${(w.hwnd >>> 0).toString(16)}</td><td>${esc(w.kind)}</td>
+      <td><span class="pill ${w.status === "ok" ? "ok" : "warn"}">${esc(w.status)}</span> ${esc(w.reason || "")}</td>
+      <td class="${w.model_status === "ok" ? "" : "warn"}">${esc(w.model || "—")}</td><td>${esc(w.fan || "")}</td><td>${esc(w.scale)}</td></tr>`).join("") + "</table>"
+    : "<span class='mute'>No Infloww windows open (or Screen Map is off).</span>";
+  shotButtons(sm.windows);
+  $("#procs").innerHTML = "<table><tr><th>process</th><th class='num'>CPU</th><th></th><th class='num'>memory</th><th class='num'>up</th><th class='num'>pid</th></tr>" +
+    d.processes.map(p => `<tr><td>${esc(p.name)}</td><td class="num ${p.cpu > 15 ? "bad" : p.cpu > 5 ? "warn" : ""}">${p.cpu}%</td>
+      <td><div class="bar"><i style="width:${Math.min(100, p.cpu * 4)}%"></i></div></td>
+      <td class="num">${p.mem} MB</td><td class="num">${fmtUp(p.up)}</td><td class="num mute">${p.pid}</td></tr>`).join("") + "</table>";
+}
+status(); setInterval(() => { if ($("#status").classList.contains("on")) status(); }, 2000);
+
+// ------------------------------------------------------------------ logs --
+async function loadFiles() {
+  const fs = await get("/api/logs");
+  $("#logFile").innerHTML = fs.map(f => `<option value="${esc(f.id)}">${esc(f.id)} (${Math.round(f.size/1024)} KB)</option>`).join("");
+}
+async function loadLog() {
+  const f = $("#logFile").value; if (!f) return;
+  const d = await get(`/api/log?f=${encodeURIComponent(f)}&n=${$("#logN").value}&q=${encodeURIComponent($("#logQ").value)}&lv=${$("#logLv").value}`);
+  $("#logBox").innerHTML = d.error ? `<div class="bad">${esc(d.error)}</div>` :
+    (d.lines.length ? d.lines.map(l => `<div class="lv-${l.lv}">${esc(l.t)}</div>`).join("") : "<div class='mute'>nothing matches</div>");
+}
+$("#logGo").onclick = loadLog; $("#logFile").onchange = loadLog; $("#logLv").onchange = loadLog; $("#logN").onchange = loadLog;
+let qT; $("#logQ").oninput = () => { clearTimeout(qT); qT = setTimeout(loadLog, 300); };
+setInterval(() => { if ($("#logAuto").checked && $("#logs").classList.contains("on")) loadLog(); }, 3000);
+loadFiles();
+
+// --------------------------------------------------------------- screens --
+let lastWins = "";
+function shotButtons(wins) {
+  const key = wins.map(w => w.hwnd).join(",");
+  if (key === lastWins) return; lastWins = key;
+  $("#shotBtns").innerHTML = wins.length ? wins.map(w => `<button class="b" data-h="${w.hwnd}">${esc(w.kind)} ${esc(w.model || "")} (${(w.hwnd >>> 0).toString(16)})</button>`).join("")
+    : "<span class='mute'>No Infloww windows.</span>";
+  $("#shotBtns").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("#shotBox").innerHTML = `<img src="/api/shot?hwnd=${b.dataset.h}&t=${Date.now()}" alt="capture with regions">`;
+  });
+}
+get("/api/meta").then(m => {
+  $("#tools").innerHTML = Object.entries(m.tools).map(([k, v]) => `<button class="b" data-t="${k}">${esc(v)}</button>`).join("");
+  $("#tools").querySelectorAll("button").forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await post("/api/launch", {tool: b.dataset.t});
+    b.disabled = false; b.textContent = r.ok ? "✓ " + r.started : "✗ " + (r.error || "failed");
+  });
+  $("#testList").innerHTML = Object.entries(m.tests).map(([k, v]) => `<div class="test" data-id="${k}">
+    <div style="flex:1"><b>${esc(v)}</b><div class="res mute">not run</div></div><button class="b">Run</button></div>`).join("");
+  $("#testList").querySelectorAll(".test").forEach(t => t.querySelector("button").onclick = () => runTest(t));
+});
+async function runTest(t) {
+  const btn = t.querySelector("button"), res = t.querySelector(".res");
+  btn.disabled = true; res.className = "res mute"; res.textContent = "running…";
+  const r = await post("/api/test", {id: t.dataset.id});
+  btn.disabled = false;
+  res.className = "res " + (r.ok ? "ok" : "bad");
+  res.innerHTML = `${r.ok ? "PASSED" : "FAILED"} in ${r.secs} s <details><summary>output</summary><pre>${esc(r.output)}</pre></details>`;
+}
+$("#runAll").onclick = async () => { for (const t of document.querySelectorAll(".test")) await runTest(t); };
+$("#usGo").onclick = async () => { $("#usage").textContent = "reading…"; const r = await get("/api/usage?days=" + $("#usDays").value); $("#usage").textContent = r.text; };
+</script>
+</body>
+</html>

@@ -152,6 +152,8 @@ TOOLS = [
     Tool("ghost", r"src\services\ocr\ghost.pyw", restart="never"),
     # OCR to clipboard: resident after the first press (gui.ocrClip signals it)
     Tool("ocrclip", r"src\services\ocr\ocrclip.pyw", restart="never"),
+    # one window for debugging: status, logs, screens, tests (tools/debugsuite)
+    Tool("debugsuite", r"tools\debugsuite\debugsuite.pyw", restart="never", show=1),
 ]
 TOOLS_BY_NAME = {t.name.lower(): t for t in TOOLS}
 

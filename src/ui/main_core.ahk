@@ -1171,6 +1171,7 @@ CORE_Arm() {
     ; The private clipboard history (hotstrings\clip_history.ahk).
     CLIP_Arm()
     HK_Bind("gui.ocrClip",        OcrClipGo)
+    HK_Bind("gui.debugSuite",     (*) => RUN_Open("debugsuite"))
 }
 
 ; ── the activity chart ────────────────────────────────────────────────────────
