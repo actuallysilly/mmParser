@@ -103,7 +103,7 @@ def main(argv=None) -> int:
         rows.append(rec)
 
     for hwnd, title in T._matching_windows("Infloww Messages"):
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         if rgb is None:
             continue
         m = S.measure(rgb, title)

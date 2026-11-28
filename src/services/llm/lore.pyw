@@ -144,7 +144,7 @@ class Win:
         self.hwnd, self.title = hwnd, title
 
     def grab(self):
-        rgb = T._pinger.print_window(self.hwnd)
+        rgb = T.WC.print_window(self.hwnd)
         if rgb is None:
             raise Stop("Infloww gave no pixels (minimised?)")
         layout = T.find_layout(rgb)
@@ -266,12 +266,12 @@ def identify(win: Win, rgb, layout, status) -> dict:
         end = time.time() + 2.5
         while time.time() < end and not found:
             time.sleep(0.25)
-            m = fanid.name_modal(T._pinger.print_window(win.hwnd))
+            m = fanid.name_modal(T.WC.print_window(win.hwnd))
             if m and m["handle"]:
                 found = m
     finally:
         for _ in range(3):                      # close it, whatever happened
-            if not fanid._modal_box(T._pinger.print_window(win.hwnd)):
+            if not fanid._modal_box(T.WC.print_window(win.hwnd)):
                 break
             win.esc()
             time.sleep(0.3)
@@ -605,7 +605,7 @@ def target_window() -> tuple[int, str] | None:
         if hwnd == fg:
             return hwnd, title
     for hwnd, title in wins:                     # a window with no chat list
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         lay = rgb is not None and T.find_layout(rgb)
         if lay and lay.region[0] < T.WORK_LIST_MIN_X:
             return hwnd, title
@@ -735,7 +735,7 @@ def dev(pages: int) -> int:
     fanstore._setting = lambda s, k, d="": str(tmp) if (s, k) == ("FanData", "Root") else d
     tgt = None
     for hwnd, title in T._matching_windows("Infloww Messages"):
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         lay = rgb is not None and T.find_layout(rgb)
         if lay and lay.region[0] < T.WORK_LIST_MIN_X and hwnd != u32.GetForegroundWindow():
             tgt = (hwnd, title)
@@ -781,7 +781,7 @@ def dev2(max_pages: int) -> int:
     T.A.set_dpi_aware()
     tgt = None
     for hwnd, title in T._matching_windows("Infloww Messages"):
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         if rgb is not None and T.find_layout(rgb):
             tgt = (hwnd, title)
             break

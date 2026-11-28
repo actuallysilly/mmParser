@@ -211,7 +211,6 @@ openTabFu3        := LOG_IniInt(CFG_FILE, "Settings", "OpenTabFu3", 0)
 openTabPpv        := LOG_IniInt(CFG_FILE, "Settings", "OpenTabPpv", 0)
 fastParseAutosave := LOG_IniInt(CFG_FILE, "Settings", "FastParseAutosave", 0)
 autoRestart       := LOG_IniInt(CFG_FILE, "Settings", "AutoRestart", 0)
-pinger            := LOG_IniInt(CFG_FILE, "Settings", "Pinger", 0)
 statsOverlay      := LOG_IniInt(CFG_FILE, "Settings", "StatsOverlay", 0)
 startupScripts    := []
 for _s in StrSplit(IniRead(CFG_FILE, "Settings", "StartupScripts", "general.ahk"), ",")

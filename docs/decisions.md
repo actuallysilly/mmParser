@@ -874,6 +874,15 @@ happened. `tools/test/activity_test.ahk` is mostly about that one rule.
 
 ## 9. The branch builder: a tree that compiles into a mass
 
+> **Discontinued 2026-11-28.** In Silly's words: "There was a GUI feature named Branch
+> builder that got discontinued for not working, the idea was to build branches in a gui,
+> this idea could be revisited sometime." Removed: `src/branch/tree.ahk`,
+> `src/ui/branch_window.ahk`, `src/ui/webview/branch_builder.html`, the `gui.branchBuilder`
+> key and the `branchBuilder` feature switch. The code is in git history (tag
+> `fallback-public-final`). Branch *variants* in masses (`::name`) still exist. The design
+> notes below are kept for whoever revisits the idea.
+
+
 `docs/proposals/branching.md` asked for a web editor that draws conversation flows —
 "fu1→resp1→fu2→resp2 … kind of like git?" — and said parsing it back was part 2 of the
 problem. **There is no part 2**, and the reason is one sentence:

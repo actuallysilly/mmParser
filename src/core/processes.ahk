@@ -340,12 +340,6 @@ SVC_Def("automation", "python", MMA_SRC "\services\automation\automation.py",
                  . "[automation] hotkeys ({key} and friends) are the only thing "
                  . "that needs it."})
 
-SVC_Def("pinger", "python", MMA_SRC "\services\pinger\pinger.pyw",
-        "proc.pinger", "the pinger",
-        {event: "Global\MMA.pinger.stop",
-         needText: "The unread pinger needs Python, which isn't installed.`n`n"
-                 . "Run install.bat to set it up."})
-
 SVC_Def("typelog", "python", MMA_SRC "\services\typelog\typelog.pyw",
         "proc.typelog", "the typelog recorder",
         {event: "Global\MMA.typelog.stop",

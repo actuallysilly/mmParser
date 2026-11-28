@@ -339,7 +339,7 @@ def selftest() -> int:
 
 def live() -> int:
     for hwnd, title in T._matching_windows("Infloww Messages"):
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         if rgb is None:
             print(hwnd, title, "minimised")
             continue

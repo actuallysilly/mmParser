@@ -154,8 +154,8 @@ def scan_modals(fans) -> None:
     """Hand every Infloww window's frame to the fan recorder's modal reader."""
     try:
         for hwnd, _t in T._matching_windows(T.A.TARGET_TITLE):
-            if not T._pinger.u32.IsIconic(hwnd):
-                fans.on_frame(T._pinger.print_window(hwnd))
+            if not T.WC.u32.IsIconic(hwnd):
+                fans.on_frame(T.WC.print_window(hwnd))
     except Exception as e:
         log(f"fan recorder modal failed: {e.__class__.__name__}: {e}")
 

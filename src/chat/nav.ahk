@@ -68,7 +68,6 @@ NavBind() {
     HK_Bind("nav.clickPpv",    ClickPpv)
 
     HK_Bind("chat.captureEnter",    CaptureEnter)
-    HK_Bind("util.afkClick",        AfkClick)
     HK_Bind("util.recoverMsg",      RecoverLastMsg)
     HK_Bind("util.clickSecondGrey", ClickSecondGrey)
     HK_Bind("util.fixGrammarCasual", FixGrammarCasual)

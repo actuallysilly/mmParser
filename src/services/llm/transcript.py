@@ -104,16 +104,13 @@ if str(_AUTOMATION) not in sys.path:
 
 import automation as A  # noqa: E402
 
-# The pinger already solved capturing this window WITHOUT stealing it, which
-# matters more here than anywhere else in MMA: the drafter fires while you are
-# working in Infloww. automation.py's require_window() demands the FOREGROUND
-# window and grabs the screen at its rect — that reads whatever is on top, so it
-# would have to pull focus to be correct. PrintWindow reads the window's own
-# surface while it is covered. pinger.pyw is a .pyw, so it loads by path.
-_PINGER = Path(__file__).resolve().parent.parent / "pinger" / "pinger.pyw"
-_spec = _importlib.spec_from_file_location("mma_pinger", _PINGER)
-_pinger = _importlib.module_from_spec(_spec)
-_spec.loader.exec_module(_pinger)
+# Capture this window WITHOUT stealing it, which matters more here than anywhere
+# else in MMA: the drafter fires while you are working in Infloww. automation.py's
+# require_window() demands the FOREGROUND window and grabs the screen at its rect,
+# which reads whatever is on top. PrintWindow reads the window's own surface while
+# it is covered. (Lived in the old pinger until 2026-11-28; now capture/wincap.py.)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "capture"))
+import wincap as WC  # noqa: E402
 
 # The size UI-ELEMENT-MAP.md was measured at. The reader no longer depends on
 # it — see find_layout() — but it is still what the offsets below were taken from.
@@ -315,16 +312,16 @@ def tidy(text: str) -> tuple[str, str]:
 # ------------------------------------------------------------------ capture --
 def _matching_windows(title: str) -> list[tuple[int, str]]:
     """Every visible top-level window whose title contains `title`, in Z order."""
-    u32 = _pinger.u32
+    u32 = WC.u32
     found = []
 
-    @_pinger.ctypes.WINFUNCTYPE(_pinger.ctypes.c_bool, _pinger.wintypes.HWND,
-                                _pinger.wintypes.LPARAM)
+    @WC.ctypes.WINFUNCTYPE(WC.ctypes.c_bool, WC.wintypes.HWND,
+                                WC.wintypes.LPARAM)
     def cb(hwnd, _):
         if u32.IsWindowVisible(hwnd):
             n = u32.GetWindowTextLengthW(hwnd)
             if n:
-                buf = _pinger.ctypes.create_unicode_buffer(n + 1)
+                buf = WC.ctypes.create_unicode_buffer(n + 1)
                 u32.GetWindowTextW(hwnd, buf, n + 1)
                 if title.lower() in buf.value.lower():
                     found.append((hwnd, buf.value))
@@ -355,7 +352,7 @@ def capture_conversation() -> tuple[np.ndarray, Layout, str]:
     # WORK window (the one with the list) wins; a harvest window only if alone.
     spare = None
     for hwnd, title in wins:
-        rgb = None if _pinger.u32.IsIconic(hwnd) else _pinger.print_window(hwnd)
+        rgb = None if WC.u32.IsIconic(hwnd) else WC.print_window(hwnd)
         if rgb is None:
             minimised += 1              # no surface to read
             continue
@@ -401,11 +398,11 @@ def thumb_diff(a: np.ndarray, b: np.ndarray) -> float:
 
 def capture(force: bool = False) -> np.ndarray:
     """Infloww own pixels, without taking focus. Raises if it cannot be read."""
-    hwnd, title = _pinger.find_window(A.TARGET_TITLE)
+    hwnd, title = WC.find_window(A.TARGET_TITLE)
     if not hwnd:
         raise A.WindowNotReady(
             f"no visible window matching {A.TARGET_TITLE!r} — is Infloww open?")
-    rgb = _pinger.print_window(hwnd)
+    rgb = WC.print_window(hwnd)
     if rgb is None:
         # PrintWindow reads a covered window, but a MINIMISED one has no surface
         # at all — the pinger own known limitation, and the same answer applies:

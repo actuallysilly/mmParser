@@ -359,9 +359,8 @@ HK_Def("seq.mmGather",       "MM Gatherer: save every mass in this channel (agai
 ;                          ready to assign in the Hotkeys GUI.
 
 HK_Section("util", "Utilities")
-HK_Def("util.afkClick",        "AFK click cycle",            , "engine.ahk")
 HK_Def("util.recoverMsg",      "Recover last typed message", , "engine.ahk")
-HK_Def("util.clickSecondGrey", "Click 2nd grey icon",        , "engine.ahk")
+HK_Def("util.clickSecondGrey", "Click 2nd grey icon (composer test; no key: F24 sends PPV)", , "engine.ahk")
 ; Rewrites the message box through the local model (chat/grammar.ahk).
 HK_Def("util.fixGrammarCasual", "Fix grammar — casual",      , "engine.ahk")
 HK_Def("util.fixGrammarAlice",  "Fix grammar — Alice (British English)", , "engine.ahk")
@@ -397,7 +396,6 @@ HK_Def("gui.toggleReplyBox", "Toggle reply timers",          "replyBox",    "rep
 HK_Def("gui.timer",          "Timer window",                 ,             "timer.ahk")
 HK_Def("gui.timerToggle",    "Timer start/stop (no window)", ,             "timer.ahk")
 HK_Def("gui.activity",       "Activity chart (typing stats)", ,            "tracker.ahk")
-HK_Def("gui.branchBuilder",  "Branch builder (draw a conversation)", ,     "main_window.ahk")
 HK_Def("gui.chatSim",        "Chat simulator (write a mass in context)", , "main_window.ahk")
 HK_Def("gui.actions",        "Actions menu (what can I do?)", ,             "actions_menu.ahk")
 ; The quick menu is bound in a MESSAGE script, not in the GUI — it sends a
@@ -452,9 +450,7 @@ HK_Section("typelog", "Typelog (typelog.pyw)")
 HK_Def("typelog.pause", "Pause / resume recording", , "typelog.pyw")
 
 HK_Section("general", "General")
-HK_Def("general.openFast",    "Open-fast pitch",     , "general.ahk")
-HK_Def("general.openAndRate", "Open-and-rate pitch", , "general.ahk")
-HK_Def("general.antiCc",      "Type a random 199.00-200.00 amount", , "general.ahk")
+HK_Def("general.antiCc",      "Auto anti-CC: type a random 199.00-200.00 amount (also __acc)", , "general.ahk")
 
 ; No per-account sections. There was an [aliw] one holding seven keys, each firing
 ; a function in acc\ALIW.ahk that did nothing but send a canned message — a

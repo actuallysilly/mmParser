@@ -305,10 +305,6 @@ autoRestart       := LOG_IniInt(CFG_FILE, "Settings", "AutoRestart", 0)
 ; shown in the Hotkeys GUI, so if the listener isn't up they'd look bound but do
 ; nothing. Declared as a service in core\processes.ahk; started by SVC_Launch.
 automationListener := LOG_IniInt(CFG_FILE, "Settings", "AutomationListener", 1)
-; The pinger (src\services\pinger\pinger.pyw) beeps when an Infloww fan tab goes
-; unread. Off by default — it makes noise, so it should be an opt-in. Declared as
-; a service in core\processes.ahk.
-pinger            := LOG_IniInt(CFG_FILE, "Settings", "Pinger", 0)
 ; The model detector (model_detector.ahk) reads the active Infloww tab's name and
 ; writes it to detector_status.ini, so one set of f1/f2/f3 keys serves whichever
 ; model is on screen. Off by default. Declared as a service in core\processes.ahk.

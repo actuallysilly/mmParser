@@ -215,10 +215,6 @@ FEAT_Def("ocrGrab",      "OcrGrab",      "Add hotstring with OCR",            "1
 ; anything that puts pixels on top of the strip MMA also scans deserves an off
 ; switch that is one click away.
 FEAT_Def("tabMarks",     "TabMarks",     "Tab bars (dividers on the strip)",  "1", "Tools")
-; Draws a conversation as a tree and compiles it back into an ordinary mass —
-; see src/branch/tree.ahk. On by default: it writes nothing until you press Save,
-; it starts no background process, and it is only reachable from a key you press.
-FEAT_Def("branchBuilder", "BranchBuilder", "Branch builder (draw a conversation)", "1", "Tools")
 ; The chat simulator draws a mass as the conversation it becomes, and lets you
 ; write it from inside that. Its own switch rather than riding the branch
 ; builder's: they are both "a window that makes a mass" and they answer
@@ -277,7 +273,6 @@ FEAT_Def("replyBox",      "ReplyBox",           "Reply timers (box rows kept wai
 ; (gui.timerToggle). On by default: asked for. See src/timer/timer.ahk.
 FEAT_Def("timer",         "TimerTool",          "Timer (countdown, beep, repeat)",     "1", "Screen helpers")
 FEAT_Def("automation",    "AutomationListener", "Automation hotkeys (needs Python)",   "1", "Screen helpers")
-FEAT_Def("pinger",        "Pinger",             "Unread pinger (needs Python)",        "0", "Screen helpers")
 ; The Screen Map (docs/proposals/layout-layer.html): which Infloww window is which
 ; and where everything is in each, for every tool that reads or clicks Infloww.
 ; On by default: tools moved onto it refuse to act without it. Only looks at the
@@ -373,7 +368,6 @@ global FEAT_HOTKEY_MAP := Map(
     "gui.toggleStats",    "statsOverlay",
     "gui.timer",          "timer",          ; gui.timer and gui.timerToggle
     "gui.activity",       "activity",
-    "gui.branchBuilder",  "branchBuilder",
     "gui.chatSim",        "chatSim",
     "gui.ocrGrab",        "ocrGrab",
     "gui.addHotkeyGrab",  "ocrGrab",

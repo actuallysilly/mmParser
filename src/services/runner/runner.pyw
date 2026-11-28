@@ -129,8 +129,6 @@ TOOLS = [
     # which Infloww window is which + where everything is in each (layout-layer.html)
     Tool("screenMap", r"src\services\screenmap\screenmap.pyw", ("--listen",),
          "Global\\MMA.screenmap.stop"),
-    Tool("pinger", r"src\services\pinger\pinger.pyw", ("--listen",),
-         "Global\\MMA.pinger.stop"),
     Tool("typelog", r"src\services\typelog\typelog.pyw", ("--listen",),
          "Global\\MMA.typelog.stop"),
     # Its .venv holds the CUDA torch the LM predictor needs; no .venv = system Python

@@ -106,7 +106,7 @@ class Map:
         if win["minimised"]:
             rec.update(status="unsure", reason="that Infloww window is minimised")
             return
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         if rgb is None:
             rec.update(status="unsure", reason="that Infloww window gave a blank picture")
             return

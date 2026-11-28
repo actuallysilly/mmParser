@@ -159,9 +159,9 @@ def grab() -> np.ndarray | None:
     import transcript as T
     first = None
     for hwnd, _title in T._matching_windows(T.A.TARGET_TITLE):
-        if T._pinger.u32.IsIconic(hwnd):
+        if T.WC.u32.IsIconic(hwnd):
             continue
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         if rgb is None:
             continue
         # The Unread pill is in the chat list, which only the WORK window has; a

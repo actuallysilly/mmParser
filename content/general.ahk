@@ -218,21 +218,23 @@
     snd("oh you came to of to look at my eyes?")
 }
 
-OpenFast()
+; The two pitches used to be functions on [general] keys ("hotstrings wearing
+; hotkeys"). Since 2026-11-28 they are plain hotstrings; their keys moved to
+; [hotstring] in hotkeys.ini. SendText, not snd(): they type without sending,
+; exactly as before.
+; @added 2026-11-28
+:*:..openfast::
 {
     SendText("open this fast if you want me to spoil you with extra explicit freebies 🖤 ^")
 }
 
-OpenAndRate()
+; @added 2026-11-28
+:*:..openrate::
 {
     SendText("you will open that fast and tell me im the most beautiful girl in the world, after than ur gonna send me ur cock so i can rate it")
 }
 
-; keys live in hotkeys.ini under [general]
-HK_Bind("general.openFast",    OpenFast)
-HK_Bind("general.openAndRate", OpenAndRate)
-
-; ── antiCC ────────────────────────────────────────────────────────────────────
+; ── auto anti-CC ────────────────────────────────────────────────────────────────────
 ; Types a random amount in 199.00-200.00, two decimals, so the figure is never
 ; the same twice.
 ;
@@ -262,6 +264,13 @@ AntiCc()
 }
 
 HK_Bind("general.antiCc", AntiCc)
+
+; Auto anti-CC as a typed trigger too (Silly, 2026-11-28: "TOP LEVEL FEATURE, I need
+; it every day"). Same amount as the key.
+:*:__acc::
+{
+    AntiCc()
+}
 
 ; ── __randprice ───────────────────────────────────────────────────────────────
 ; Same idea as antiCc as a hotstring, over 198.00-200.00: "__randprice" -> "198.47".

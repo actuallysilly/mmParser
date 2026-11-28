@@ -1098,27 +1098,7 @@ _BroadcastWallet(val) {
     HK_Broadcast(MMA_MSG_WALLET_FU3, val)
 }
 
-; The branch builder is its own process, like the archive viewer is not — it
-; carries a WebView2 and a whole document model, and starting it in here would
-; put Edge inside the window that must never be slow to open. Raised rather than
-; relaunched when it is already up, so a second press does not throw away the
-; canvas you were looking at.
-OpenBranchBuilder(*) {
-    win := MMA_SRC "\ui\branch_window.ahk"
-    if !FileExist(win) {
-        LOGE("gui.branch", "branch_window.ahk is missing — the branch builder"
-                         . " cannot open", win)
-        return
-    }
-    if WinExist("MMA Branch builder ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Branch builder ahk_class AutoHotkeyGUI")
-        return
-    }
-    LOGI("gui.branch", "opening the branch builder")
-    LOG_Try("gui.branch", "Run branch_window.ahk", () => Run(win))
-}
-
-; The chat simulator, on the same terms as the branch builder above: its own
+; The chat simulator: its own
 ; process because it carries a WebView2, and raised rather than relaunched when
 ; it is already up, so a second press does not throw away the fan lines you were
 ; part way through writing.
@@ -1172,7 +1152,6 @@ CORE_Arm() {
     ; Keys live in hotkeys.ini under [gui].
     HK_Bind("gui.addHotkeyGrab",  AddHotkeyGrab)
     HK_Bind("gui.ocrGrab",        OcrGrab)
-    HK_Bind("gui.branchBuilder",  OpenBranchBuilder)
     HK_Bind("gui.chatSim",        OpenChatSim)
     HK_Bind("gui.help",           CORE_OpenHelp)
     ; The private clipboard history (hotstrings\clip_history.ahk).

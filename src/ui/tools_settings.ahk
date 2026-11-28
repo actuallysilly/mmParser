@@ -90,8 +90,6 @@ TW_Sections() {
          desc: "A coloured border round any unread conversation that has waited too long."},
         {id: "timer", label: "Timer", draw: "",
          desc: "A countdown that beeps and can repeat. One key opens its window, the other starts and stops it with no window."},
-        {id: "pinger", label: "Unread pinger", draw: "",
-         desc: "Beeps when an Infloww tab goes unread."},
         {id: "automation", label: "Automation hotkeys", draw: "",
          desc: "Serves the [automation] keys — sales tally, unsend and the rest. Keys are in Settings ▸ Hotkeys."},
 
@@ -116,8 +114,6 @@ TW_Sections() {
          desc: "Drag a box on screen; its text opens in Add hotstring."},
         {id: "tabMarks", label: "Tab bars", draw: "",
          desc: "Draws dividers between the tabs on the Infloww strip."},
-        {id: "branchBuilder", label: "Branch builder", draw: "DrawBranchBuilder",
-         desc: "Draw a conversation as a tree of follow-ups."},
         {id: "chatSim", label: "Chat simulator", draw: "DrawChatSim",
          desc: "Write a mass while seeing it as a chat."},
         {id: "calc", label: "Payout calculator", draw: "DrawCalc",
@@ -348,10 +344,6 @@ class ToolsWindow {
 
     DrawHotstrings(g, x, y, w) {
         return this.Buttons(g, x, y, [["Open the manager", OpenHotstrings]])
-    }
-
-    DrawBranchBuilder(g, x, y, w) {
-        return this.Buttons(g, x, y, [["Open", OpenBranchBuilder, 100]])
     }
 
     DrawCalc(g, x, y, w) {

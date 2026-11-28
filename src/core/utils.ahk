@@ -1304,63 +1304,12 @@ Unread() {
 
 
 
-; AFK
-
+; AFK — removed 2026-11-28 (Silly: "deprecated fully"). AfkClick clicked fixed
+; screen positions, and a CheckAFK timer ran every second in EVERY script that
+; includes this file, starting a click loop on an unset variable after 1 min idle.
+; The idea is being reworked in Python (idle-proof trivial actions, unread count,
+; important-fan alert). This top-level CoordMode stays: code below relies on it.
 CoordMode "Mouse", "Window"
-
-; Bound once, by 1_mass.ahk. It used to be a bare ^p:: here in utils.ahk, which
-; every including script re-registered — so one press fired it once per running
-; script.
-AfkClick() {
-    MouseMove 347, 208, 0
-    Click
-    Sleep(200)
-    MouseMove 231, 352, 0
-    Sleep(50)
-    Click
-}
-
-GoAfk(){
-    
-    while(afk){
-        MouseMove 347, 208, 0
-        Click
-        Sleep(200)
-        MouseMove 231, 352, 0
-        Sleep(50)
-        Click
-        Sleep(50)
-        MouseMove 711, 481, 0
-        Sleep(clearInterval)
-    }
-}
-
-::_afk::{
-
-   global afk
-   afk := true
-   goAfk()
-}
-
-::_offafk::{
-    global afk
-    afk := false
-}
-
-SetTimer(CheckAFK, 1000) ; cheque every 1 second
-
-CheckAFK() {
-    static afkTriggered := false  ; persistent state (like a private field)
-
-    if (A_TimeIdle > 60000) {      ; 60,000 ms = 1 minute
-        if (!afkTriggered) {
-            afkTriggered := true
-            goAfk()
-        }
-    } else {
-        afkTriggered := false      ; reset when user becomes active again
-    }
-}
 
 ; Finds the nth occurrence of a color in a screen area.
 ; Returns [x, y] or false if fewer than n matches found.

@@ -193,7 +193,7 @@ def preview(out: str, any_window: bool) -> int:
     SM_dpi()
     wins = T._matching_windows("Infloww Messages")
     for hwnd, title in wins:
-        rgb = T._pinger.print_window(hwnd)
+        rgb = T.WC.print_window(hwnd)
         if rgb is None:
             continue
         data = read_window(rgb)
@@ -275,7 +275,7 @@ class Ghost:
                     self.q.put(("hide", None))
                     prev, still, last_key = None, 0, None
                     continue
-                rgb = T._pinger.print_window(fg)
+                rgb = T.WC.print_window(fg)
                 if rgb is None:
                     self.q.put(("hide", None))
                     continue
