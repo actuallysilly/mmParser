@@ -370,6 +370,7 @@ global FEAT_HOTKEY_MAP := Map(
     "gui.activity",       "activity",
     "gui.chatSim",        "chatSim",
     "gui.ocrGrab",        "ocrGrab",
+    "gui.ocrClip",        "ocrGrab",
     "gui.addHotkeyGrab",  "ocrGrab",
     "marks.",             "tabMarks",
     "recorder.",          "recorder",

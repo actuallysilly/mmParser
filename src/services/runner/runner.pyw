@@ -150,6 +150,8 @@ TOOLS = [
     Tool("lore", r"src\services\llm\lore.pyw", restart="never"),
     # Ghost-OCR: what MMA read, drawn beside each message (toggle: run it again)
     Tool("ghost", r"src\services\ocr\ghost.pyw", restart="never"),
+    # OCR to clipboard: resident after the first press (gui.ocrClip signals it)
+    Tool("ocrclip", r"src\services\ocr\ocrclip.pyw", restart="never"),
 ]
 TOOLS_BY_NAME = {t.name.lower(): t for t in TOOLS}
 

@@ -1098,6 +1098,20 @@ _BroadcastWallet(val) {
     HK_Broadcast(MMA_MSG_WALLET_FU3, val)
 }
 
+; OCR to clipboard (services\ocr\ocrclip.pyw). It stays resident after the first
+; press, so a press only has to signal it: set its GO event if it is up, start it
+; otherwise (a fresh start picks straight away).
+OcrClipGo(*) {
+    h := DllCall("OpenEvent", "uint", 0x0002, "int", 0, "str", "Global\MMA.ocrclip.go", "ptr")
+    if h {
+        DllCall("SetEvent", "ptr", h)
+        DllCall("CloseHandle", "ptr", h)
+        return
+    }
+    if !RUN_Open("ocrclip")
+        LOGE("gui.ocrclip", "OCR to clipboard needs Python; nothing started")
+}
+
 ; The chat simulator: its own
 ; process because it carries a WebView2, and raised rather than relaunched when
 ; it is already up, so a second press does not throw away the fan lines you were
@@ -1156,6 +1170,7 @@ CORE_Arm() {
     HK_Bind("gui.help",           CORE_OpenHelp)
     ; The private clipboard history (hotstrings\clip_history.ahk).
     CLIP_Arm()
+    HK_Bind("gui.ocrClip",        OcrClipGo)
 }
 
 ; ── the activity chart ────────────────────────────────────────────────────────
