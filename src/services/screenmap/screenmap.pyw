@@ -36,7 +36,11 @@ STOP_EVENT_NAME = "Global\\MMA.screenmap.stop"
 ERROR_ALREADY_EXISTS = 183
 
 TICK_S = 0.25           # window list + focus
-FOCUS_S = 0.3           # re-look at the window you're in (the model file follows it)
+FOCUS_S = 1.0           # re-look at the window you're in (full PrintWindow)
+# PrintWindow makes Chromium redraw the whole window (~50 ms + GPU), so it is NOT
+# done fast: 0.3 s made the PC wheeze (2026-11-28). Instead every tick takes a
+# ~7 ms screen grab of just the tab strip of the window in front, and looks
+# properly only when that changed (you switched model tab).
 OTHER_S = 5.0           # re-look at the rest
 CRLF = "\r\n"            # ini line ending for detector_status.ini
 HEARTBEAT_S = 2.0       # rewrite "updated" so readers know the service is alive
@@ -169,6 +173,21 @@ class Map:
         else:
             rec["model_status"] = "ok"
 
+    def strip_changed(self, win: dict, rec: dict, p: dict) -> bool:
+        """Cheap on-screen check of the tab strip of the window in front."""
+        strip = (rec.get("regions") or {}).get("strip")
+        if not strip or win.get("minimised"):
+            return False
+        wx, wy = win["rect"][0], win["rect"][1]
+        x, y, w, h = strip
+        px = T.WC.grab_screen(wx + x, wy + y, w, h)
+        if px is None:
+            return False
+        sig = hashlib.md5((px[::2, ::2] // 16).tobytes()).hexdigest()[:12]
+        changed = p.get("fast_sig") not in (None, sig)
+        p["fast_sig"] = sig
+        return changed
+
     def tick(self, force: bool = False) -> None:
         now = time.time()
         wins = infloww_windows()
@@ -189,6 +208,8 @@ class Map:
             if h == fg:
                 self.recs.setdefault(h, {"hwnd": h, "last_focus": 0})["last_focus"] = round(now, 2)
             due = FOCUS_S if h == fg else OTHER_S
+            if h == fg and rec is not None and self.strip_changed(w, rec, p):
+                due = 0
             if (force or rec is None or rec.get("rect") != w["rect"]
                     or now - p.get("looked", 0) >= due):
                 try:

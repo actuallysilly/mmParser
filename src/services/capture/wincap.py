@@ -105,3 +105,35 @@ def print_window(hwnd) -> "np.ndarray | None":
         if mem:
             g32.DeleteDC(mem)
         u32.ReleaseDC(hwnd, hdc)
+
+
+def grab_screen(x: int, y: int, w: int, h: int) -> "np.ndarray | None":
+    """What is ON SCREEN in that rectangle (screen px), RGB. Unlike print_window
+    this does not ask the window to redraw itself, so it costs ~1 ms and no GPU:
+    the cheap way to watch a small area of a window that is in front."""
+    if w <= 0 or h <= 0:
+        return None
+    sdc = u32.GetDC(0)
+    if not sdc:
+        return None
+    mem = bmp = None
+    try:
+        mem = g32.CreateCompatibleDC(sdc)
+        bmp = g32.CreateCompatibleBitmap(sdc, w, h)
+        g32.SelectObject(mem, bmp)
+        if not g32.BitBlt(mem, 0, 0, w, h, sdc, x, y, 0x00CC0020):     # SRCCOPY
+            return None
+        bi = _BITMAPINFOHEADER()
+        bi.biSize = ctypes.sizeof(_BITMAPINFOHEADER)
+        bi.biWidth, bi.biHeight = w, -h
+        bi.biPlanes, bi.biBitCount = 1, 32
+        buf = ctypes.create_string_buffer(w * h * 4)
+        if not g32.GetDIBits(mem, bmp, 0, h, buf, ctypes.byref(bi), 0):
+            return None
+        return np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 4)[:, :, 2::-1]
+    finally:
+        if bmp:
+            g32.DeleteObject(bmp)
+        if mem:
+            g32.DeleteDC(mem)
+        u32.ReleaseDC(0, sdc)

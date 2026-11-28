@@ -274,7 +274,7 @@ global SVC_ORDER := []         ; declaration order — boot order, and display o
 
 SVC_Def(id, kind, path, tag, noun, extra := "") {
     s := {id: id, kind: kind, path: path, tag: tag, noun: noun,
-          event: "", needText: "", needKey: "", onStop: ""}
+          event: "", needText: "", needKey: "", onStop: "", replacedBy: ""}
     if IsObject(extra)
         for k, v in extra.OwnProps()
             s.%k% := v
@@ -290,7 +290,7 @@ SVC_Def(id, kind, path, tag, noun, extra := "") {
 ; Clearing it disables gating, which is the correct "no detector" behaviour.
 SVC_Def("modelDetector", "ahk", MMA_SRC "\screen\model_detector.ahk",
         "proc.detector", "the model detector",
-        {onStop: SVC_ClearDetectorStatus})
+        {onStop: SVC_ClearDetectorStatus, replacedBy: "screenMap"})
 
 ; A SECOND detector, running alongside the Infloww one rather than instead of it.
 ; They cannot collide: each refuses to scan unless its own window is in front, and
@@ -369,6 +369,11 @@ SVC_Def("chatReader", "python", MMA_SRC "\services\llm\chatreader.pyw",
 ;  readable as data.
 
 SVC_ClearDetectorStatus() {
+    if FEAT("screenMap") {
+        ; Screen Map writes this file now; stopping the OLD detector must not wipe it.
+        LOGV("proc.detector", "not clearing detector_status.ini — Screen Map owns it")
+        return
+    }
     LOGI("proc.detector", "clearing detector_status.ini active_model — model gating"
                        . " is now off, so every model's keys respond again")
     try IniWrite("", MMA_DETECTOR, "detector", "active_model")
@@ -437,6 +442,17 @@ SVC_Label(id) {
 ; The gates run feature → running → file, which is one order for both kinds where
 ; the python launchers used to check running first. Nothing starts either way;
 ; only the log line differs.
+; A service another one has taken over (`replacedBy`) is not wanted while its
+; replacement is switched on: the old model detector stands down for Screen Map
+; (2026-11-28). Without this the watchdog restarted it every 5 s, it saw Screen
+; Map and exited, forever.
+SVC_Replaced(id) {
+    s := SVC_META[id]
+    return (s.replacedBy != "" && FEAT(s.replacedBy))
+}
+
+SVC_Wanted(id) => FEAT(id) && !SVC_Replaced(id)
+
 SVC_Launch(id, announce := false) {
     if !SVC_META.Has(id) {
         LOGW("proc.svc", "'" id "' is not a declared service — nothing started")
@@ -445,6 +461,10 @@ SVC_Launch(id, announce := false) {
     s := SVC_META[id]
     if !FEAT(id) {
         LOG_Bail(s.tag, "feature '" id "' is off — " s.noun " was not started")
+        return
+    }
+    if SVC_Replaced(id) {
+        LOGV(s.tag, s.noun " is replaced by '" s.replacedBy "', which is on — not started")
         return
     }
     if SVC_Running(id) {
@@ -537,7 +557,7 @@ SVC_Stop(id) {
 ; the bug that tab had: its hand-written chain covered seven of the nine services,
 ; so two of them could be switched off and go on running.
 SVC_Sync(id, announce := false) {
-    if FEAT(id)
+    if SVC_Wanted(id)
         SVC_Launch(id, announce)
     else
         SVC_Stop(id)
@@ -553,7 +573,7 @@ SVC_SyncAll(announce := false) {
 ; user changed a switch, so there is nothing to stop.
 SVC_LaunchEnabled() {
     for id in SVC_ORDER
-        if FEAT(id)
+        if SVC_Wanted(id)
             SVC_Launch(id)
 }
 
