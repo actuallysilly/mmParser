@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMA Morning Report</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e1dc;--acc:#7b5cff;--ok:#0f8a5f;--warn:#b26b00;--bad:#c43c3c;--chip:#efedf8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121316;--panel:#1b1c21;--ink:#e9e9ec;--mute:#9a9aa3;--line:#2c2d34;--acc:#a993ff;--ok:#3fcf97;--warn:#f0a93a;--bad:#ff7a7a;--chip:#26233a}}
+:root[data-theme="dark"]{--bg:#121316;--panel:#1b1c21;--ink:#e9e9ec;--mute:#9a9aa3;--line:#2c2d34;--acc:#a993ff;--ok:#3fcf97;--warn:#f0a93a;--bad:#ff7a7a;--chip:#26233a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:36px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 6px}
+.sub{color:var(--mute)}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:var(--acc)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.box.first{border-left:4px solid var(--ok)}
+.box.warn{border-left:4px solid var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+ol li,ul li{margin:3px 0}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.links a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.links a b{color:var(--acc)}
+.links a span{display:block;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>MMA: report for tomorrow</h1>
+<p class="sub">Written 2026-11-28 at the end of a long session. Start with the green box; everything below is the record.</p>
+
+<div class="box first">
+<h3 style="margin-top:0">First thing when you start (1 minute)</h3>
+<ol>
+  <li>Start MMA and open Infloww.</li>
+  <li>Press <b>Ctrl+Shift+Win+B</b> (the new Debug Suite). The <b>Status</b> tab should show your lit model (e.g. <b>CIN</b>) in big letters, and the stale-tab guard should say "lit tab matches the name".</li>
+  <li>Send one follow-up with <b>F1</b> to a test fan.</li>
+</ol>
+<p><b>If the shared keys do nothing / the Debug Suite says "no model":</b> Settings ▸ Features ▸ untick <b>Screen Map</b>. The old model detector comes back by itself, exactly as it was this morning. The numbered keys ([mass.1/2/3]) always work regardless. Then tell me what the Debug Suite showed.</p>
+</div>
+
+<div class="box warn">
+<b>Nothing new is on GitHub yet.</b> mmParser is still public (checked at 18:40). Everything since the public fallback is committed on this PC only, on the branch <code>python-port</code>. Flip the repo to private (GitHub ▸ mmParser ▸ Settings ▸ bottom ▸ Change visibility ▸ Private), tell me, and I push.
+</div>
+
+<h2>Links to continue from</h2>
+<div class="links">
+  <a href="mma-features.html"><b>MMA features</b><span>All 78 features, why each exists, its health, and the debt ranked 0–10 by real usage.</span></a>
+  <a href="layout-layer.html"><b>Screen Map proposal</b><span>The "one owner of Infloww positions" design, with your answers.</span></a>
+  <a href="lore-report.html"><b>__lore report</b><span>Pixel-stitched chat capture and Ghost OCR. On this PC only (has fan data).</span></a>
+  <a href="ocr-report.html"><b>OCR report</b><span>The Infloww text reader: how it was trained and tested. On this PC only.</span></a>
+  <a href="../../.claude/Answers%20to%20the%20catalogue.md"><b>Your catalogue answers</b><span>Your verdict on every feature: the to-do list for the Python move.</span></a>
+  <a href="../decisions.md"><b>Decisions log</b><span>Includes your note on why Branch builder was discontinued.</span></a>
+</div>
+
+<h2>What changed today</h2>
+<div class="tw"><table>
+<tr><th>What</th><th>For you</th><th>State</th></tr>
+<tr><td><b>Public fallback</b></td><td>The last public version is saved on GitHub as branch <code>fallback-2026-11-28</code> (tag <code>fallback-public-final</code>). Fan data, chat reports and the OCR model were kept out.</td><td class="ok">done</td></tr>
+<tr><td><b>Model detection = Screen Map</b></td><td>The active model is read by NAME from the lit tab, for the Infloww window in front. A guard refuses a send right after a model switch instead of sending the wrong model's mass ("Model tab just changed — press again").</td><td class="warn">read CIN correctly; keys not yet tried live</td></tr>
+<tr><td><b>PC wheezing fixed</b></td><td>My bug: the old detector was restarted every 5 s, and Screen Map was making Infloww redraw 3× a second. Both fixed; boot measured clean, 0% CPU idle.</td><td class="ok">fixed, measured</td></tr>
+<tr><td><b>Parser: "everything goes into PPVs"</b></td><td>A line of dashes (<code>-</code> to <code>------</code>) is now a separator. After a <code>ppv</code> line it still ends a multi-line caption.</td><td class="ok">fixed, tested on your mass</td></tr>
+<tr><td><b>Debug Suite</b> (Ctrl+Shift+Win+B, <code>__debug</code>)</td><td>Status (every program's CPU, restart loops, model + guard), Logs (filterable), Screens (tools + Screen Map regions drawn on a capture), Tests &amp; usage.</td><td class="ok">built, opened</td></tr>
+<tr><td><b>OCR to clipboard</b> (Ctrl+Shift+Win+R, <code>__ocr</code>)</td><td>Drag a box anywhere, the text is copied. No window. Instant after the first use.</td><td class="ok">built</td></tr>
+<tr><td><b>Clipboard history</b> (Ctrl+Win+V, <code>__clip</code>)</td><td>Your last 25 copies; private, on this PC; ignores MMA's own pastes; survives restarts.</td><td class="ok">built</td></tr>
+<tr><td><b>Auto anti-CC</b> (Ctrl+Win+A, <code>__acc</code>)</td><td>Your daily 199.00–200.00 amount, now with its proper name and a typed trigger.</td><td class="ok">done</td></tr>
+<tr><td><b>Usage log</b></td><td>MMA now records what you actually use. After ~2 weeks we re-rank the debt from real numbers (Debug Suite ▸ Tests &amp; usage).</td><td class="ok">recording</td></tr>
+<tr><td><b>Removed</b></td><td>Branch builder (your note is in the decisions log), AFK click (to be reworked), the old unread pinger (Unread ping replaces it). F24 now only sends PPV.</td><td class="ok">done</td></tr>
+<tr><td><b>Pitches</b></td><td>Open-fast / open-and-rate are plain hotstrings now (<code>..openfast</code>, <code>..openrate</code>), same keys.</td><td class="ok">done</td></tr>
+<tr><td><b>__lore</b></td><td>Your live run read 81 messages (vs 7). It stopped at a big PPV; that case (playing preview / chat jump) is now handled. Ghost OCR shows the new reader first (under 1 s) and full text on hover.</td><td class="warn">fix not yet re-run live</td></tr>
+<tr><td><b>AI CPU cap</b></td><td>Artemis may use 8 of your 12 cores (<code>[Ollama] Threads</code> in llm.ini).</td><td class="ok">done</td></tr>
+</table></div>
+
+<h2>What we talked about</h2>
+<h3>Reading the screen</h3>
+<ul>
+  <li><b>OCR:</b> MMA now has its own Infloww text reader (98.7% on practice text). Infloww's chat font is Roboto, not the Inter it was trained on; a retrain waits for your OK to download Roboto. Emojis show as ◆ (it knows one is there, not which).</li>
+  <li><b>__lore:</b> scroll first, stitch by pixels (not text), read once, keep each message's picture as evidence.</li>
+  <li><b>Screen Map:</b> one place that knows every Infloww window and its layout, at any size or scaling.</li>
+</ul>
+<h3>AI</h3>
+<ul>
+  <li><b>Artemis</b> is the local AI (31B, Gemma 4). It doesn't fit your 16 GB graphics card, so a third runs on the CPU: slow and heavy.</li>
+  <li><b>Quantization:</b> a 3-bit version (~12 GB) would fit the card and be 5–10× faster, with some quality risk. Proposed: a blind comparison on 20 real fan messages.</li>
+  <li><b>Cloud providers:</b> the big labs (Claude, GPT, Gemini) forbid explicit writing, so they're out for drafting. Open-model hosts and rented GPUs are the options. Your call first: may fan chats leave the PC at all?</li>
+  <li><b>Data for a chatting agent:</b> enough for your voice (28,500 distinct messages), not yet for an agent that chats alone (~270 real threads). The fastest win is turning the 206 shift recordings into chats.</li>
+</ul>
+<h3>The codebase</h3>
+<ul>
+  <li><b>The debt</b> is the same job done several times: ~15 screen readers, 4 OCR engines, 2 chat stores, 4 sets of sending keys, every window built twice.</li>
+  <li><b>AHK vs Python:</b> AHK keeps "the hands" (keys, hotstrings, sending). Python takes the eyes (screen reading), the data and every window. It moves piece by piece, not as one big rewrite.</li>
+  <li>You want the code <b>private</b> from here on.</li>
+</ul>
+
+<h2>Questions waiting for you</h2>
+<ol>
+  <li><b>Make mmParser private</b>, so I can push.</li>
+  <li><b>Triple parse:</b> when one paste holds three <code>!mma</code> masses, should they fill the current model's mass tabs 1, 2, 3, or something else?</li>
+  <li><b>Roboto:</b> OK to download Google's Roboto font (free) and retrain the reader on it?</li>
+  <li><b>Stray fan folders</b> <code>D:\FanData\Morgan</code> and <code>HaIL</code>: merge into CIN/HAIL? I'll show you first.</li>
+  <li><b>Fansly</b> stays. Its detector can only see the selected row; I'll need you to show me a Fansly screen to fix it.</li>
+  <li><b>Keyboard navigation</b> and the <b>AFK rework</b> (idle-proof, unread count, important-fan alert): design sessions with you before any code.</li>
+  <li><b>Cloud AI:</b> may fan chats leave the PC?</li>
+</ol>
+
+<h2>Next slices, in order</h2>
+<ol>
+  <li>Your morning check (above); fix anything it shows first.</li>
+  <li><b>Next follow-up, reliable:</b> when unsure it does nothing and shows a tooltip.</li>
+  <li><b>Click wall</b> through Screen Map (its position lookup fails today).</li>
+  <li><b>Triple parse</b> (after your answer) and the <b>archive</b> stuck at 313 for CIN.</li>
+  <li><b>Editable-send button</b> (no more GUI toggle).</li>
+  <li><b>TestFlow modes:</b> manual review + on-demand notes / AI arena / fan view, and a faithful Infloww look.</li>
+  <li><b>Sales tally</b> and <b>unsend</b>: the automation toolkit.</li>
+  <li><b>The Python hub:</b> Settings, Tools and the other windows as web pages, like the Debug Suite.</li>
+</ol>
+</main>
+</body>
+</html>
