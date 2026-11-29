@@ -630,8 +630,18 @@ FillTab(lines, mNo) {
                     edCtrls[ck].Value := Trim(pm[1])
                 continue
             }
-            if slot = ""
+            if slot = "" {
+                ; A part suffix the store has no field for (f1.1, f2.3...): only
+                ; .5 and .7 exist. It used to vanish without a word; until Silly
+                ; decides what .1/.2/.3 should mean (docs/ROADMAP.md §3), say so.
+                if RegExMatch(t, "i)^[Ff][Uu]?\s?\d+\.\d+") {
+                    LOGW("gui.parse", "model " mNo ": line SKIPPED, no field for that"
+                                    . " part (only .5 and .7 exist): " SubStr(t, 1, 60))
+                    ToolTip("Skipped: " SubStr(t, 1, 50) "`nOnly f1.5 / f1.7 parts exist (f1.1 etc. not yet)")
+                    SetTimer(() => ToolTip(), -4000)
+                }
                 continue
+            }
             ; "fu2_5" is still follow-up 2 as far as a branch is concerned: the
             ; sub-slots are parts of one answer, and a branch has its own three.
             curGrp := BranchGroupOf(slot)
