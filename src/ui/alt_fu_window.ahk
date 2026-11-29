@@ -361,7 +361,13 @@ OpenAddAltFu(prefill := "", *) {
     ; ── the preview ───────────────────────────────────────────────────────────
     Refresh(*) {
         global edCtrls, AFW_GROUPS, MASS_BRANCH_MAX
-        mNo := ddlModel.Value
+        ; A refresh can be queued (an event, a timer) and run after the window
+        ; closed: then every control is gone and .Value throws "The control is
+        ; destroyed" (2026-11-29 04:39, from the OCR grab -> replace follow-up
+        ; path). Nothing to draw into, so stop quietly.
+        try mNo := ddlModel.Value
+        catch
+            return
         grp := AFW_GROUPS[ddlGrp.Value].id
         ; The button says which follow-up it will overwrite. Here rather than in
         ; the group dropdown's handler because every path that changes what this
