@@ -98,6 +98,27 @@ CheckV("mass 2", results[2][1], "second mass")
 CheckV("mass 2 f1", results[2][2], "fu one B")
 CheckV("mass 3 (!mm)", results[3][1], "third mass")
 CheckV("mass 3 f1", results[3][2], "fu one C")
+; Silly's own paste from the board (2026-11-29), CRLF like a real paste. Her test
+; ran on a main window started before triple parse existed, so it all went in one.
+silly := "!mm mass1`r`n`r`nlalala`r`nlalaililala1`r`n`r`nlalala`r`nlalaililala2`r`n`r`n"
+       . "!mm mass2`r`n`r`ngugugaga1`r`nguguga2`r`nhgagagagag`r`n`r`nsexxxx`r`n`r`n"
+       . "ppv:`r`nyo soy una persona de sex gagaga`r`n`r`n"
+       . "!mm mass3`r`n`r`nmass3.1`r`nmass3.2`r`nmass3.3`r`n`r`nlalalalala`r`n"
+silly := StrReplace(StrReplace(silly, "`r`n", "`n"), "`r", "`n")   ; what Parse() in main_core does first
+ch := SplitMasses(silly)
+CheckV("Silly's paste -> 3 chunks", ch.Length, 3)
+got := []
+for c in ch {
+    Parse(c)
+    got.Push([edCtrls["m1_mass"].Value, edCtrls["m1_fu1"].Value, edCtrls["m1_ppv_base"].Value])
+}
+CheckV("Silly 1: mass", got[1][1], "mass1")
+CheckV("Silly 1: f1", got[1][2], "lalala")
+CheckV("Silly 2: mass", got[2][1], "mass2")
+CheckV("Silly 2: f1", got[2][2], "gugugaga1")
+CheckV("Silly 2: ppv", got[2][3], "yo soy una persona de sex gagaga")
+CheckV("Silly 3: mass", got[3][1], "mass3")
+CheckV("Silly 3: f1", got[3][2], "mass3.1")
 CheckV("one mass -> unchanged, 1 chunk", SplitMasses("!mma only one`n`nhi`n").Length, 1)
 CheckV("'!mmb' is not a marker", SplitMasses("!mma a`n!mmb b`n").Length, 1)
 
