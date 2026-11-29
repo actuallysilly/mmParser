@@ -131,7 +131,7 @@ _BroadcastWallet(val) {
 ; main_core.ahk; this test builds the window and does not press them.
 OpenHotstrings(*) {
 }
-OpenBranchBuilder(*) {
+OpenPayoutCalc(*) {
 }
 OpenChatSim(*) {
 }
@@ -185,8 +185,9 @@ for cls, n in kinds
     Out("  " cls " x" n)
 
 Ck("one tab control", Cnt("SysTabControl"), 1)
-; Two lists: the hotkey editor's, and the Debug tab's self-test results.
-Ck("both list views",  Cnt("SysListView"),  2)
+; Three lists: the hotkey editor's, the Debug tab's self-test results, and the
+; Help tab's (help_panel.ahk, added in 2.1.0).
+Ck("three list views", Cnt("SysListView"),  3)
 
 ; TCM_GETITEMCOUNT. Nine tabs is the contract this window is built around; eight
 ; means a UseTab call went missing and a whole page's controls landed on its
@@ -197,8 +198,9 @@ Ck("both list views",  Cnt("SysListView"),  2)
 ; ahead of Models, which shifted every tab in the window by one. That is exactly
 ; the kind of edit this assertion exists to catch. A third time for Autoword,
 ; after Features (Scripts 5 -> 6 and everything after it with it) — and back to
-; eight when Autoword moved to the Tools window (2026-10-24).
-Ck("eight tabs", SendMessage(0x1304, 0, 0, "SysTabControl321", "ahk_id " hwnd), 8)
+; eight when Autoword moved to the Tools window (2026-10-24). Nine since Help was
+; APPENDED in 2.1.0 (nothing renumbered).
+Ck("nine tabs", SendMessage(0x1304, 0, 0, "SysTabControl321", "ahk_id " hwnd), 9)
 
 ; A name per model, the wait time, the four NextFu region fields, OCR scale,
 ; needle length, needle minimum, the default-FU3 box, the hotstring expiry and

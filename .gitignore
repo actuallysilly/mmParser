@@ -20,6 +20,10 @@ userdata/*
 !userdata/hotkeys.default.ini
 !userdata/shortcuts.default.ini
 !userdata/README.md
+# Your message scripts (were content/). Tracked so local git keeps their history;
+# this repo is not pushed any more.
+!userdata/general.ahk
+!userdata/accounts/
 
 # ─── other people's data ──────────────────────────────────────────────────────
 # THIS REMOTE IS PUBLIC. Everything below contains other people's data: fan

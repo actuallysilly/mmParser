@@ -159,7 +159,7 @@ ResolveScriptPath(fname) {
     ; discovering it as a dead hotkey an hour later.
     LOGE("proc.resolve", "startup script '" fname "' was not found anywhere —"
                        . " it will NOT be started",
-                       "searched acc\\, content\\ and the src\\ subfolders;"
+                       "searched userdata\\accounts\\, userdata\\ and the src\\ subfolders;"
                      . " last guess was " p)
     return ""
 }
