@@ -80,6 +80,7 @@ mm_gatherer_*.png
 # Reports about Silly's live chats (fan names, handles, chat text) and the OCR
 # model, which was trained on text taken from fan chats. Both stay on this PC.
 src/services/ocr/model/
+src/services/ocr/model_*/
 docs/reports/2026-11-28-lore-report.html
 docs/reports/2026-11-27-ocr-lesson.html
 docs/reports/2026-11-28-ocr-report.html
