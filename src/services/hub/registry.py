@@ -89,8 +89,11 @@ def _hotstring_triggers(ini: Path) -> list[str]:
             in_sect = t[1:-1].lower() == "hotstring"
             continue
         if in_sect and "=" in t and not t.startswith(";"):
-            out.append(t.split("=", 1)[0].strip())
-    return out
+            trg = t.split("=", 1)[0].strip()
+            if trg:
+                out.append(trg)
+    # HK_HotstringTriggers sorts them (StrCompare, case-insensitive, stable).
+    return sorted(out, key=str.lower)
 
 
 def help_rows() -> list[dict]:

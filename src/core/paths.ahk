@@ -246,9 +246,9 @@ MMA_ShellFor(which) {
     } else {
         key := "MainWindowShell", wv := MMA_SRC_WEBVIEW
     }
-    v := StrLower(Trim(IniRead(MMA_CFG, "Settings", key, (which = "settings") ? "python" : "webview")))
-    ; "python" = the Python hub (src\services\hub), Settings only so far.
-    if (v = "python" && which = "settings" && FileExist(MMA_SRC "\services\hub\hub.pyw"))
+    v := StrLower(Trim(IniRead(MMA_CFG, "Settings", key, (which = "main") ? "webview" : "python")))
+    ; "python" = the Python hub (src\services\hub): Settings (with Tools) and Hotkeys.
+    if (v = "python" && which != "main" && FileExist(MMA_SRC "\services\hub\hub.pyw"))
         return "python"
     if (v = "python")
         v := "webview"

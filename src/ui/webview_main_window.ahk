@@ -961,6 +961,14 @@ CORE_BootWindowTasks()
 ; itself when the Edge runtime will not start; the only case left for here is
 ; the file being absent outright.
 HWV_Open() {
+    ; The Python editor (src\services\hub, 2026-11-29), when chosen. If Python
+    ; will not start, the AHK one below opens instead.
+    if (MMA_ShellFor("hotkeys") = "python") {
+        LOGI("wv.hotkeys", "opening the Python hotkey editor")
+        if RUN_Open("hotkeys")
+            return
+        LOGW("wv.hotkeys", "the Python hotkey editor would not start — opening the AHK one")
+    }
     ; Settings ▸ Interface ▸ Hotkey editor. Both kinds are runnable scripts here,
     ; so this is a straight choice of file — and MMA_ShellFor has already dropped
     ; to legacy if the WebView one is missing.

@@ -1,5 +1,5 @@
 """
-hub/hub.pyw — MMA's windows, in Python. First: Settings.
+hub/hub.pyw — MMA's windows, in Python: Settings (with Tools) and Hotkeys.
 
 Opens src/ui/webview/settings.html (the same page the AHK WebView Settings used)
 in an Edge window and answers it from Python (settings_page.py). The page talks
@@ -7,7 +7,8 @@ to its host with window.chrome.webview.postMessage; a few lines injected at the
 top of the page turn that into a call to this process instead. The page itself
 is not changed, so both hosts can run side by side until the AHK ones go.
 
-    pythonw hub.pyw [settings] [--section Models]
+    pythonw hub.pyw [--section Models]          Settings (and Settings > Tools)
+    pythonw hub.pyw --page hotkeys              the hotkey editor (hotkeys.html)
 
 Never "Infloww Messages" in a window title (the detectors look for it).
 """
@@ -28,6 +29,8 @@ sys.path.insert(0, str(HERE))
 import mmapaths as UD               # noqa: E402
 from settings_page import SettingsPage  # noqa: E402
 import tools_page as TP                 # noqa: E402
+import hotkeys_page as HP               # noqa: E402
+import keygrab                          # noqa: E402
 
 TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
@@ -59,9 +62,9 @@ def log(msg: str) -> None:
 
 class Api:
     def __init__(self, section: str = "") -> None:
-        self.page = SettingsPage()
-        self.window = None
-        self.section = section
+        self._page = SettingsPage()
+        self._window = None
+        self._section = section
         self._live = False
 
     # ── the page's postMessage ────────────────────────────────────────────────
@@ -72,17 +75,17 @@ class Api:
             cmd = m.get("cmd", "")
             if cmd == "ready":
                 self.sync()
-                if self.section:
-                    end = self.section.endswith("!")
-                    self.js(f"window.mma.go({json.dumps(self.section.rstrip('!'))}, {'true' if end else 'false'})")
+                if self._section:
+                    end = self._section.endswith("!")
+                    self.js(f"window.mma.go({json.dumps(self._section.rstrip('!'))}, {'true' if end else 'false'})")
                 if not self._live:
                     self._live = True
                     threading.Thread(target=self._live_loop, daemon=True).start()
             elif cmd == "set":
-                self.page.set(m.get("key", ""), m.get("value", ""))
+                self._page.set(m.get("key", ""), m.get("value", ""))
                 self.sync()
             elif cmd == "save":
-                restart = self.page.save()
+                restart = self._page.save()
                 log("saved" + (f"; restart needed for: {', '.join(restart)}" if restart else ""))
                 self.sync()
                 if restart:
@@ -91,7 +94,7 @@ class Api:
                 else:
                     self.js("window.mma.toast('Saved')")
             elif cmd == "close":
-                self.window.destroy()
+                self._window.destroy()
             elif cmd == "open":
                 self.open_external(m.get("what", ""))
             elif cmd == "tool":                       # On / Off / Restart
@@ -106,8 +109,8 @@ class Api:
             self.js("window.mma.toast(" + json.dumps(f"Error: {e}") + ")")
 
     def sync(self) -> None:
-        st = self.page.state()
-        st["tools"] = TP.tools_state(self.page.easy)
+        st = self._page.state()
+        st["tools"] = TP.tools_state(self._page.easy)
         self.js("window.mma.sync(" + json.dumps(st) + ")")
 
     def toast(self, text: str) -> None:
@@ -135,7 +138,7 @@ class Api:
                 self.sync()
             elif arg == "choose":
                 import webview
-                got = self.window.create_file_dialog(webview.OPEN_DIALOG,
+                got = self._window.create_file_dialog(webview.OPEN_DIALOG,
                                                      directory=str(Path(os.environ.get("WINDIR", "C:\\Windows")) / "Media"),
                                                      file_types=("Sounds (*.wav)",))
                 if got:
@@ -144,8 +147,8 @@ class Api:
                     self.sync()
 
     def js(self, code: str) -> None:
-        if self.window is not None:
-            self.window.evaluate_js(code)
+        if self._window is not None:
+            self._window.evaluate_js(code)
 
     def _live_loop(self) -> None:
         import settings_page as sp
@@ -156,17 +159,15 @@ class Api:
             try:
                 self.js(f"window.mma.live({json.dumps(sp.detector_line())}, {1 if sp.screenmap_running() else 0})")
                 if tick % 2 == 0:              # the Tools cards' state, painted in place
-                    self.js("window.mma.tools(" + json.dumps(TP.tools_state(self.page.easy)) + ")")
+                    self.js("window.mma.tools(" + json.dumps(TP.tools_state(self._page.easy)) + ")")
             except Exception:
                 return
 
     def open_external(self, what: str) -> None:
-        if what == "hotkeys":
-            target = UD.MMA_ROOT / "src" / "ui" / "hotkeys_webview.ahk"
-            if AHK.exists() and target.exists():
-                subprocess.Popen([str(AHK), str(target)], cwd=str(UD.MMA_ROOT))
-                log("opened the hotkeys editor")
-                return
+        if what == "hotkeys":                 # the Python hotkey editor (this file, --page hotkeys)
+            subprocess.Popen([sys.executable, str(Path(__file__)), "--page", "hotkeys"], cwd=str(UD.MMA_ROOT))
+            log("opened the hotkey editor")
+            return
         if what == "classic":
             # The classic (Win32) Settings is built inside the main window; ask it
             # (MMA_MSG_OPEN_SETTINGS, as the AHK WebView Settings did).
@@ -188,12 +189,110 @@ class Api:
         self.js("window.mma.toast(" + json.dumps("Open that from the main window") + ")")
 
 
+class HotkeysApi:
+    """The hotkey editor's host (was src/ui/hotkeys_webview.ahk)."""
+
+    def __init__(self) -> None:
+        self._page = HP.HotkeysPage()
+        self._window = None
+        self._capturing = False
+
+    def js(self, code: str) -> None:
+        if self._window is not None:
+            self._window.evaluate_js(code)
+
+    def toast(self, text: str) -> None:
+        self.js("window.mma.toast(" + json.dumps(text) + ")")
+
+    def sync(self) -> None:
+        self.js("window.mma.sync(" + json.dumps(self._page.state()) + ")")
+
+    def post(self, m):
+        try:
+            if isinstance(m, str):
+                m = json.loads(m)
+            cmd, id_ = m.get("cmd", ""), m.get("id", "")
+            if id_ and id_ not in self._page.reg.meta:
+                log(f"hotkeys: '{cmd}' named an id the registry does not have: {id_}")
+                return
+            if cmd == "ready":
+                self.sync()
+            elif cmd == "assign" and not self._capturing:
+                self._capturing = True
+                self.js("window.mma.capture(" + json.dumps(self._page.capture_info(id_)) + ")")
+                threading.Thread(target=self._capture, args=(id_,), daemon=True).start()
+            elif cmd == "clear":
+                self._page.pending[id_] = ""
+                self.sync()
+            elif cmd == "reset":
+                if not self._page.reset(id_):
+                    self.toast(self._page.reg.meta[id_]["label"] + " has no default to go back to")
+                    return
+                self.sync()
+            elif cmd == "resetAll":
+                if not self._window.create_confirmation_dialog(
+                        "Reset all", "Put every hotkey back to its default?\n\nNothing is written until you press Save."):
+                    return
+                n = self._page.reset_all()
+                self.sync()
+                self.toast("Already all defaults" if n == 0 else f"{n} row(s) back to default")
+            elif cmd == "revert":
+                self._page.load()
+                self.sync()
+                self.toast("Back to what hotkeys.ini says")
+            elif cmd == "save":
+                import settings_page as sp
+                n = self._page.save(broadcast=sp.broadcast)
+                log(f"hotkeys: {n} written")
+                self.sync()
+                self.toast("No changes" if n == 0 else f"{n} hotkey(s) saved \u2014 live now, no restart")
+            elif cmd == "close":
+                self._window.destroy()
+            elif cmd == "openIni":
+                os.startfile(str(self._page.reg.ini))
+        except Exception as e:
+            log(f"hotkeys: handling {m!r:.80} failed: {type(e).__name__}: {e}")
+            self.toast(f"Error: {e}")
+
+    def _capture(self, id_: str) -> None:
+        import settings_page as sp
+        key = "<cancel>"
+        try:
+            key = keygrab.grab(on_prompt=lambda t: self.js("window.mma.prompt(" + json.dumps(t) + ")"),
+                               suspend=lambda on: sp.broadcast(HP.HK_MSG_SUSPEND, on))
+        except Exception as e:
+            log(f"hotkeys: the key capture failed: {type(e).__name__}: {e}")
+        finally:
+            self._capturing = False
+            self.js("window.mma.capture(" + json.dumps({"on": 0}) + ")")
+        refused = self._page.assign(id_, key)
+        if refused:
+            self.toast(refused.split(".")[0])
+            self.js("alert(" + json.dumps(refused) + ")")
+            return
+        if key != "<cancel>":
+            self.sync()
+            self.toast(self._page.reg.meta[id_]["label"] + "  \u2192  " + HP.label(self._page.pending[id_])
+                       + "      (not saved yet)")
+
+    def closing(self):
+        """The window's X: ask before throwing away unsaved keys."""
+        if self._capturing:
+            return False
+        if self._page.dirty() and not self._window.create_confirmation_dialog(
+                "Unsaved", "Discard unsaved hotkey changes?"):
+            return False
+        return True
+
+
 def main() -> int:
+    hotkeys = "--page" in sys.argv and sys.argv[sys.argv.index("--page") + 1:][:1] == ["hotkeys"]
+    title = "MMA Hotkeys" if hotkeys else TITLE
     k32 = ctypes.windll.kernel32
-    k32.CreateMutexW(None, True, MUTEX)
+    k32.CreateMutexW(None, True, "Global\\MMA.hub.hotkeys.mutex" if hotkeys else MUTEX)
     if k32.GetLastError() == 183:          # already open: bring it forward
         u32 = ctypes.windll.user32
-        h = u32.FindWindowW(None, TITLE)
+        h = u32.FindWindowW(None, title)
         if h:
             u32.ShowWindow(h, 9)
             u32.SetForegroundWindow(h)
@@ -207,16 +306,20 @@ def main() -> int:
         i = sys.argv.index("--section")
         section = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
     import webview
-    api = Api(section)
-    html = PAGE.read_text(encoding="utf-8-sig")
+    page = PAGE.with_name("hotkeys.html") if hotkeys else PAGE
+    api = HotkeysApi() if hotkeys else Api(section)
+    html = page.read_text(encoding="utf-8-sig")
     if PAGE_POST not in html:
-        raise SystemExit("settings.html no longer has the post() this window replaces")
+        raise SystemExit(f"{page.name} no longer has the post() this window replaces")
     html = html.replace(PAGE_POST, SHIM_POST, 1)
-    api.window = webview.create_window(TITLE, html=html, js_api=api, width=1100, height=820,
-                                       min_size=(760, 560), background_color="#121316")
+    w, h = (1080, 740) if hotkeys else (1100, 820)
+    api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
+                                       min_size=(880 if hotkeys else 760, 560), background_color="#121316")
+    if hotkeys:
+        api._window.events.closing += api.closing
     store = UD.CACHE / "hub" / "webview"
     store.mkdir(parents=True, exist_ok=True)
-    log("Settings opened")
+    log(("Hotkeys" if hotkeys else "Settings") + " opened")
     webview.start(gui="edgechromium", private_mode=False, storage_path=str(store))
     return 0
 

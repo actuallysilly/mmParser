@@ -366,12 +366,12 @@ SETTINGS_Fields(cur := "") {
        . " calibration drags, the region pickers and the detector probes live, so"
        . " it stays reachable either way from the link below.",
          [["python", "Python (new)"], ["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
-    _add("HotkeysShell", "Interface", "Settings", "HotkeysShell", "choice", "webview",
+    _add("HotkeysShell", "Interface", "Settings", "HotkeysShell", "choice", "python",
          "Hotkey editor",
          "Both read and write the same hotkeys.ini and capture keys the same way"
        . " — the WebView one draws them as keycaps and puts the clashes on the"
        . " row. If Edge will not start it opens the Win32 one for you.",
-         [["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
+         [["python", "Python (new)"], ["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
     _add("LegacyLoadSaveUI", "Interface", "Settings", "LegacyLoadSaveUI", "bool", "0",
          "Use the legacy Load/Save grid",
          "Off gives one Load and one Save for the tab in front of you. On gives"
