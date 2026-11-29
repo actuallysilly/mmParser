@@ -42,4 +42,53 @@ for a, b in zip(ahk, py):
                 print(f"FAIL {a['file']}:{a['line']} {a['trigger']}.{k}\n   AHK    {a[k]!r:.200}\n   Python {b[k]!r:.200}")
 files = sorted({r["file"] for r in py})
 print(f"{len(py)} hotstrings in {len(files)} files compared, {fails} difference(s)")
-sys.exit(1 if fails else 0)
+
+# ── the writers: the same edits by AHK and by Python, on two copies ──────────
+import shutil  # noqa: E402
+tmp = Path(tempfile.mkdtemp(prefix="mma_hswrite_"))
+a_dir, p_dir = tmp / "ahk", tmp / "py"
+for d in (a_dir, p_dir):
+    shutil.copytree(hsindex.HSI_DIR, d, ignore=shutil.ignore_patterns("*.bak", "*.tmp"))
+p = subprocess.run([AHK, "/ErrorStdOut", str(ROOT / "tools/test/hswrite_dump.ahk"), str(a_dir)],
+                   capture_output=True, timeout=60)
+ahk_says = [l for l in p.stdout.decode("utf-8", "replace").splitlines() if l and not l.startswith(" ")
+            and "Warning" not in l and "==>" not in l and "Specifically" not in l]
+
+hsindex.HSI_DIR, hsindex.ACC_DIR = p_dir, p_dir / "accounts"
+B = hsindex.build
+says = []
+r = B()[0]
+steps = [{"fn": "snd", "text": 'He said "hi"; ok `tick', "ms": ""},
+         {"fn": "Sendt", "text": "tab\there\nnew line", "ms": ""},
+         {"fn": "SendText", "text": "plain", "ms": ""}]
+says.append("replace " + str(int(hsindex.replace_block(r["file"], r["line"], r["trigger"], "*", r["trigger"],
+                                                     hsindex.render_body(steps), "2026-11-29 18:00")["ok"])))
+r = B()[3]
+says.append("delete " + str(int(hsindex.delete_block(r["file"], r["line"], r["trigger"])["ok"])))
+says.append("append " + str(int(hsindex.append_block("accounts\\TEMP.ahk", "", "zz_test_new",
+                                                    hsindex.render_body([{"fn": "snd", "text": "new one", "ms": ""}]),
+                                                    "2026-11-29")["ok"])))
+r = B()[9]
+says.append("rename " + str(int(hsindex.replace_block(r["file"], r["line"], r["trigger"], r["options"],
+                                                    r["trigger"] + "x", r["raw"], r["added"])["ok"])))
+r = B()[1]
+says.append("stale " + str(int(hsindex.delete_block(r["file"], r["line"] + 1, r["trigger"])["ok"])))
+
+wfails = 0
+if ahk_says != says:
+    wfails += 1
+    print(f"FAIL writer results differ: AHK {ahk_says}  Python {says}")
+for f in sorted(a_dir.rglob("*")):
+    if f.is_dir():
+        continue
+    g = p_dir / f.relative_to(a_dir)
+    if not g.exists() or f.read_bytes() != g.read_bytes():
+        wfails += 1
+        print(f"FAIL {f.relative_to(a_dir)} differs after the edits")
+print(f"writers: {says}; {wfails} difference(s) across every file and .bak")
+import os  # noqa: E402
+if os.environ.get("MMA_KEEP_TEST_FILES"):
+    print("kept:", tmp)
+else:
+    shutil.rmtree(tmp, ignore_errors=True)
+sys.exit(1 if fails or wfails else 0)

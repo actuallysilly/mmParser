@@ -215,3 +215,211 @@ def match_brace(s: str) -> int:
                 return i + 1
         i += 1
     return 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Writers (HSI_DeleteBlock / HSI_ReplaceBlock / HSI_AppendBlock). One discipline:
+#  back the file up (.bak), re-verify the line still holds the trigger the caller
+#  thinks it does, write through a temp file so a failure leaves the old version.
+#  Each returns {"ok": bool, "why": str, ...}.
+# ═══════════════════════════════════════════════════════════════════════════════
+import os as _os
+import shutil as _shutil
+
+
+def escape(text: str) -> str:
+    t = text.replace("`", "``").replace('"', '`"')
+    t = t.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "`n").replace("\t", "`t")
+    return t.replace(";", "`;")
+
+
+def render_body(steps: list[dict]) -> str:
+    out = ""
+    for st in steps:
+        fn = st.get("fn", "snd").lower()
+        txt = '"' + escape(st.get("text", "")) + '"'
+        if fn == "sendtext":
+            out += f"    SendText({txt})\n"
+        elif fn == "sendt":
+            ms = _trim(st.get("ms") or "") or "500"
+            out += f"    Sendt({txt}, {ms})\n"
+        else:
+            out += f"    snd({txt})\n"
+    return out
+
+
+def render_block(options: str, trigger: str, body: str, added: str = "") -> str:
+    body = body.replace("\r\n", "\n").replace("\r", "\n").rstrip("\n \t")
+    out = f"; @added {_trim(added)}\n" if _trim(added) else ""
+    out += f":{options}:{trigger}::{{\n"
+    if body:
+        out += body + "\n"
+    return out + "}\n"
+
+
+def find_trigger(trigger: str, except_file: str = "", except_line: int = 0):
+    want = _trim(trigger).lower()
+    for r in build():
+        if r["trigger"].lower() == want and not (r["file"] == except_file and r["line"] == except_line):
+            return r
+    return None
+
+
+def block_span(lines: list[str], trigger_line: int):
+    if trigger_line < 1 or trigger_line > len(lines):
+        return None
+    m = _TRIGGER.match(lines[trigger_line - 1])
+    if not m:
+        return None
+    if "{" in m.group(3):
+        open_line = trigger_line
+        stream = m.group(3)[m.group(3).index("{"):]
+        j = trigger_line + 1
+    else:
+        j = trigger_line + 1
+        while j <= len(lines) and "{" not in lines[j - 1]:
+            j += 1
+        if j > len(lines):
+            return {"first": trigger_line, "last": trigger_line}
+        open_line = j
+        stream = lines[j - 1][lines[j - 1].index("{"):]
+        j = open_line + 1
+    while j <= len(lines):
+        stream += "\n" + lines[j - 1]
+        j += 1
+    close = match_brace(stream)
+    if close == 0:
+        return {"first": trigger_line, "last": trigger_line}
+    return {"first": trigger_line, "last": open_line + stream[:close].count("\n")}
+
+
+def has_bom(path: Path) -> bool:
+    try:
+        with open(path, "rb") as f:
+            return f.read(3) == b"\xef\xbb\xbf"
+    except OSError:
+        return False
+
+
+def _read(path: Path):
+    try:
+        raw = path.read_bytes().decode("utf-8-sig", errors="replace")
+    except OSError:
+        return None, False
+    return [ln.strip("\r") for ln in raw.split("\n")], "\r\n" in raw
+
+
+def _write(path: Path, lines: list[str], crlf: bool) -> dict:
+    out = ("\r\n" if crlf else "\n").join(lines)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_bytes((b"\xef\xbb\xbf" if has_bom(path) else b"") + out.encode("utf-8"))
+        _os.replace(tmp, path)
+    except OSError as e:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        return {"ok": False, "why": f"Could not write {path.name}:\n\n{e}\n\nThe file was not changed."
+                                    " Is it open in an editor, or read-only?"}
+    return {"ok": True}
+
+
+def _backup(path: Path) -> dict:
+    try:
+        _shutil.copyfile(path, path.with_name(path.name + ".bak"))
+    except OSError as e:
+        return {"ok": False, "why": f"Could not write the backup {path.name}.bak:\n{e}\n\nNothing was changed."}
+    return {"ok": True}
+
+
+def _block_first_line(lines: list[str], span_first: int) -> int:
+    j = span_first - 1
+    while j >= 1 and _trim(lines[j - 1]) == "":
+        j -= 1
+    if j >= 1 and re.match(r"^;\s*@added\s", _trim(lines[j - 1])):
+        return j
+    return span_first
+
+
+def _verify_span(lines, trigger_line, expect, rel):
+    span = block_span(lines, trigger_line)
+    if not span:
+        return None, (f"Line {trigger_line} of {rel} is no longer a hotstring."
+                      "\n\nThe file changed since the list was built — press Rescan.")
+    m = _TRIGGER.match(lines[span["first"] - 1])
+    if m.group(2) != expect:
+        return None, (f"Line {trigger_line} of {rel} now holds {m.group(2)}, not {expect}."
+                      "\n\nThe file changed since the list was built — press Rescan.")
+    return span, ""
+
+
+def delete_block(rel: str, trigger_line: int, expect: str) -> dict:
+    path = HSI_DIR / rel
+    if not path.exists():
+        return {"ok": False, "why": f"File not found: {rel}"}
+    lines, crlf = _read(path)
+    if lines is None:
+        return {"ok": False, "why": f"Could not read {rel}. Nothing was deleted."}
+    span, why = _verify_span(lines, trigger_line, expect, rel)
+    if not span:
+        return {"ok": False, "why": why}
+    bk = _backup(path)
+    if not bk["ok"]:
+        return bk
+    first = _block_first_line(lines, span["first"])
+    kept = [ln for i, ln in enumerate(lines, 1) if i < first or i > span["last"]]
+    if 1 < first <= len(kept) and _trim(kept[first - 2]) == "" and _trim(kept[first - 1]) == "":
+        del kept[first - 1]
+    res = _write(path, kept, crlf)
+    if not res["ok"]:
+        return res
+    return {"ok": True, "removed": span["last"] - first + 1}
+
+
+def replace_block(rel, trigger_line, expect, options, trigger, body, added="") -> dict:
+    path = HSI_DIR / rel
+    if not path.exists():
+        return {"ok": False, "why": f"File not found: {rel}"}
+    if _trim(trigger) == "":
+        return {"ok": False, "why": "A hotstring needs a trigger."}
+    lines, crlf = _read(path)
+    if lines is None:
+        return {"ok": False, "why": f"Could not read {rel}. Nothing was changed."}
+    span, why = _verify_span(lines, trigger_line, expect, rel)
+    if not span:
+        return {"ok": False, "why": why}
+    bk = _backup(path)
+    if not bk["ok"]:
+        return bk
+    first = _block_first_line(lines, span["first"])
+    block = [ln.strip("\r") for ln in render_block(options, trigger, body, added).rstrip("\n").split("\n")]
+    kept = []
+    for i, ln in enumerate(lines, 1):
+        if i == first:
+            kept.extend(block)
+            continue
+        if first < i <= span["last"]:
+            continue
+        kept.append(ln)
+    res = _write(path, kept, crlf)
+    if not res["ok"]:
+        return res
+    return {"ok": True, "lines": len(block)}
+
+
+def append_block(rel, options, trigger, body, added="") -> dict:
+    path = HSI_DIR / rel
+    if not path.exists():
+        return {"ok": False, "why": f"File not found: {rel}"}
+    bk = _backup(path)
+    if not bk["ok"]:
+        return bk
+    lines, crlf = _read(path)
+    if lines is None:
+        return {"ok": False, "why": f"Could not read {rel}. Nothing was changed."}
+    while lines and _trim(lines[-1]) == "":
+        lines.pop()
+    lines.append("")
+    lines.extend(ln.strip("\r") for ln in render_block(options, trigger, body, added).rstrip("\n").split("\n"))
+    return _write(path, lines, crlf)
