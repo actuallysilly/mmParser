@@ -39,7 +39,7 @@ Status words: **done** · **built, not proven live** · **next** · **later** ·
 
 | What | State | How to check |
 |---|---|---|
-| Model detection via Screen Map + wrong-model guard | built, read CIN correctly; keys not tried live | Debug Suite (Ctrl+Shift+Win+B) ▸ Status shows the model; press F1 |
+| Model detection via Screen Map + wrong-model guard | **proven live** in the 2026-11-29 morning shift: 108 shared-key sends; 60 resolved CIN/HAIL correctly, the guard stopped 6 wrong-model sends right after model switches; 4 HAIL presses failed on the misread "Hall" (fixed same day: near-miss names snap to the known model) | Debug Suite ▸ Status |
 | Profiles (`__profile`) | built, migration tested | `__profile` lists "Silly"; New profile… for your friend |
 | Parser: `---` separator | done, tested on the real mass | paste a mass ending in `---` |
 | `__lore` past big PPVs (playing preview / chat jump) | built, simulated; not re-run live | `__lore` on a fan with a video PPV |
@@ -48,6 +48,17 @@ Status words: **done** · **built, not proven live** · **next** · **later** ·
 If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (the old detector returns).
 
 ---
+
+## 2½. Questions waiting for you
+
+1. **Make mmParser private** so the work can be pushed (nothing new is on GitHub).
+2. **`f1.1`:** does it mean the 1st part (same as `f1`) or the 2nd (like `f1.5`)? Today such a line is skipped, now with a warning.
+3. **Triple parse:** three masses in one paste fill which slots (the current model's mass tabs 1–3?).
+4. **Roboto:** OK to download the font and retrain the OCR reader on Infloww's real chat font?
+5. **`userdata/ocr/synth/`** (~250,000 generated images, regenerable): delete, or move off to another drive?
+6. **Stray fan folders** `D:\FanData\Morgan`, `HaIL`: merge into CIN/HAIL (shown to you first)?
+7. **Cloud AI:** may fan chats leave the PC at all?
+8. Design sessions: keyboard navigation workflow; AFK rework.
 
 ## 3. Next, in order
 
@@ -127,7 +138,7 @@ If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (
 
 | Date | What |
 |---|---|
-| 2026-11-29 | Profiles; docs reorganised into this structure |
+| 2026-11-29 | Profiles (`__profile`); docs reorganised into this structure; userdata mapped + leftovers retired; Screen Map snaps misread model names; Variants-window crash fixed; parser warns on skipped `f1.1` lines; first live shift on Screen Map detection analysed |
 | 2026-11-28 | Screen Map owns model detection + wrong-model guard; PC-wheeze fix; parser `---` fix; Debug Suite; OCR to clipboard; clipboard history; usage log; auto anti-CC + `__acc`; pitches → hotstrings; Branch builder / AFK / pinger removed; Ollama CPU cap; public fallback |
 | 2026-11-27/28 | Screen Map step 0; Infloww OCR reader; `__lore` rebuilt on pixel stitching; Ghost OCR |
 | 2026-11 | Fan recorder, `__lore`, Fan Viewer, video → chat (2.1.0); purchase sound (2.0.6) |
