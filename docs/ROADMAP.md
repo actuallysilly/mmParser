@@ -52,8 +52,7 @@ If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (
 ## 2½. Questions waiting for you
 
 1. **Make mmParser private** so the work can be pushed (nothing new is on GitHub).
-2. **`f1.1`:** does it mean the 1st part (same as `f1`) or the 2nd (like `f1.5`)? Today such a line is skipped, now with a warning.
-3. **Triple parse:** three masses in one paste fill which slots (the current model's mass tabs 1–3?).
+2. ~~`f1.1` meaning~~ decided: 1st part (done). ~~Triple parse slots~~ decided: current model, tabs 1-2-3 (done).
 4. **Roboto:** OK to download the font and retrain the OCR reader on Infloww's real chat font?
 5. **`userdata/ocr/synth/`** (~250,000 generated images, regenerable): delete, or move off to another drive?
 6. **Stray fan folders** `D:\FanData\Morgan`, `HaIL`: merge into CIN/HAIL (shown to you first)?
@@ -138,7 +137,7 @@ If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (
 
 | Date | What |
 |---|---|
-| 2026-11-29 | Profiles (`__profile`); docs reorganised into this structure; userdata mapped + leftovers retired; Screen Map snaps misread model names; Variants-window crash fixed; parser warns on skipped `f1.1` lines; first live shift on Screen Map detection analysed |
+| 2026-11-29 | `f1.1/.2/.3` = parts 1/2/3; triple parse (several `!mm` masses in one paste → the current model's mass 1, 2, 3, saved); Profiles (`__profile`); docs reorganised into this structure; userdata mapped + leftovers retired; Screen Map snaps misread model names; Variants-window crash fixed; parser warns on skipped `f1.1` lines; first live shift on Screen Map detection analysed |
 | 2026-11-28 | Screen Map owns model detection + wrong-model guard; PC-wheeze fix; parser `---` fix; Debug Suite; OCR to clipboard; clipboard history; usage log; auto anti-CC + `__acc`; pitches → hotstrings; Branch builder / AFK / pinger removed; Ollama CPU cap; public fallback |
 | 2026-11-27/28 | Screen Map step 0; Infloww OCR reader; `__lore` rebuilt on pixel stitching; Ghost OCR |
 | 2026-11 | Fan recorder, `__lore`, Fan Viewer, video → chat (2.1.0); purchase sound (2.0.6) |

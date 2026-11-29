@@ -1825,7 +1825,11 @@ ParseCurrent(*) {
         ; old text out of the boxes before filling them.
         if SubStr(k, 1, StrLen(pfx)) = pfx
             c.Value := ""
-    FillTab(StrSplit(raw, "`n"), mNo)
+    chunks := SplitMasses(raw)
+    if (chunks.Length >= 2)
+        ParseIntoSlots(chunks, mNo)          ; several masses: slots 1, 2, 3
+    else
+        FillTab(StrSplit(raw, "`n"), mNo)
     VarRefresh()                ; alts and branches never surface in the main panel
     ; Archiving is silent in both directions now. It used to raise a Yes/No dialog
     ; on every duplicate — mid-parse, with the fields already filled, for the most
@@ -1891,6 +1895,42 @@ PickMassSlot(modelNo, slot, *) {
                      . " — shown in its tab, and what the keys send"
                      . (empty ? ". That slot is EMPTY, so the mass keys will do"
                               . " nothing for this model until you fill it in" : ""))
+}
+
+; Triple parse (Silly, 2026-11-29): each mass in the paste goes into the CURRENT
+; model's slot 1, 2, 3 in order, and is saved, because slots 2 and 3 are not on
+; screen to be saved by hand. Slot 1 is then shown and made live. More masses
+; than slots: the extra ones are left out, and the tooltip says so.
+ParseIntoSlots(chunks, mNo) {
+    global edCtrls, massNoCurrent, MASS_SLOTS
+    n := Min(chunks.Length, MASS_SLOTS)
+    pfx := "m" mNo "_"
+    doc := MASS_Load()
+    Loop n {
+        i := A_Index
+        for k, c in edCtrls
+            if SubStr(k, 1, StrLen(pfx)) = pfx
+                c.Value := ""
+        FillTab(StrSplit(chunks[i], "`n"), mNo)
+        rec := MASS_Blank()
+        for field in MASS_Fields() {
+            ck := pfx field
+            rec[field] := edCtrls.Has(ck) ? edCtrls[ck].Value : ""
+        }
+        MASS_Set(doc, mNo, i, rec)
+    }
+    MASS_SetMassNo(doc, mNo, 1)
+    if MASS_Save(doc)
+        NotifyMassesChanged()
+    FillTabFromSlot(mNo, 1, doc)             ; show mass 1 (moves the radio too)
+    if (mNo >= 1 && mNo <= massNoCurrent.Length)
+        massNoCurrent[mNo] := 1
+    extra := chunks.Length - n
+    msg := "Parsed " n " masses into " ModelNameForSlot(mNo) " mass 1-" n " (saved)"
+         . (extra > 0 ? "`n" extra " more in the paste: only " MASS_SLOTS " slots, left out" : "")
+    LOGI("gui.parse", "triple parse: " msg)
+    ToolTip(msg)
+    SetTimer(() => ToolTip(), -4000)
 }
 
 SaveCurrentTab(*) {

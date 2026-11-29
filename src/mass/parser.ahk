@@ -126,6 +126,32 @@ MassHeaderBlock(lines) {
     return {text: text, rest: rest}
 }
 
+; ── triple parse: several masses in one paste ─────────────────────────────────
+; Silly, 2026-11-29: a paste holding several masses (several `!mm` / `!mma` lines)
+; fills the current model's mass slots 1, 2, 3 in order. This only SPLITS: one
+; string per mass, each starting at its marker line. Anything before the first
+; marker rides with the first mass. Fewer than two markers = one mass, unchanged.
+SplitMasses(raw) {
+    chunks := [], cur := "", pre := "", seen := 0
+    for _, line in StrSplit(raw, "`n") {
+        if RegExMatch(Trim(line), "i)^!mma?(\s|:|$)") {
+            seen++
+            if (seen > 1)
+                chunks.Push(cur)
+            cur := (seen = 1 ? pre : "") line "`n"
+            continue
+        }
+        if (seen = 0)
+            pre .= line "`n"
+        else
+            cur .= line "`n"
+    }
+    if (seen < 2)
+        return [raw]
+    chunks.Push(cur)
+    return chunks
+}
+
 UnescQ(s) {
     s := StrReplace(s, Chr(96) Chr(34), Chr(34))
     s := StrReplace(s, Chr(96) Chr(59), Chr(59))

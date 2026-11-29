@@ -30,6 +30,12 @@ Parse(text) {
         c.Value := ""
     FillTab(StrSplit(text, "`n"), 1)
 }
+CheckV(label, got, want) {
+    global fails
+    ok := (got == want)
+    fails += !ok
+    out((ok ? "ok   " : "FAIL ") label ": " got (ok ? "" : "   (want: " want ")"))
+}
 Check(label, field, want) {
     global fails
     got := edCtrls["m1_" field].Value
@@ -76,6 +82,24 @@ Check("f2.1/.2", "fu2_5", "two b")
 Parse("!mma hi`nf1 one`nf1.5 two`nf1.7 three`n")
 Check("f1/.5/.7 unchanged", "fu1_5", "two")
 Check("f1/.5/.7 unchanged", "fu1_7", "three")
+
+; triple parse: several masses in one paste -> one chunk each (Silly, 2026-11-29)
+three := "!mma first mass`n`nfu one A`n`n---`n!mma second mass`n`nfu one B`nfu two B`n`n!mm third mass`n`nfu one C`n"
+ch := SplitMasses(three)
+CheckV("three masses -> 3 chunks", ch.Length, 3)
+results := []
+for c in ch {
+    Parse(c)
+    results.Push([edCtrls["m1_mass"].Value, edCtrls["m1_fu1"].Value])
+}
+CheckV("mass 1", results[1][1], "first mass")
+CheckV("mass 1 f1", results[1][2], "fu one A")
+CheckV("mass 2", results[2][1], "second mass")
+CheckV("mass 2 f1", results[2][2], "fu one B")
+CheckV("mass 3 (!mm)", results[3][1], "third mass")
+CheckV("mass 3 f1", results[3][2], "fu one C")
+CheckV("one mass -> unchanged, 1 chunk", SplitMasses("!mma only one`n`nhi`n").Length, 1)
+CheckV("'!mmb' is not a marker", SplitMasses("!mma a`n!mmb b`n").Length, 1)
 
 out(fails ? fails " FAILED" : "ALL OK")
 ExitApp fails ? 1 : 0
