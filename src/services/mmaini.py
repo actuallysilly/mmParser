@@ -119,3 +119,44 @@ def write(path, section: str, key: str, value) -> None:
         _api_write(path, section, key, str(value))
     else:
         _u8_write(path, section, key, str(value))
+
+
+# ── the profile API directly, for files AHK only ever touches with IniRead /
+#    IniWrite / IniDelete (plain ANSI inis: hotstring_overloads.ini,
+#    hotstring_usage.ini, hotstring_key_expiry.ini, hotkeys.ini's [hotstring]).
+def api_read(path, section: str, key: str, default: str = "") -> str:
+    return _api_read(Path(path), section, key, default)
+
+
+def api_write(path, section: str, key: str, value) -> None:
+    _api_write(Path(path), section, key, str(value))
+
+
+def api_delete_key(path, section: str, key: str) -> None:
+    _k32.WritePrivateProfileStringW(section, key, None, str(path))
+
+
+def api_delete_section(path, section: str) -> None:
+    _k32.WritePrivateProfileStringW(section, None, None, str(path))
+
+
+def api_sections(path) -> list[str]:
+    """IniRead(path): every section name, in file order."""
+    size = 32768
+    while True:
+        buf = ctypes.create_unicode_buffer(size)
+        n = _k32.GetPrivateProfileSectionNamesW(buf, size, str(path))
+        if n < size - 2:
+            return [s for s in buf[:n].split("\x00") if s]
+        size *= 4
+
+
+def api_section_lines(path, section: str) -> list[str]:
+    """IniRead(path, section): its key=value lines, in file order."""
+    size = 32768
+    while True:
+        buf = ctypes.create_unicode_buffer(size)
+        n = _k32.GetPrivateProfileSectionW(section, buf, size, str(path))
+        if n < size - 2:
+            return [s for s in buf[:n].split("\x00") if s]
+        size *= 4
