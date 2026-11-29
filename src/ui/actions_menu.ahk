@@ -43,6 +43,8 @@ global _actOpen  := false
 global _actPrev  := 0        ; window that had focus when we opened
 global _actPinBtn := 0
 global _actHint  := 0
+global _actUsed  := Map()    ; id -> uses in the last ACT_USED_DAYS days (read on open)
+global ACT_USED_DAYS := 30
 
 ; Quick Actions: the pinned subset, as big buttons.
 global QA_MAX     := 12      ; buttons in the pool; pins past this are not shown
@@ -55,6 +57,9 @@ global _qaPrev    := 0
 global _qaPins    := []      ; ids currently on the buttons, parallel to _qaBtns
 
 HK_Bind("gui.actions", ActionsToggle)
+; Silly, 2026-11-29: "a lot of the features got buried because I forgot the
+; hotkey." The menu's own key is the first one forgotten, so it also opens from a
+; typed trigger: __menu, in shortcuts.ini (hotstrings\shortcuts.ahk).
 HK_Bind("gui.quickActions", QuickToggle)
 
 ; ── pins ──────────────────────────────────────────────────────────────────────
@@ -144,7 +149,7 @@ ActionsToggle(*) {
 
 ActionsBuild() {
     global
-    _actGui := Gui("+Resize +MinSize520x360 +AlwaysOnTop", "MMA Actions")
+    _actGui := Gui("+Resize +MinSize680x360 +AlwaysOnTop", "MMA Actions")
     _actGui.BackColor := ACT_BG
     _actGui.OnEvent("Close",  (*) => ActionsClose())
     _actGui.OnEvent("Escape", (*) => ActionsClose())
@@ -161,13 +166,14 @@ ActionsBuild() {
 
     _actGui.SetFont("s10 c" ACT_TXT, "Segoe UI")
     _actLV := _actGui.Add("ListView", "x14 y82 w566 h250 Background" ACT_LISTBG " -Multi",
-                          ["", "Action", "Key", "Where", "idx"])
+                          ["", "Action", "Key", "Used", "Where", "idx"])
     _actLV.OnEvent("DoubleClick", (*) => ActionsRunSelected())
     _actLV.ModifyCol(1, 26)            ; pin star
-    _actLV.ModifyCol(2, 280)
-    _actLV.ModifyCol(3, 110)
-    _actLV.ModifyCol(4, 126)
-    _actLV.ModifyCol(5, 0)             ; hidden: index into HK_ORDER, rides with the row
+    _actLV.ModifyCol(2, 240)
+    _actLV.ModifyCol(3, 120)
+    _actLV.ModifyCol(4, "50 Right")    ; uses in the last 30 days, from the usage log
+    _actLV.ModifyCol(5, 110)
+    _actLV.ModifyCol(6, 0)             ; hidden: index into HK_ORDER, rides with the row
 
     _actGui.SetFont("s9 c" ACT_MUTED, "Segoe UI")
     _actSends := _actGui.Add("Checkbox", "x14 y344 w230",
@@ -176,7 +182,7 @@ ActionsBuild() {
     _actSends.OnEvent("Click", ActionsToggleSends)
     _actPinBtn := _actGui.Add("Button", "x250 y338 w130 h26", "Pin / Unpin")
     _actPinBtn.OnEvent("Click", (*) => ActionsPinSelected())
-    _actHint := _actGui.Add("Text", "x386 y344 w194 Right", "Enter runs     Ctrl+P pins")
+    _actHint := _actGui.Add("Text", "x386 y344 w194 Right", "Enter runs   Ctrl+P pins   __menu opens")
 
     ; The default button is how Enter reaches us: an Edit does not report Enter,
     ; and the key must work while the search box still has focus.
@@ -206,17 +212,18 @@ ActionsDarkTheme() {
 }
 
 ActionsShow() {
-    global _actGui, _actFind, _actOpen, _actPrev
+    global _actGui, _actFind, _actOpen, _actPrev, _actUsed
     _actPrev := WinExist("A")          ; whatever we are about to take focus from
     if !_actGui
         ActionsBuild()
+    _actUsed := USAGE_Counts(ACT_USED_DAYS)
     ActionsFill("")
     _actFind.Value := ""
     _actOpen := true
     ; Hold every OTHER script's fire while we are up. Ourselves excluded, or this
     ; window's own hotkey could not close it again.
     HK_Broadcast(HK_MSG_SUSPEND, 1, A_ScriptHwnd)
-    _actGui.Show("w594 h374")
+    _actGui.Show("w680 h420")
     try ControlFocus(_actFind)
 }
 
@@ -268,7 +275,7 @@ ActionsSectionLabel(id) {
 }
 
 ActionsFill(query) {
-    global _actLV, _actCount
+    global _actLV, _actCount, _actUsed
     terms := []
     for t in StrSplit(Trim(query), " ")
         if (t != "")
@@ -277,8 +284,9 @@ ActionsFill(query) {
     for p in ActionsPins()
         pinned[p] := true
 
-    _actLV.Opt("-Redraw")
-    _actLV.Delete()
+    ; Ranked: pinned first, then what you use most (last 30 days), then the rest
+    ; in registry order. Built as sortable lines, then added in that order.
+    lines := ""
     shown := 0, total := 0
     for i, id in HK_ORDER {
         if ActionsSkip(id)
@@ -286,10 +294,12 @@ ActionsFill(query) {
         total++
         m     := HK_META[id]
         key   := HK_Key(id)
+        pretty := HKP_KeyLabel(key)
         where := ActionsSectionLabel(id)
         ; Search the key too, so "F4" finds what F4 does — the reverse lookup is
-        ; half the reason for having this window.
-        hay := m.label " " key " " where " " id
+        ; half the reason for having this window. Both spellings: "^#m" and
+        ; "Ctrl+Win+M".
+        hay := m.label " " key " " pretty " " where " " id
         ok := true
         for t in terms
             if !InStr(hay, t, false) {
@@ -298,12 +308,26 @@ ActionsFill(query) {
             }
         if !ok
             continue
-        _actLV.Add(, pinned.Has(id) ? Chr(0x2605) : "", m.label,
-                     key = "" ? Chr(0x2014) : key, where, i)
+        n := _actUsed.Has(id) ? _actUsed[id] : 0
+        lines .= (pinned.Has(id) ? 0 : 1) Format("{:07}", 9999999 - n) Format("{:05}", i)
+               . "`t" i "`n"
         shown++
     }
+    lines := Sort(RTrim(lines, "`n"))
+    _actLV.Opt("-Redraw")
+    _actLV.Delete()
+    loop parse lines, "`n" {
+        if (A_LoopField = "")
+            continue
+        i  := Integer(StrSplit(A_LoopField, "`t")[2])
+        id := HK_ORDER[i]
+        n  := _actUsed.Has(id) ? _actUsed[id] : 0
+        _actLV.Add(, pinned.Has(id) ? Chr(0x2605) : "", HK_META[id].label,
+                     HKP_KeyLabel(HK_Key(id)), n ? n : Chr(0x2014), ActionsSectionLabel(id), i)
+    }
     _actLV.Opt("+Redraw")
-    _actCount.Value := (shown = total) ? total " actions" : shown " of " total
+    _actCount.Value := ((shown = total) ? total " actions" : shown " of " total)
+                     . " · by use, last " ACT_USED_DAYS " days"
     if shown
         _actLV.Modify(1, "Select Focus Vis")
 }
@@ -317,7 +341,7 @@ ActionsPinSelected() {
     row := _actLV.GetNext(0, "F")
     if !row
         return
-    idx := Integer(_actLV.GetText(row, 5))
+    idx := Integer(_actLV.GetText(row, 6))
     if (idx < 1 || idx > HK_ORDER.Length)
         return
     ActionsTogglePin(HK_ORDER[idx])
@@ -350,7 +374,7 @@ ActionsRunSelected() {
         row := _actLV.GetNext(0)
     if !row
         return
-    idx := Integer(_actLV.GetText(row, 5))
+    idx := Integer(_actLV.GetText(row, 6))
     prev := _actPrev
     ActionsClose()                     ; hides, un-suspends, restores focus
     ActionsDispatch(idx, prev)
@@ -361,20 +385,21 @@ ActionsResize(gObj, minMax, w, h) {
     if (minMax = -1)
         return
     m := 14, footer := 30
-    _actCount.Move(w - 274, 16, 260)
+    _actCount.Move(w - 334, 16, 320)
     _actFind.Move(m, 42, w - 2 * m, 30)
     listH := h - 82 - footer - m
     if (listH < 120)
         listH := 120
     _actLV.Move(m, 82, w - 2 * m, listH)
     _actLV.ModifyCol(1, 26)
-    _actLV.ModifyCol(3, 110)
-    _actLV.ModifyCol(4, 126)
-    _actLV.ModifyCol(2, Max(160, w - 2 * m - 26 - 110 - 126 - 24))
+    _actLV.ModifyCol(3, 120)
+    _actLV.ModifyCol(4, 50)
+    _actLV.ModifyCol(5, 110)
+    _actLV.ModifyCol(2, Max(160, w - 2 * m - 26 - 120 - 50 - 110 - 24))
     by := 82 + listH + 10
     _actSends.Move(m, by)
-    _actPinBtn.Move(w - m - 330, by - 6)
-    _actHint.Move(w - m - 194, by, 194)
+    _actPinBtn.Move(w - m - 400, by - 6)
+    _actHint.Move(w - m - 264, by, 264)
 }
 
 ; ═══════════════════════════════════════════════════════════════════════════════

@@ -28,3 +28,36 @@ USAGE_Note(kind, id) {
                  , dir "\" FormatTime(, "yyyy-MM") ".tsv", "UTF-8-RAW")
     }
 }
+
+; How often each action was used in the last `days` days, from the usage log
+; (this file): hotkey presses, Actions-menu runs and typed shortcuts, for the
+; active profile: id -> count. The Actions menu ranks its rows by it.
+USAGE_Counts(days, dir := "") {
+    if (dir = "")
+        dir := MMA_USAGE_DIR
+    used := Map()
+    cutoff := FormatTime(DateAdd(A_Now, -days, "Days"), "yyyy-MM-dd")
+    months := Map()
+    months[FormatTime(A_Now, "yyyy-MM")] := 1
+    months[FormatTime(DateAdd(A_Now, -days, "Days"), "yyyy-MM")] := 1
+    for month in months {
+        f := dir "\" month ".tsv"
+        if !FileExist(f)
+            continue
+        try txt := FileRead(f, "UTF-8")
+        catch
+            continue
+        loop parse txt, "`n", "`r" {
+            c := StrSplit(A_LoopField, "`t")
+            if (c.Length < 4 || StrCompare(SubStr(c[1], 1, 10), cutoff) < 0)
+                continue
+            if (c[3] != "key" && c[3] != "typed")
+                continue
+            if (c.Length >= 5 && c[5] != "" && c[5] != MMA_PROFILE)
+                continue
+            id := c[4]
+            used[id] := (used.Has(id) ? used[id] : 0) + 1
+        }
+    }
+    return used
+}
