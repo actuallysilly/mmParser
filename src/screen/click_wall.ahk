@@ -54,6 +54,15 @@
 ;  moved row is not clicked — it says so and leaves the click to you. See
 ;  CW_PatchSame; the sampling helpers are pill_scan.ahk's, unchanged.
 ;
+;  ─── WHERE THE LIST IS: SCREEN MAP FIRST (2026-11-29) ───────────────────────
+;  Screen Map (services/screenmap) measures every Infloww window from its pixels
+;  and writes the conversation list of the window IN FRONT into
+;  detector_status.ini as hwnd= and list= (window-relative). When it does, that is
+;  the only source: it follows any window size and scale, and it says "no list"
+;  for a fan pop-out or a popup, where the old fixed rectangles walled the
+;  conversation itself. The hand-set rectangles below are the fallback for when
+;  Screen Map is off (Settings ▸ Features).
+;
 ;  ─── CONFIG ─────────────────────────────────────────────────────────────────
 ;  [ClickWall] in mass_gui.cfg. Region is the only one that matters, and it has a
 ;  three-step fallback so a fresh install needs no calibration at all — see
@@ -147,7 +156,39 @@ CW_Cfg() {
 ; (reply_box.ahk's RB_Region and tab_marks.ahk say the same); [NextFu] is screen
 ; because OCR.FromRect takes screen coordinates. So the space is carried WITH the
 ; rectangle here, and CW_Region does the conversion once, at the edge.
+; Screen Map's answer for the window in front:
+;   ""      Screen Map is not in charge (off, or an older detector wrote the file)
+;   0       it is in charge and this window has NO list (pop-out, popup, unsure)
+;   {x,y,w,h,hwnd}  the list, relative to that window's top-left corner
+CW_SmList() {
+    src := "", hwnd := "", lst := ""
+    try {
+        src  := Trim(IniRead(MMA_DETECTOR, "detector", "source", ""))
+        hwnd := Trim(IniRead(MMA_DETECTOR, "detector", "hwnd", ""))
+        lst  := Trim(IniRead(MMA_DETECTOR, "detector", "list", ""))
+    }
+    if (src != "screenmap" || hwnd = "")      ; hwnd= is new: older Screen Maps never wrote it
+        return ""
+    if (lst = "" || !IsInteger(hwnd) || hwnd = 0)
+        return 0
+    p := StrSplit(lst, ",")
+    if (p.Length < 4)
+        return 0
+    for v in p
+        if !IsInteger(Trim(v))
+            return 0
+    r := {x: Integer(p[1]), y: Integer(p[2]), w: Integer(p[3]), h: Integer(p[4]), hwnd: Integer(hwnd)}
+    return (r.w >= 8 && r.h >= 8) ? r : 0
+}
+
 CW_RegionRaw() {
+    sm := CW_SmList()
+    if IsObject(sm) {
+        sm.client := false, sm.src := "ScreenMap"
+        return sm
+    }
+    if (sm == 0)
+        return 0
     r := CW_ParseRegion(Trim(IniRead(MMA_CFG, "ClickWall", "Region", "")), "ClickWall")
     if r {
         r.client := true, r.src := "ClickWall"
@@ -176,6 +217,15 @@ CW_Region(win := "") {
     r := CW_RegionRaw()
     if !r
         return 0
+    if (r.src = "ScreenMap") {
+        ; Relative to the WINDOW (Screen Map captures the whole window), so the
+        ; window's own position, read now: moving Infloww needs no republish.
+        wx := 0, wy := 0
+        try WinGetPos(&wx, &wy, , , "ahk_id " r.hwnd)
+        catch
+            return 0                      ; that window closed since Screen Map looked
+        return {x: wx + r.x, y: wy + r.y, w: r.w, h: r.h, hwnd: r.hwnd}
+    }
     if !r.client
         return {x: r.x, y: r.y, w: r.w, h: r.h}
     if (win = "")
@@ -244,6 +294,10 @@ CW_InZone(*) {
     r := CW_Region(c.win = "" ? "" : "A")
     if !r
         return false
+    ; Screen Map's list belongs to ONE window; another Infloww window in front
+    ; (a pop-out on the other monitor) is not walled with this one's rectangle.
+    if (r.HasProp("hwnd") && !WinActive("ahk_id " r.hwnd))
+        return false
     CoordMode "Mouse", "Screen"
     MouseGetPos(&mx, &my)
     return CW_PointIn(r, mx, my)
@@ -272,6 +326,10 @@ CW_Arm(*) {
     ; rectangle right now is CW_InZone's problem, once per click, when there is an
     ; active window to resolve it against.
     if !CW_RegionRaw() {
+        ; Screen Map in charge and no list in front (a pop-out, a popup): nothing
+        ; to wall, and nothing wrong. Silent.
+        if (CW_SmList() == 0)
+            return
         if !CW_NO_REGION_SAID {
             CW_NO_REGION_SAID := true
             LOG_Bail("clickwall", "the click wall is on but there is no region to"

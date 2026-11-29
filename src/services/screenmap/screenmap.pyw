@@ -241,9 +241,18 @@ class Map:
             probes = rec.get("tab_probe") or []
             tabs = len(rec.get("tabs") or [])
         check = ";".join(f"{x},{y},{c}" for x, y, c in probes)
+        # The conversation list of the window in front, WINDOW-relative (AHK adds
+        # the window's position, so moving Infloww needs no republish). Blank for a
+        # fan pop-out, a popup, or anything not measured: no list, no click wall.
+        hwnd, lst = 0, ""
+        if rec and rec.get("status") == "ok":
+            hwnd = rec.get("hwnd") or 0
+            r = (rec.get("regions") or {}).get("list")
+            if rec.get("kind") == "main" and r:
+                lst = ",".join(str(int(v)) for v in r)
         body = CRLF.join(["[detector]", f"active_model={name}", "active_index=0",
                             f"tab_count={tabs}", "active_x=-1", "source=screenmap",
-                            f"check={check}", ""])
+                            f"check={check}", f"hwnd={hwnd}", f"list={lst}", ""])
         if body == getattr(self, "last_detector", None):
             return
         try:

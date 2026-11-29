@@ -1,0 +1,234 @@
+<title>MMA Todo Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of sections; each section a list of item cards, decision buttons on the card itself. */
+:root {
+  --bg: #f5f4f7; --panel: #ffffff; --ink: #1d1b24; --muted: #6b6779; --line: #e2dfe9;
+  --accent: #7a3cff; --accent-ink: #ffffff; --accent-soft: #efe7ff;
+  --yes: #1f8a5b; --yes-soft: #e3f4ec; --later: #a86a00; --later-soft: #fbf0db;
+  --no: #b4364a; --no-soft: #f9e4e8; --done: #55606e; --done-soft: #e9ecf0;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121117; --panel: #1b1a22; --ink: #ecebf2; --muted: #9d99ad; --line: #2e2c39;
+  --accent: #a77bff; --accent-ink: #120a24; --accent-soft: #2a2140;
+  --yes: #4fd197; --yes-soft: #15302a; --later: #f0b54a; --later-soft: #33280f;
+  --no: #ff7d93; --no-soft: #3a1820; --done: #a3adbb; --done-soft: #262a31; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121117; --panel: #1b1a22; --ink: #ecebf2; --muted: #9d99ad; --line: #2e2c39;
+  --accent: #a77bff; --accent-ink: #120a24; --accent-soft: #2a2140;
+  --yes: #4fd197; --yes-soft: #15302a; --later: #f0b54a; --later-soft: #33280f;
+  --no: #ff7d93; --no-soft: #3a1820; --done: #a3adbb; --done-soft: #262a31; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1 { font: 700 2rem/1.1 var(--f-display); margin: 0; letter-spacing: -0.01em; }
+h2 { font: 700 1.15rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 6px 0 0; max-width: 65ch; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.how div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; color: var(--muted); }
+.how b { color: var(--ink); display: block; font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: env(safe-area-inset-top, 0px);
+  background: var(--bg); padding-block: 10px; z-index: 5; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.chip { font: 500 13px var(--f-body); border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip .n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; opacity: .75; margin-left: 4px; }
+.status { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+section.sec { display: grid; gap: 10px; }
+.sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sec-head p { margin: 0; color: var(--muted); font-size: 13.5px; flex: 1 1 260px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  display: grid; gap: 8px; border-left: 4px solid var(--line); }
+.card[data-state="yes"] { border-left-color: var(--yes); }
+.card[data-state="later"] { border-left-color: var(--later); }
+.card[data-state="no"] { border-left-color: var(--no); opacity: .72; }
+.card[data-state="done"] { border-left-color: var(--done); opacity: .6; }
+.top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.title { font-weight: 600; font-size: 15.5px; flex: 1 1 240px; min-width: 0; }
+.tag { font: 600 11px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px;
+  background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.tag.who { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.why, .rec { margin: 0; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.why { color: var(--muted); }
+.rec b { font-weight: 600; color: var(--accent); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.act { font: 500 12.5px var(--f-body); border: 1px solid var(--line); background: transparent; color: var(--ink);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.act:hover { border-color: var(--accent); }
+.act:focus-visible, .chip:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.act[data-v="yes"][aria-pressed="true"] { background: var(--yes-soft); color: var(--yes); border-color: var(--yes); }
+.act[data-v="later"][aria-pressed="true"] { background: var(--later-soft); color: var(--later); border-color: var(--later); }
+.act[data-v="no"][aria-pressed="true"] { background: var(--no-soft); color: var(--no); border-color: var(--no); }
+.act[data-v="done"][aria-pressed="true"] { background: var(--done-soft); color: var(--done); border-color: var(--done); }
+.act.talk { margin-left: auto; color: var(--accent); border-color: var(--accent); }
+textarea, input, select { font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 7px 9px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 38px; resize: vertical; }
+.add { display: grid; gap: 8px; grid-template-columns: 1fr 180px auto; background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 12px; }
+.add button { font: 600 13.5px var(--f-body); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 0 16px; cursor: pointer; }
+@media (max-width: 560px) { .add { grid-template-columns: 1fr; } .add button { padding: 9px; } .act.talk { margin-left: 0; } }
+.empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 24px; color: var(--muted); text-align: center; }
+.saved { font-size: 12px; color: var(--yes); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>MMA Todo Board</h1>
+    <p class="lede">Everything open on MMA, in one place. Each card says why it matters and what I'd do.
+      You decide with the buttons, write notes in the box, and press <b>Discuss</b> to open a thread on just that card.
+      I read your verdicts, notes and threads from here.</p>
+  </header>
+
+  <div class="how">
+    <div><b>Yes</b>do it (big things get a proposal first)</div>
+    <div><b>Later</b>keep it, not now</div>
+    <div><b>No</b>drop it</div>
+    <div><b>Discuss</b>a thread on this card only</div>
+  </div>
+
+  <form class="add" id="addForm" autocomplete="off">
+    <input id="addTitle" placeholder="New todo or idea from your shift…" aria-label="New todo" maxlength="300">
+    <select id="addSec" aria-label="Section"></select>
+    <button type="submit">Add</button>
+  </form>
+
+  <div class="bar" id="filters" role="toolbar" aria-label="Filter by verdict"></div>
+  <main id="list"><div class="empty" id="emptyMsg">Loading the board…</div></main>
+</div>
+
+<script>
+const SECTIONS = [
+  ["you", "Waiting on you", "Decisions only you can make. Most are one click."],
+  ["check", "Try these live", "Built and tested here, never seen working on your real screen."],
+  ["work", "How we work", "From your todo file: you teach the domain, I engineer, proposals before building."],
+  ["next", "Next builds", "The roadmap's next steps, in the order I'd do them."],
+  ["ocr", "Screen reading and OCR", "How MMA sees Infloww."],
+  ["fans", "Lore and fan data", "Knowing who each fan is."],
+  ["ai", "AI and the chatting agent", "Local models, data, the long-term agent."],
+  ["clean", "Cleanup and structure", "Debt, folders, config you can actually find."],
+  ["later", "Later and ideas", "Kept, not scheduled. Some need a design session with you."],
+  ["unsolved", "Unsolved", "Do not build until we understand it."],
+];
+const STATES = [["all", "All"], ["open", "Undecided"], ["yes", "Yes"], ["later", "Later"], ["no", "No"], ["done", "Done"]];
+const VERDICTS = [["yes", "Yes"], ["later", "Later"], ["no", "No"], ["done", "Done"]];
+let items = [], filter = "all", db = null, comments = null, canWrite = true;
+try { filter = localStorage.getItem("mma-todo-filter") || "all"; } catch (e) {}
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+for (const [k, label] of SECTIONS) { const o = el("option", null, label); o.value = k; $("#addSec").append(o); }
+$("#addSec").value = "later";
+
+function renderFilters() {
+  const bar = $("#filters"); bar.textContent = "";
+  for (const [k, label] of STATES) {
+    const n = k === "all" ? items.length : items.filter((i) => (i.state || "open") === k).length;
+    const b = el("button", "chip", label); b.type = "button";
+    b.append(el("span", "n", String(n)));
+    b.setAttribute("aria-pressed", String(filter === k));
+    b.onclick = () => { filter = k; try { localStorage.setItem("mma-todo-filter", k); } catch (e) {} render(); };
+    bar.append(b);
+  }
+  bar.append(el("span", "status", db ? "" : "Saving needs the live board"));
+}
+
+const noteTimers = {};
+async function save(id, patch) {
+  if (!db || !canWrite) return;
+  try { await db.doc("items/" + id).update(Object.assign({ changed: new Date().toISOString() }, patch)); }
+  catch (e) { if (e && e.code === "invalid_argument") canWrite = false; }
+}
+
+function card(it) {
+  const c = el("article", "card"); c.dataset.state = it.state || "open"; c.dataset.commentTarget = "";
+  c.id = "item-" + it.id;
+  const top = el("div", "top");
+  top.append(el("span", "title", it.title));
+  if (it.kind) top.append(el("span", "tag", it.kind));
+  if (it.size) top.append(el("span", "tag who", it.size));
+  if (it.who) top.append(el("span", "tag who", it.who === "you" ? "needs you" : it.who === "both" ? "together" : "me"));
+  c.append(top);
+  if (it.why) c.append(el("p", "why", it.why));
+  if (it.rec) { const p = el("p", "rec"); p.append(el("b", null, "My take: ")); p.append(document.createTextNode(it.rec)); c.append(p); }
+  const acts = el("div", "actions");
+  for (const [v, label] of VERDICTS) {
+    const b = el("button", "act", label); b.type = "button"; b.dataset.v = v;
+    b.setAttribute("aria-pressed", String(it.state === v)); b.disabled = !db || !canWrite;
+    b.onclick = () => { const s = it.state === v ? "open" : v; it.state = s; save(it.id, { state: s }); render(); };
+    acts.append(b);
+  }
+  const talk = el("button", "act talk", "Discuss"); talk.type = "button";
+  talk.onclick = async () => { if (!comments) return; try { await comments.openComposer({ element: c }); } catch (e) {} };
+  talk.hidden = !comments;
+  acts.append(talk);
+  c.append(acts);
+  const ta = el("textarea"); ta.id = "note-" + it.id; ta.placeholder = "Your note (saved as you type)"; ta.value = it.note || "";
+  ta.setAttribute("aria-label", "Note for " + it.title); ta.disabled = !db || !canWrite;
+  const ok = el("span", "saved"); ok.hidden = true;
+  ta.oninput = () => {
+    clearTimeout(noteTimers[it.id]);
+    noteTimers[it.id] = setTimeout(async () => { it.note = ta.value; await save(it.id, { note: ta.value }); ok.textContent = "Saved"; ok.hidden = false; }, 900);
+  };
+  c.append(ta, ok);
+  return c;
+}
+
+function render() {
+  renderFilters();
+  const list = $("#list"); list.textContent = "";
+  if (!items.length) {
+    list.append(el("div", "empty", db ? "The board is empty. Add the first todo above." : "Loading the board…"));
+    return;
+  }
+  const shown = items.filter((i) => filter === "all" || (i.state || "open") === filter);
+  let any = false;
+  for (const [k, label, blurb] of SECTIONS) {
+    const rows = shown.filter((i) => (i.sec || "later") === k).sort((a, b) => (a.ord || 0) - (b.ord || 0));
+    if (!rows.length) continue;
+    any = true;
+    const s = el("section", "sec");
+    const h = el("div", "sec-head"); h.append(el("h2", null, label + " · " + rows.length)); h.append(el("p", null, blurb));
+    s.append(h); rows.forEach((r) => s.append(card(r))); list.append(s);
+  }
+  if (!any) list.append(el("div", "empty", "Nothing here with this filter."));
+}
+
+$("#addForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const t = $("#addTitle").value.trim();
+  if (!t || !db || !canWrite) return;
+  $("#addTitle").value = "";
+  try {
+    await db.collection("items").add({ title: t, sec: $("#addSec").value, kind: "new", who: "me", state: "open",
+      ord: Date.now(), added: new Date().toISOString(), fromPage: true });
+  } catch (err) { $("#addTitle").value = t; }
+});
+
+render();
+(async () => {
+  const [d, cm, u] = await Promise.all([claude.use("db"), claude.use("comments"), claude.use("user")]);
+  comments = cm;
+  if (u) { try { const w = await u.can("data.write"); if (w === false) canWrite = false; } catch (e) {} }
+  if (!d) { db = null; $("#list").textContent = ""; $("#list").append(el("div", "empty", "Open this board on claude.ai to see and edit the todos.")); renderFilters(); return; }
+  db = d;
+  const timer = setTimeout(() => { if (!items.length) { $("#list").textContent = ""; $("#list").append(el("div", "empty", "The board can't be reached yet. It will fill in once it connects.")); } }, 10000);
+  db.collection("items").onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const focus = document.activeElement && document.activeElement.id;
+    const caret = focus && document.activeElement.selectionStart;
+    items = snap.docs.map((x) => Object.assign({ id: x.id }, x.data()));
+    // keep a note being typed
+    if (focus && focus.startsWith("note-")) { const it = items.find((i) => "note-" + i.id === focus); if (it) it.note = document.activeElement.value; }
+    render();
+    if (focus) { const n = document.getElementById(focus); if (n) { n.focus(); try { n.setSelectionRange(caret, caret); } catch (e) {} } }
+  }, () => { clearTimeout(timer); });
+})();
+</script>

@@ -24,6 +24,8 @@
 ; mass_gui.cfg — which is exactly the kind of test that breaks the app it tests.
 #Include "../../src/core/paths.ahk"
 global MMA_CFG := A_Temp "\mma_clickwall_test_" A_TickCount ".cfg"
+; Screen Map's status file too: the live one would decide which rectangle wins.
+global MMA_DETECTOR := A_Temp "\mma_clickwall_test_det_" A_TickCount ".ini"
 #Include "../../src/screen/click_wall.ahk"
 
 pass := 0, fail := 0
@@ -76,6 +78,34 @@ IniWrite("1,2,3", MMA_CFG, "ClickWall", "Region")
 Check("too few fields falls through", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
 IniWrite("0,0,4,4", MMA_CFG, "ClickWall", "Region")
 Check("too small falls through", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+
+; ── Screen Map beats every hand-set rectangle (2026-11-29) ───────────────────
+;  ClickWall + ReplyBox + NextFu are all set at this point, so each case below is
+;  also proving that Screen Map's answer wins over all three.
+SmFile(src, hwnd, lst) {
+    try FileDelete(MMA_DETECTOR)
+    IniWrite(src, MMA_DETECTOR, "detector", "source")
+    if (hwnd != "-")
+        IniWrite(hwnd, MMA_DETECTOR, "detector", "hwnd")
+    IniWrite(lst, MMA_DETECTOR, "detector", "list")
+}
+SmFile("screenmap", "4242", "0,140,520,1200")
+Check("Screen Map list wins", Raw(CW_RegionRaw()), "0,140,520,1200 ScreenMap screen")
+Check("Screen Map keeps its window", CW_RegionRaw().hwnd, 4242)
+SmFile("screenmap", "4242", "")
+Check("Screen Map: no list here = no wall", CW_RegionRaw(), 0)
+Check("...and it says why (0, not unset)", CW_SmList(), 0)
+SmFile("screenmap", "-", "0,140,520,1200")
+Check("old Screen Map (no hwnd=) falls back", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+SmFile("ahk", "4242", "0,140,520,1200")
+Check("old detector's file falls back", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+SmFile("screenmap", "4242", "0,140,x,1200")
+Check("garbled list = no wall", CW_RegionRaw(), 0)
+SmFile("screenmap", "999999991", "0,140,520,1200")
+Check("its window is gone = nothing to wall", Rect(CW_Region()), "none")
+try FileDelete(MMA_DETECTOR)
+Check("no status file falls back", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+IniWrite("", MMA_CFG, "ClickWall", "Region")
 
 ; ── the two coordinate spaces ────────────────────────────────────────────────
 ;  The bug this guards against leaves no trace. A client rectangle read as a screen
