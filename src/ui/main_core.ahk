@@ -881,7 +881,7 @@ NewAccScript(ownerHwnd := 0, onCreated := 0) {
             MsgBox "File already exists: " name ".ahk",, 0x10
             return
         }
-        content := "#Requires AutoHotkey v2.0`n#SingleInstance Force`n#Include " Chr(34) "../../src/core/utils.ahk" Chr(34) "`n"
+        content := "#Requires AutoHotkey v2.0`n#SingleInstance Force`n#Include " Chr(34) "../../../src/core/utils.ahk" Chr(34) "`n"
         ; Guarded: FileOpen returns "" on failure and `.Write` on that threw "no
         ; method named Write" — an error dialog naming a method, for what is really
         ; "content\accounts\ is not writable". The Destroy and the reload prompt
@@ -979,7 +979,7 @@ _BroadcastEditableFu(f, val) {
 WipeTemp(*) {
     global ACC_DIR
     path    := ACC_DIR "\TEMP.ahk"
-    headers := "#Requires AutoHotkey v2.0`n#SingleInstance Force`n#Include " Chr(34) "../../src/core/utils.ahk" Chr(34) "`n"
+    headers := "#Requires AutoHotkey v2.0`n#SingleInstance Force`n#Include " Chr(34) "../../../src/core/utils.ahk" Chr(34) "`n"
     LOGD("gui.wipetemp", "wiping " path " back to its headers")
     ; TEMP.ahk is the scratch target for Add Hotkey, so this is a deliberate
     ; destructive write — but it must still either work or say so. Unguarded, a

@@ -1066,8 +1066,8 @@ bars · branch builder · chat simulator · hotstring shortcuts.
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <h2 id="hotstrings">Hotstrings</h2>
 
-<p>Canned messages live in plain files: <code>userdata\general.ahk</code> (shared, always
-running) and one per account in <code>userdata\accounts\</code>.</p>
+<p>Canned messages live in plain files: <code>userdata\hotstrings\general.ahk</code> (shared, always
+running) and one per account in <code>userdata\hotstrings\accounts\</code>.</p>
 <pre><code>:*:_gns1::{
     snd("your message here")
 }</code></pre>
@@ -1279,8 +1279,9 @@ and the checkboxes grey out and say so.</p>
 <pre><code>MMA.ahk                  <span class="cmt">the only thing you double-click</span>
 
 userdata\                <span class="cmt">YOURS — settings, masses and your messages</span>
-  general.ahk             <span class="cmt">shared hotstrings, always running</span>
-  accounts\              <span class="cmt">one per account; TEMP.ahk is the scratch file</span>
+  hotstrings\            <span class="cmt">your messages</span>
+    general.ahk           <span class="cmt">shared hotstrings, always running</span>
+    accounts\            <span class="cmt">one per account; TEMP.ahk is the scratch file</span>
   masses.json             <span class="cmt">every mass, every model</span>
   hotkeys.ini             <span class="cmt">every key</span>
   mass_gui.cfg            <span class="cmt">every setting</span>
@@ -1297,7 +1298,7 @@ written. Updates skip them deliberately, but nothing protects them from a mistak
 </div>
 
 <p>Don't rearrange the tree — parts of MMA find each other by path. New account files go in
-<code>userdata\accounts\</code>; use <b>New Script</b> and it lands correctly with the right
+<code>userdata\hotstrings\accounts\</code>; use <b>New Script</b> and it lands correctly with the right
 header.</p>
 
 <hr>

@@ -1,6 +1,6 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
-#Include "../../src/core/utils.ahk"
+#Include "../../../src/core/utils.ahk"
 
 ; @added 2026-07-26
 ; Was a bare "!1::" written straight into this file — a message on a hardcoded

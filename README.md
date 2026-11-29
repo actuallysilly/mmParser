@@ -74,12 +74,12 @@ read-only and point back at it, so no key has a checkbox in two places.
 MMA.ahk        the one thing you double-click
 src/           code. not yours to edit.
 userdata/      every setting and message; your keys in userdata/profiles/<you>/.
-               your hotstrings: userdata/general.ahk + userdata/accounts/*.ahk
+               your hotstrings: userdata/hotstrings/general.ahk + userdata/hotstrings/accounts/*.ahk
 tools/         dev rigs, the installer, the test scripts
 docs/          start at docs/README.md: roadmap, features, guides, dev docs
 ```
 
-Drop new per-account scripts into `userdata/accounts/` — they're picked up automatically,
+Drop new per-account scripts into `userdata/hotstrings/accounts/` — they're picked up automatically,
 there's no list to update.
 
 **Every path resolves from one anchor**, `src/core/paths.ahk`. Nothing else hard-codes a

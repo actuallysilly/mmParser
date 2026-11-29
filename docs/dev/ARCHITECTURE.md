@@ -66,7 +66,7 @@ died, while `startupScripts` is on.
 | [ui/webview_main_window.ahk](../../src/ui/webview_main_window.ahk) *or* [ui/main_window.ahk](../../src/ui/main_window.ahk) | **The app.** One of the two shells, chosen by `MMA_ShellFor("main")`. WebView is the default; Win32 ("legacy") is still fully supported. Supervises every other process. Shared logic lives in [ui/main_core.ahk](../../src/ui/main_core.ahk). |
 | [mass/engine.ahk](../../src/mass/engine.ahk) | **The mass process. One of them, for all models.** Loads the library, binds `[mass.1..3]`, the shared `[mass.active]` set, the `[mass.select]` keys, and the nav/chat keys. Re-reads the library on `MMA_MSG_MASSES_CHANGED`. |
 | [sequences/sequences.ahk](../../src/sequences/sequences.ahk) | Recorded macros, and the Discord Ctrl+click import that OCRs the channel header to pick a model. **Deliberately not a registry feature** — it owns hotkeys, and the import is how masses get into MMA at all. |
-| [userdata/general.ahk](../../userdata/general.ahk) · [userdata/accounts/](../../userdata/accounts) (were `content/` until 2026-11-29) | Message hotstrings, shared and per-account. Started from **Hotstrings ▸ Startup scripts**. `TEMP.ahk` is the scratch target for Add Hotkey. |
+| [userdata/hotstrings/general.ahk](../../userdata/hotstrings/general.ahk) · [userdata/hotstrings/accounts/](../../userdata/hotstrings/accounts) (were `content/` until 2026-11-29) | Message hotstrings, shared and per-account. Started from **Hotstrings ▸ Startup scripts**. `TEMP.ahk` is the scratch target for Add Hotkey. |
 | [capitalizer.ahk](../../src/capitalizer.ahk) | Capitalizes after Enter and after `.!?`+space. |
 
 ### Background services

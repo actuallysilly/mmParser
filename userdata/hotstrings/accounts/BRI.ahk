@@ -1,6 +1,6 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
-#Include "../../src/core/utils.ahk" 
+#Include "../../../src/core/utils.ahk" 
 
 ; ─────────────────────────── ramp ────────────────────────────────────
 

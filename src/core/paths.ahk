@@ -32,11 +32,11 @@ global MMA_ROOT := MMA_ParentDir(MMA_ParentDir(MMA_ParentDir(A_LineFile)))
 
 ; ─── Folders ──────────────────────────────────────────────────────────────────
 global MMA_SRC       := MMA_ROOT "\src"
-; Your message scripts (Silly, 2026-11-29: "userdata/accounts, these are just
-; account-specific scripts"). general.ahk sits in userdata\ itself so every
-; relative name ("general.ahk", "accounts\BRI.ahk") and every #Include in them
-; ("../src", "../../src") still works. Was content\ and content\accounts\.
-global MMA_CONTENT   := MMA_ROOT "\userdata"       ; general.ahk (shared messages)
+; Your message scripts (Silly, 2026-11-29): userdata\hotstrings\general.ahk and
+; userdata\hotstrings\accounts\*.ahk. Relative names ("general.ahk",
+; "accounts\BRI.ahk") are unchanged; their #Include lines go up 2 and 3 folders.
+; Was content\ (until 2026-11-29), then userdata\ for an afternoon.
+global MMA_CONTENT   := MMA_ROOT "\userdata\hotstrings"  ; general.ahk (shared messages)
 global MMA_ACC_DIR   := MMA_CONTENT "\accounts"    ; per-account hotstring files
 global MMA_USERDATA  := MMA_ROOT "\userdata"       ; settings and messages
 global MMA_ASSETS    := MMA_ROOT "\assets"

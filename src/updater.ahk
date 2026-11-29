@@ -67,10 +67,10 @@ try {
 skipExact  := Map("userdata/mass_gui.cfg", 1,
                   "userdata/hotkeys.ini",  1,
                   "userdata/masses.json",  1)
-; userdata/general.ahk + userdata/accounts/ are where content/ moved (2026-11-29):
-; the same hand-written messages, skipped the same way. content/ stays listed so an
-; update from an older copy of the repo cannot recreate it over nothing.
-skipPfx    := ["content/", "userdata/general.ahk", "userdata/accounts/",
+; userdata/hotstrings/ is where content/ moved (2026-11-29): the same hand-written
+; messages, skipped the same way. The older spellings stay listed so an update from
+; an older copy of the repo cannot recreate them over nothing.
+skipPfx    := ["content/", "userdata/hotstrings/", "userdata/general.ahk", "userdata/accounts/",
                "userdata/detector_status", "debuglogs/", ".git"]
 binaryExts := Map("ico", 1, "exe", 1, "png", 1, "jpg", 1, "gif", 1)
 

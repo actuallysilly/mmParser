@@ -9,8 +9,8 @@ Everything MMA saves on this PC. Not in git (except this file and the two `*.def
 |---|---|---|
 | `profiles/<name>/` | **One person's keys**: `hotkeys.ini`, `shortcuts.ini` (typed `__` commands), `hotstring_key_expiry.ini`, `hotstring_usage.ini` (pins + recents). Switch with `__profile`. | Hotkeys window, you |
 | `profile.ini` | Which profile is active. | `__profile` |
-| `general.ahk` | **Your shared message hotstrings**, always running (was `content/general.ahk`). | you, Hotstrings manager |
-| `accounts/` | **One message script per account**; `TEMP.ahk` is the scratch file (was `content/accounts/`). | you, New Script |
+| `hotstrings/general.ahk` | **Your shared message hotstrings**, always running (was `content/general.ahk`). | you, Hotstrings manager |
+| `hotstrings/accounts/` | **One message script per account**; `TEMP.ahk` is the scratch file (was `content/accounts/`). | you, New Script |
 | `hotkeys.default.ini`, `shortcuts.default.ini` | What a new profile starts with (shipped). | MMA updates |
 | `mass_gui.cfg` | Every setting: models, features on/off, detection, tuning. | Settings window |
 | `masses.json` | The masses in the main window's tabs. | Save |
