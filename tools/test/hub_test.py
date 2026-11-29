@@ -89,5 +89,24 @@ check("the running MMA was told", sent == [SP.MSG_SETTINGS_CHANGED])
 check("nothing changed = nothing written", page.save() == [] and not page.dirty)
 shutil.rmtree(tmp, ignore_errors=True)
 
+# ── the Tools section (tools_page.py) ──────────────────────────────────────────
+import tools_page as TP  # noqa: E402
+src_ts = (ROOT / "src/ui/tools_settings.ahk").read_text(encoding="utf-8-sig")
+src_pr = (ROOT / "src/core/processes.ahk").read_text(encoding="utf-8-sig")
+tw = src_ts[src_ts.index("TW_Sections() {"):]
+tw = tw[:tw.index("\n}\n")]
+check("every Tools entry was ported", len(TP.SECTIONS) == tw.count("{grp:") + tw.count("{id:"))
+check("every service is known", len(TP.services()) == src_pr.count('\nSVC_Def("'))
+check("every Python service has its stop event",
+      all(s["event"] for s in TP.services() if s["kind"] == "python"))
+draws = {s["id"] for s in TP.SECTIONS if s.get("draw")}
+check("every tool with its own controls has buttons", all(TP.buttons(i) for i in draws),
+      str([i for i in draws if not TP.buttons(i)]))
+st = TP.tools_state(False)
+check("Tools state covers every entry", len(st) == len(TP.SECTIONS))
+check("services get On/Off/Restart", sum(t.get("service", 0) for t in st) ==
+      len([s for s in TP.SECTIONS if s.get("id") in {x["id"] for x in TP.services()}]))
+check("pretty keys", TP.pretty_key("^+#F1") == "Ctrl+Shift+Win+F1")
+
 print(f"{'ALL OK' if not fails else str(fails) + ' FAILED'}")
 sys.exit(1 if fails else 0)

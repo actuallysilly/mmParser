@@ -66,7 +66,7 @@ class SettingsPage:
         for f in self.fields():
             o = {"id": f["id"], "sect": f["sect"], "group": f["grp"], "type": f["type"],
                  "label": f["label"], "help": f["help"], "warn": 1 if f["warn"] else 0,
-                 "value": self.val.get(f["id"], f["def"])}
+                 "value": self.val.get(f["id"], f["def"]), "tool": f["tool"]}
             if f["type"] == "choice":
                 o["opts"] = [{"v": v, "l": l} for v, l in (f["opts"] or [])]
             fields.append(o)

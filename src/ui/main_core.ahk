@@ -1162,6 +1162,8 @@ CORE_Arm() {
     ; change made there landed in the cfg and nowhere on screen until a restart,
     ; which reads exactly like the setting did not save.
     OnMessage(MMA_MSG_SETTINGS_CHANGED, CORE_SettingsChangedFromMsg)
+    ; ...and the Python Tools page asking for a service switch or a window.
+    OnMessage(MMA_MSG_TOOLS, CORE_ToolsFromMsg)
 
     ; Keys live in hotkeys.ini under [gui].
     HK_Bind("gui.addHotkeyGrab",  AddHotkeyGrab)
@@ -1288,6 +1290,18 @@ CORE_OpenSettingsPreferred() {
     }
 }
 
+; The Tools window: with the Python Settings chosen, its Tools section IS the
+; Tools window (src\services\hub, 2026-11-29); otherwise the AHK one.
+CORE_OpenToolsPreferred(ownerHwnd := 0) {
+    if (MMA_ShellFor("settings") = "python") {
+        LOGI("gui.tools", "opening the Python Tools")
+        if RUN_Open("settingsTools")
+            return
+        LOGW("gui.tools", "the Python Tools would not start — opening the AHK one")
+    }
+    OpenToolsWindow(ownerHwnd)
+}
+
 ;  Settings ▸ Help, straight from a key: the list of what every key does.
 ;  An already-open WebView Settings is brought forward rather than restarted —
 ;  it is #SingleInstance Force, and a restart would throw away unsaved edits.
@@ -1371,6 +1385,43 @@ CORE_AutowordModelCheck() {
 ; It is built out of this process's globals, which is why it is opened here rather
 ; than run over there. The caller has already called AllowSetForegroundWindow, so
 ; the window comes up IN FRONT rather than blinking in the taskbar behind it.
+; The Python Tools page (src/services/hub/tools_page.py). Each request is run on
+; a timer, not inside the message, so a slow service start cannot hold the sender.
+;   wParam  1 archive   2 hotstrings manager   3 payout calculator   4 chat sim
+;           5 activity chart   6 the classic Tools window   7 desktop shortcuts
+;           10 service on   11 service off   12 restart   (lParam = SVC_ORDER place)
+CORE_ToolsFromMsg(wParam, lParam, msg, hwnd) {
+    LOGI("gui.tools", "Python Tools page asked for " wParam " / " lParam)
+    switch wParam {
+        case 1: SetTimer((*) => OpenArchive(), -1)
+        case 2: SetTimer((*) => OpenHotstrings(), -1)
+        case 3: SetTimer((*) => OpenPayoutCalc(), -1)
+        case 4: SetTimer((*) => OpenChatSim(), -1)
+        case 5: SetTimer((*) => CORE_OpenActivity(), -1)
+        case 6: SetTimer((*) => OpenToolsWindow(), -1)
+        case 7: SetTimer(CORE_ToolsShortcuts, -1)
+        case 10, 11, 12:
+            if (lParam < 1 || lParam > SVC_ORDER.Length) {
+                LOGW("gui.tools", "service place " lParam " is not in SVC_ORDER — ignored")
+                return 0
+            }
+            svc := SVC_ORDER[lParam], act := wParam
+            if (act = 12)
+                SetTimer((*) => TOOLS_Restart({id: svc}), -1)
+            else
+                SetTimer((*) => TOOLS_Set({id: svc}, act = 10), -1)
+        default:
+            return 0
+    }
+    return 1
+}
+
+CORE_ToolsShortcuts() {
+    made := AIS_MakeShortcuts()
+    MsgBox(made = "" ? "No shortcut could be written — see the log."
+                     : "On your desktop: " made " (named `"MMA …`").", "AI suite", 0x40)
+}
+
 CORE_OpenSettingsFromMsg(wParam, lParam, msg, hwnd) {
     LOGI("gui.settings", "classic Settings requested by the WebView Settings window")
     OpenSettings()

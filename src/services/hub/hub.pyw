@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ctypes
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -26,6 +27,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import mmapaths as UD               # noqa: E402
 from settings_page import SettingsPage  # noqa: E402
+import tools_page as TP                 # noqa: E402
 
 TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
@@ -92,12 +94,54 @@ class Api:
                 self.window.destroy()
             elif cmd == "open":
                 self.open_external(m.get("what", ""))
+            elif cmd == "tool":                       # On / Off / Restart
+                ok = TP.service_cmd(m.get("id", ""), m.get("act", ""))
+                log(f"tool {m.get('id')} {m.get('act')}: {'asked MMA' if ok else 'MMA is not running'}")
+                if not ok:
+                    self.toast("MMA is not running, so it cannot start or stop that")
+            elif cmd == "action":                     # a tool's own button
+                self.tool_action(m.get("id", ""), int(m.get("n", -1)))
         except Exception as e:  # never let one bad message kill the window
             log(f"handling {m!r:.80} failed: {type(e).__name__}: {e}")
             self.js("window.mma.toast(" + json.dumps(f"Error: {e}") + ")")
 
     def sync(self) -> None:
-        self.js("window.mma.sync(" + json.dumps(self.page.state()) + ")")
+        st = self.page.state()
+        st["tools"] = TP.tools_state(self.page.easy)
+        self.js("window.mma.sync(" + json.dumps(st) + ")")
+
+    def toast(self, text: str) -> None:
+        self.js("window.mma.toast(" + json.dumps(text) + ")")
+
+    def tool_action(self, tool_id: str, n: int) -> None:
+        btns = TP.buttons(tool_id)
+        if not 0 <= n < len(btns):
+            return
+        label, (kind, arg) = btns[n]
+        log(f"tool {tool_id}: {label}")
+        if kind == "tool":
+            TP.open_tool(arg)
+        elif kind == "folder":
+            Path(arg).mkdir(parents=True, exist_ok=True)
+            os.startfile(str(arg))
+        elif kind == "ahk":
+            if not TP.ask_main(arg):
+                self.toast("That opens from MMA's main window, which is not running")
+        elif kind == "sound":
+            if arg == "play":
+                TP.play_sound()
+            elif arg == "default":
+                TP.default_sound()
+                self.sync()
+            elif arg == "choose":
+                import webview
+                got = self.window.create_file_dialog(webview.OPEN_DIALOG,
+                                                     directory=str(Path(os.environ.get("WINDIR", "C:\\Windows")) / "Media"),
+                                                     file_types=("Sounds (*.wav)",))
+                if got:
+                    TP.set_sound(got[0])
+                    TP.play_sound()
+                    self.sync()
 
     def js(self, code: str) -> None:
         if self.window is not None:
@@ -105,10 +149,14 @@ class Api:
 
     def _live_loop(self) -> None:
         import settings_page as sp
+        tick = 0
         while True:
             time.sleep(0.9)
+            tick += 1
             try:
                 self.js(f"window.mma.live({json.dumps(sp.detector_line())}, {1 if sp.screenmap_running() else 0})")
+                if tick % 2 == 0:              # the Tools cards' state, painted in place
+                    self.js("window.mma.tools(" + json.dumps(TP.tools_state(self.page.easy)) + ")")
             except Exception:
                 return
 

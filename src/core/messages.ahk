@@ -103,6 +103,11 @@ global MMA_MSG_SETTINGS_CHANGED := 0x8012
 ;  MAIN window's process out of that window's globals, so it cannot simply be run.
 ;  Same shape as MMA_MSG_ADD_HOTKEY above. No payload.
 global MMA_MSG_OPEN_SETTINGS := 0x8013
+; The Python Tools page (src/services/hub, 2026-11-29) asks the main window for
+; what only it can do: switch a background service through the SVC registry, or
+; open one of its own windows. wParam = what (see CORE_ToolsFromMsg), lParam = a
+; service's 1-based place in SVC_ORDER for the service codes.
+global MMA_MSG_TOOLS := 0x8014
 
 ; ─── The hotkey registry ──────────────────────────────────────────────────────
 ;  Broadcast by HK_Broadcast to every MMA script (see hotkeys.ahk), which is why

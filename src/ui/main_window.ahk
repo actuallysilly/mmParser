@@ -984,7 +984,7 @@ RegTog(c, 100, 0)
 ; people asked about. Now every tool is behind it, and the count is read rather
 ; than remembered: see tools_window.ahk and RefreshToolsLabel.
 btnTools := g.Add("Button", "x" TAB_X " y" TOGG_Y0 " w95 h28", "Tools")
-btnTools.OnEvent("Click", (*) => OpenToolsWindow(g.Hwnd))
+btnTools.OnEvent("Click", (*) => CORE_OpenToolsPreferred(g.Hwnd))
 ModeCtrl(btnTools)   ; NOT FeatCtrl: this is where the tools' own switches live
 RegTog(btnTools, 95, 0)
 

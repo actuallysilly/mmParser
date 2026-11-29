@@ -684,7 +684,7 @@ WV_Dispatch(m) {
             case "hotkeys":     HWV_Open()
             case "activity":    CORE_OpenActivity()
             case "hotstrings":  OpenHotstrings()
-            case "tools":       OpenToolsWindow(g.Hwnd)
+            case "tools":       CORE_OpenToolsPreferred(g.Hwnd)
             case "variants":    OpenVariantsWindow()
             case "devtools":    wv.OpenDevToolsWindow()
             default:

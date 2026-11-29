@@ -214,6 +214,20 @@ table.mtab select.sel{min-width:180px}
   font:12px/1.5 "Cascadia Mono",Consolas,"Courier New",monospace;
 }
 .msvc{font-size:12.5px;margin-top:10px}
+/* Tools (Python hub only): one card per tool, its state, its buttons, its rows. */
+.tool{border:1px solid var(--border);border-radius:var(--radius);background:var(--card);
+  padding:12px 14px 4px;margin:0 0 14px}
+.toolhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolname{font-size:14.5px;font-weight:600;margin-right:auto}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--hover);color:var(--dim)}
+.chip.up{background:rgba(21,128,61,.12);color:#15803D}
+.chip.warn{background:rgba(208,138,32,.14);color:#B45309}
+.tooldesc{color:var(--dim);font-size:12.5px;margin:6px 0 8px;line-height:1.45}
+.toolbtns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.toolbtns .btn{padding:5px 12px;font-size:12.5px}
+.tool button.btn:disabled{opacity:.4;cursor:default}
+.chip:empty{display:none}
+.toolnote{font-size:12px;color:var(--dim);margin:0 0 8px}
 .msvc.up{color:#15803D}
 .msvc.down{color:var(--dim)}
 button.mreset{
@@ -743,6 +757,14 @@ function render(){
     return;
   }
 
+  if(section === "Tools" && !query && S.tools){
+    renderTools(body);
+    const dt = $("dirty");
+    dt.textContent = S.dirty ? "Unsaved changes" : "";
+    dt.className = S.dirty ? "on" : "";
+    return;
+  }
+
   if(section === "Models" && !query){
     renderModels(body);
     // After the content exists, not before — setting it on an empty div does
@@ -791,6 +813,69 @@ function render(){
   d.className = S.dirty ? "on" : "";
 }
 
+// ── Tools (sent by the Python hub only; the AHK host never sends S.tools) ──
+// One card per tool: name, state, On / Off / Restart for a background service,
+// one line on what it does, its own buttons, then its settings rows (the rows
+// tagged with that tool, from whatever section they live in).
+function renderTools(body){
+  for(const t of S.tools){
+    if(t.grp){
+      const h = document.createElement("h2"); h.className = "sect"; h.textContent = t.grp;
+      body.appendChild(h);
+      continue;
+    }
+    const card = document.createElement("div"); card.className = "tool"; card.id = "tool-" + t.id;
+    const head = document.createElement("div"); head.className = "toolhead";
+    const nm = document.createElement("div"); nm.className = "toolname"; nm.textContent = t.label;
+    head.appendChild(nm);
+    const chip = document.createElement("span"); chip.id = "chip-" + t.id;
+    head.appendChild(chip);
+    if(t.service){
+      for(const [act, label] of [["on","On"],["off","Off"],["restart","Restart"]]){
+        const b = document.createElement("button"); b.className = "btn"; b.textContent = label;
+        b.id = "tb-" + act + "-" + t.id;
+        b.onclick = () => post({cmd:"tool", id:t.id, act:act});
+        head.appendChild(b);
+      }
+    }
+    card.appendChild(head);
+    if(t.desc){
+      const d = document.createElement("div"); d.className = "tooldesc"; d.textContent = t.desc;
+      card.appendChild(d);
+    }
+    if(t.note){
+      const n = document.createElement("div"); n.className = "toolnote"; n.id = "note-" + t.id;
+      n.textContent = t.note; card.appendChild(n);
+    }
+    if(t.buttons && t.buttons.length){
+      const bx = document.createElement("div"); bx.className = "toolbtns";
+      t.buttons.forEach((label, i) => {
+        const b = document.createElement("button"); b.className = "btn"; b.textContent = label;
+        b.onclick = () => post({cmd:"action", id:t.id, n:i});
+        bx.appendChild(b);
+      });
+      card.appendChild(bx);
+    }
+    for(const r of allRows().filter(r => r.kind === "field" && r.tool === t.id))
+      card.appendChild(buildRow(r));
+    body.appendChild(card);
+    paintTool(t);
+  }
+}
+function paintTool(t){
+  const chip = document.getElementById("chip-" + t.id);
+  if(chip){ chip.className = "chip " + (t.cls || ""); chip.textContent = t.state || ""; }
+  if(t.service){
+    const en = {on: !t.on || !t.up, off: t.on || t.up, restart: t.on || t.up};
+    for(const a in en){
+      const b = document.getElementById("tb-" + a + "-" + t.id);
+      if(b) b.disabled = !en[a];
+    }
+  }
+  const n = document.getElementById("note-" + t.id);
+  if(n && t.note) n.textContent = t.note;
+}
+
 // Easy / Advanced. Its own row rather than a field, because it is not a cfg key
 // this window owns — MODE_Set writes it, and every feature below reads it.
 function modeRow(){
@@ -834,6 +919,13 @@ document.addEventListener("keydown", (e) => {
 let toastTimer = 0;
 window.mma = {
   sync(state){ S = state; render(); },
+  // Tools states, about every two seconds, painted in place (no re-render).
+  tools(list){
+    if(!S || !S.tools) return;
+    const byId = {}; for(const t of list) byId[t.id] = t;
+    S.tools = S.tools.map(t => byId[t.id] ? Object.assign(t, byId[t.id]) : t);
+    if(section === "Tools" && !query) for(const t of list) paintTool(t);
+  },
 
   // The two lines on the Models section that report rather than ask.
   // Deliberately NOT a sync: this arrives about once a second, and rebuilding
