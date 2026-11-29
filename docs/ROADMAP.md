@@ -35,83 +35,17 @@ Status words: **done** · **built, not proven live** · **next** · **later** ·
 
 ---
 
-## 2. Proven on 2026-11-29? Check these first
+## 2. What's next: the todo board
 
-| What | State | How to check |
-|---|---|---|
-| Model detection via Screen Map + wrong-model guard | **proven live** in the 2026-11-29 morning shift: 108 shared-key sends; 60 resolved CIN/HAIL correctly, the guard stopped 6 wrong-model sends right after model switches; 4 HAIL presses failed on the misread "Hall" (fixed same day: near-miss names snap to the known model) | Debug Suite ▸ Status |
-| Profiles (`__profile`) | built, migration tested | `__profile` lists "Silly"; New profile… for your friend |
-| Parser: `---` separator | done, tested on the real mass | paste a mass ending in `---` |
-| `__lore` past big PPVs (playing preview / chat jump) | built, simulated; not re-run live | `__lore` on a fan with a video PPV |
-| Clipboard history, OCR to clipboard, Debug Suite | built | Ctrl+Win+V · Ctrl+Shift+Win+R · Ctrl+Shift+Win+K (moved off +B 2026-11-29: Windows owns it) |
+Since 2026-11-29 the live list (next, later, ideas, things to try, your verdicts, and a
+thread per item) is the **todo board**: <https://claude.ai/artifact/K2ai16ELJydh1m8Sa7zYEP>
+(page source [todo.html](todo.html)). This file keeps the direction (§1), the hard no's
+(§6, §7) and what got done (§8). The old next/later/ideas lists are in git history.
 
-If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (the old detector returns).
+How work flows (idea, questions, proposal, your yes, build, try, usage check a week
+later): [Vibecoding MMA, lazy edition](https://claude.ai/artifact/Vbr3msf8s3ETZbnm4Hw9i2).
 
 ---
-
-## 2½. Questions waiting for you
-
-1. **Make mmParser private** so the work can be pushed (nothing new is on GitHub).
-2. ~~`f1.1` meaning~~ decided: 1st part (done). ~~Triple parse slots~~ decided: current model, tabs 1-2-3 (done).
-4. **Roboto:** OK to download the font and retrain the OCR reader on Infloww's real chat font?
-5. **`userdata/cache/ocr_synth/`** (~250,000 generated images, regenerable): delete, or move off to another drive?
-6. **Stray fan folders** `D:\FanData\Morgan`, `HaIL`: merge into CIN/HAIL (shown to you first)?
-7. **Cloud AI:** may fan chats leave the PC at all?
-8. Design sessions: keyboard navigation workflow; AFK rework.
-
-## 3. Next, in order
-
-1. **Your morning check** (table above); fix whatever it shows first.
-2. **Next follow-up, reliable.** If unsure it does nothing and shows a tooltip. (Catalogue answer.)
-3. **Click wall through Screen Map.** Its window lookup fails ~84×/min today (the background
-   publisher); "works but somewhat inconsistent".
-4. **Parser:** `f1.1` / `f1.2` / `f1.3` are silently dropped (only `.5`/`.7` work), known
-   since July ([archive/2026-07-29-what-2.0-needed.md](archive/2026-07-29-what-2.0-needed.md)).
-   **Triple parse:** several `!mm`/`!mma` masses in one paste → sequential slots
-   *(waiting: which slots? the current model's mass tabs 1–3?)*.
-5. **Archive** stopped saving new masses (CIN stuck at 313).
-6. **Editable-send button** instead of a Settings toggle.
-7. **Quick access for forgotten keys.** "A lot of the features got buried because I forgot
-   the hotkey" — the Quick Actions menu exists but is itself forgotten. A typed `__menu` /
-   one well-known key that lists everything, plus buttons for typed shortcuts.
-8. **Automation toolkit:** sales tally (important), unsend (doesn't work), fast Infloww actions.
-9. **TestFlow modes:** manual review + on-demand notes / AI arena (bots talk) / fan view;
-   and a faithful copy of Infloww's look. Today it opens straight into the arena.
-10. **Python hub:** Settings, Tools, Hotkeys and the other windows as web pages; retire the
-    duplicate WebView/Classic AHK windows (16,700 lines).
-
-## 4. Later
-
-- **Screen readers onto Screen Map**, one by one: stats overlay, reply timers, next follow-up,
-  Discord import, then retire their own geometry (the root of "geometry keeps tripping us").
-- **OCR:** retrain the Infloww reader on Roboto (Infloww's real chat font) *(waiting for your OK
-  to download Roboto)*; emojis are recognised as ◆ only; live chat reader onto the new reader.
-- **Video → chat on the pixel-stitch core**, then mine the 206 recordings for agent data.
-- **Fan identity:** chat-list @handle roster; merge the stray `D:\FanData\Morgan` and `HaIL`
-  folders (show you first).
-- **Fansly detector:** Fansly stays. Today it can only see the selected row
-  ([dev/fansly-matcher-wip.md](dev/fansly-matcher-wip.md)); needs a Fansly screen session.
-- **Stats overlay** (PPV/fans ratio is a key shift health number) — small rework, low priority.
-- **Reply timers** — heavy rework.
-- **Tab bars** — solid idea, underbaked and heavy; add "star a tab" that follows it as it moves.
-- **Timer / payout calculator** — underbaked.
-- **Activity tracker** — rewrite from scratch.
-- **Hotstrings:** "replace follow-up" takes 4 windows → one "are you sure"; an AI pass to build
-  a common hotstring corpus; overloads + expiring keys are fine.
-- **Capitalizer** — deprecated; maybe a small string-tools library later.
-- **MM Gatherer** — never tested; use Discord's `!mm` search panel ([img](img/mm_gatherer_1.png)).
-- **OBS auto-record** — add a log line when it starts/skips/fails (one day had no recording).
-- **AI:** try Artemis at 3-bit (IQ3, ~12 GB, fits the GPU, 5–10× faster) in a blind test;
-  cloud AI only if fan chats may leave the PC *(your call)*.
-
-## 5. Ideas (need a design session with you first)
-
-- **Keyboard workflow** for moving around Infloww (today's nav keys use absolute positions and are broken).
-- **AFK rework:** Infloww goes idle at 15 min and alerts your supervisor → idle-proof trivial
-  actions, count unreads, alert when an important fan answers ("sometimes I like to nap").
-- **A scripting tool** to replace the old recorded click sequences.
-- **MMA lite:** a small public core (parse, models, detection, import, hotstrings) beside the
-  private full MMA ([archive/2026-10-22-infloww-clone-and-repo-split.md](archive/2026-10-22-infloww-clone-and-repo-split.md)).
 
 ## 6. Unsolved — do not build
 
@@ -137,6 +71,7 @@ If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (
 
 | Date | What |
 |---|---|
+| 2026-11-29 (pm) | OCR reader v3 live (Inter + Roboto + Segoe, 210 emoji); click wall and next follow-up through Screen Map; `__idea`; one-shot editable follow-up key; archive re-enabled; Morgan merged into CIN; fan recorder only files known models; message scripts in `userdata/hotstrings/`; **userdata in four folders** (config, data, live, cache; `settings.cfg`); `__menu` (Actions menu ranked by use); OBS recording check; todo board + vibecode guide |
 | 2026-11-29 | `f1.1/.2/.3` = parts 1/2/3; triple parse (several `!mm` masses in one paste → the current model's mass 1, 2, 3, saved); Profiles (`__profile`); docs reorganised into this structure; userdata mapped + leftovers retired; Screen Map snaps misread model names; Variants-window crash fixed; parser warns on skipped `f1.1` lines; first live shift on Screen Map detection analysed |
 | 2026-11-28 | Screen Map owns model detection + wrong-model guard; PC-wheeze fix; parser `---` fix; Debug Suite; OCR to clipboard; clipboard history; usage log; auto anti-CC + `__acc`; pitches → hotstrings; Branch builder / AFK / pinger removed; Ollama CPU cap; public fallback |
 | 2026-11-27/28 | Screen Map step 0; Infloww OCR reader; `__lore` rebuilt on pixel stitching; Ghost OCR |
