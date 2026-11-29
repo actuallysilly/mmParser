@@ -2,9 +2,12 @@
 ocr/synth.py — practice pictures for the Infloww reader, with the right answer known.
 
 Silly types nothing (OCR answers, Q10). Instead the real browser engine (Edge,
-headless) draws Infloww's text in Infloww's own font (Inter, from the clone at
-tools/inflowwclone/fonts) with Infloww's own sizes and colours (clone.css), at the
-display scales this desk runs. Every line is then cut out with its label.
+headless) draws Infloww's text with Infloww's own sizes and colours (clone.css), at
+the display scales this desk runs. Every line is then cut out with its label.
+
+Fonts (since 2026-11-29): each line picks Inter or Roboto (both kept local in
+tools/inflowwclone/fonts) or Segoe UI, so the reader does not depend on one font.
+Emojis are drawn by Windows' own emoji font, as in Infloww.
 
     python synth.py --out DIR --pages N [--seed S]
 
@@ -20,7 +23,10 @@ Styles (CSS px, from clone.css, measured off the live window / 1.37):
     spend    list spend 11px/700 #f6a04d on #262626
 
 Labels are NFKC-normalised, so a fancy 𝓙𝓪𝓶𝓲𝓮 is LABELLED "Jamie" and the reader
-learns to see through the decoration. Every emoji is labelled as one EMOJI mark.
+learns to see through the decoration. An emoji in emoji_known.json (every emoji in
+Silly's sent messages and recorded chats, plus common ones) is labelled as ITSELF;
+skin tones and anything joined on with U+200D fold into the first emoji. Any other
+emoji (flags too) is labelled as the mark ◆, a run of them as one.
 """
 from __future__ import annotations
 
@@ -62,10 +68,18 @@ STYLES = {
     "meta": {"bg": ["#151515", "#262626", "#353535"]},
     "spend": {"bg": ["#262626"]},
 }
+FAMILIES = [("Inter", 40), ("Roboto", 40), ("'Segoe UI'", 20)]
 MIX = [("header", 30), ("list", 25), ("tab", 8), ("bubble", 25), ("meta", 7), ("spend", 5)]
 
-EMOJI = ["🔥", "😈", "💦", "🍆", "👑", "❤️", "😍", "🥵", "💋", "✨", "🙏", "😂", "🤤", "👅", "🍑",
-         "💯", "⚡", "🖤", "💜", "😘", "🥺", "😏", "🌹", "⭐", "🎮", "🐍", "☠️", "💀", "🤡", "🍒"]
+EMOJI_KNOWN = json.loads(Path(__file__).with_name("emoji_known.json").read_text(encoding="utf-8"))
+_KNOWN = set(EMOJI_KNOWN)
+# Emoji the reader does NOT learn by name: drawn so it learns to say "an emoji is here".
+EMOJI_OTHER = [chr(c) for c in list(range(0x1F400, 0x1F4FF)) + list(range(0x1F680, 0x1F6C5))
+               + list(range(0x1F950, 0x1F9AA)) if chr(c) not in _KNOWN]
+FLAGS = ["\U0001F1FA\U0001F1F8", "\U0001F1EC\U0001F1E7", "\U0001F1F3\U0001F1F1",
+         "\U0001F1E9\U0001F1EA", "\U0001F1F2\U0001F1FD", "\U0001F1E8\U0001F1E6"]
+HANDS = set("👋👌✌🤞👍👎👏🙌💪🙏👈👉👆👇🤟🤘✊👊🤌🫶")
+TONES = [chr(c) for c in range(0x1F3FB, 0x1F400)]
 NOTES = ["$171", "$40", "$2.1k", "BROKE AF", "CHECK NOTES", "DNI", "DNI IF COVER", "DONT PUSH",
          "TW", "VIP", "WHALE", "OLD SPENDER", "NEW ACCOUNT", "PINNED", "no ppv", "likes feet",
          "dont pitch him", "cuck", "sub only", "EXC", "Exc till December", "silly reach out",
@@ -78,23 +92,61 @@ MODELS = ["CIN", "HAIL", "AW", "BUT", "TAL", "PINK_VIP", "LUNA", "SOPHIE", "ALIC
 def is_emoji(ch: str) -> bool:
     o = ord(ch)
     return (0x1F000 <= o <= 0x1FAFF or 0x2600 <= o <= 0x27BF or 0x1F900 <= o <= 0x1F9FF
-            or o in (0x2B50, 0x2764, 0x2B55))
+            or o in (0x2B50, 0x2764, 0x2B55)) or ch in _KNOWN
+
+
+def _is_mod(ch: str) -> bool:
+    return ch in "\ufe0f\ufe0e" or 0x1F3FB <= ord(ch) <= 0x1F3FF
 
 
 def norm_label(s: str) -> str:
-    """What a crop SHOULD read as: NFKC (fancy letters -> plain), every emoji one mark,
-    variation selectors / joiners dropped."""
+    """What a crop SHOULD read as: NFKC (fancy letters -> plain); a known emoji as
+    itself (skin tone and anything joined on by U+200D dropped: it is drawn as one
+    picture); any other emoji as ◆, a run of them as one ◆."""
     s = unicodedata.normalize("NFKC", s)
     out = []
-    for ch in s:
-        if ch in "\ufe0f\ufe0e\u200d":
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        i += 1
+        if _is_mod(ch):
+            continue
+        if ch == "\u200d":                            # part of the previous picture
+            while i < len(s) and (is_emoji(s[i]) or _is_mod(s[i]) or s[i] == "\u200d"):
+                i += 1
             continue
         if is_emoji(ch):
-            if not out or out[-1] != EMOJI_MARK:     # a run of emoji = one mark
+            if ch in _KNOWN:
+                out.append(ch)
+            elif not out or out[-1] != EMOJI_MARK:
                 out.append(EMOJI_MARK)
             continue
         out.append(ch)
     return re.sub(r" {2,}", " ", "".join(out)).strip()
+
+
+def emoji_run(r: random.Random) -> str:
+    """1-3 emoji as people type them: mostly ones the reader learns by name (half of
+    those from the ones Silly's chats use most), some it only marks as ◆."""
+    out = []
+    for _ in range(r.choice([1, 1, 1, 2, 2, 3])):
+        k = r.random()
+        if k < 0.45:
+            e = r.choice(EMOJI_KNOWN[:60])
+        elif k < 0.85:
+            e = r.choice(EMOJI_KNOWN)
+        elif k < 0.95:
+            e = r.choice(EMOJI_OTHER)
+        else:
+            e = r.choice(FLAGS)
+        if e in HANDS and r.random() < 0.3:
+            e += r.choice(TONES)
+        elif e in ("❤", "☠", "⭐", "✨", "⚡") and r.random() < 0.5:
+            e += "\ufe0f"
+        out.append(e)
+    if len(out) == 1 and r.random() < 0.25:          # 🔥🔥🔥
+        out *= r.randint(2, 3)
+    return "".join(out)
 
 
 # The math alphabets NFKC maps back to plain letters.
@@ -188,8 +240,8 @@ class Corpus:
             s = fancy(s, r)
         elif r.random() < 0.03:
             s = fullwidth(s)
-        if r.random() < 0.3:
-            em = "".join(r.choice(EMOJI) for _ in range(r.randint(1, 3)))
+        if r.random() < 0.35:
+            em = emoji_run(r)
             s = (em + s) if r.random() < 0.4 else (s + em) if r.random() < 0.7 else (em + s + em)
         return s
 
@@ -227,8 +279,10 @@ class Corpus:
         if len(s) > 58:
             cut = s.rfind(" ", 20, 58)
             s = s[:cut if cut > 0 else 58]
-        if r.random() < 0.2:
-            s += " " + "".join(r.choice(EMOJI) for _ in range(r.randint(1, 3)))
+        if r.random() < 0.3:
+            s += (" " if r.random() < 0.7 else "") + emoji_run(r)
+        elif r.random() < 0.08:
+            s = emoji_run(r) + " " + s
         return s
 
     # -- one line of one style: [(text, css)], label ---------------------------
@@ -295,20 +349,21 @@ PENCIL_SVG = ("<svg width='14' height='14' viewBox='0 0 24 24' style='margin-lef
 
 
 def page_html(rows) -> str:
-    css = (FONTS / "inter.css").read_text(encoding="utf-8").replace(
+    css = "".join((FONTS / f).read_text(encoding="utf-8") for f in ("inter.css", "roboto.css")).replace(
         "url(", "url(" + FONTS.as_uri() + "/").replace(FONTS.as_uri() + "/\"", "\"" + FONTS.as_uri() + "/")
     out = [f"<!doctype html><html><head><meta charset='utf-8'><style>{css}"
            "html,body{margin:0;background:#101010}"
            f".r{{position:absolute;height:{ROW_H}px;width:{COL_W}px;display:flex;align-items:center;"
            "white-space:nowrap;overflow:hidden;"
-           "font-family:Inter,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased;"
+           "font-family:Inter,'Segoe UI','Segoe UI Emoji','Segoe UI Symbol',sans-serif;-webkit-font-smoothing:antialiased;"
            "padding-left:10px;box-sizing:border-box}"
            ".r span{white-space:pre}</style></head><body>"]
-    for i, (style, bg, segs, _label) in enumerate(rows):
+    for i, (style, bg, segs, _label, fam) in enumerate(rows):
         c, k = divmod(i, ROWS)
         spans = "".join(PENCIL_SVG if t == PENCIL else f"<span style=\"{css_}\">{html.escape(t)}</span>"
                         for t, css_ in segs)
-        out.append(f"<div class='r' style='left:{c * COL_W}px;top:{k * ROW_H}px;background:{bg}'>{spans}</div>")
+        out.append(f"<div class='r' style=\"left:{c * COL_W}px;top:{k * ROW_H}px;background:{bg};"
+                   f"font-family:{fam},'Segoe UI Emoji','Segoe UI Symbol',sans-serif\">{spans}</div>")
     out.append("</body></html>")
     return "".join(out)
 
@@ -329,7 +384,7 @@ def shoot(html_path: Path, png: Path, scale: float, profile: str) -> bool:
 def crop_rows(png: Path, rows, scale: float, out: Path, stem: str, labels) -> int:
     a = np.asarray(Image.open(png).convert("RGB")).astype(np.int16)
     n = 0
-    for i, (style, bg, segs, label) in enumerate(rows):
+    for i, (style, bg, segs, label, fam) in enumerate(rows):
         if not label:
             continue
         c, k = divmod(i, ROWS)
@@ -349,7 +404,7 @@ def crop_rows(png: Path, rows, scale: float, out: Path, stem: str, labels) -> in
         crop = band[:, left:right].astype(np.uint8)
         name = f"{stem}_{i:03d}.png"
         Image.fromarray(crop).save(out / name)
-        labels.append(f"{name}\t{label}\t{style}\t{scale}")
+        labels.append(f"{name}\t{label}\t{style}\t{scale}\t{fam.strip(chr(39))}")
         n += 1
     return n
 
@@ -366,6 +421,7 @@ def main(argv=None) -> int:
     rnd = random.Random(a.seed)
     corpus = Corpus(rnd)
     styles = [s for s, w in MIX for _ in range(w)]
+    fams = [f for f, w in FAMILIES for _ in range(w)]
     tmp = Path(tempfile.mkdtemp(prefix="mma_synth_"))
     profile = str(tmp / "profile")
     labels: list[str] = []
@@ -375,7 +431,7 @@ def main(argv=None) -> int:
         for _ in range(COLS * ROWS):
             st = rnd.choice(styles)
             segs, label = corpus.sample(st)
-            rows.append((st, rnd.choice(STYLES[st]["bg"]), segs, label))
+            rows.append((st, rnd.choice(STYLES[st]["bg"]), segs, label, rnd.choice(fams)))
         scale = SCALES[p % len(SCALES)]
         hp = tmp / f"p{p}.html"
         hp.write_text(page_html(rows), encoding="utf-8")

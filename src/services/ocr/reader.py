@@ -10,8 +10,10 @@ CPU; no torch, no GPU needed.
     list_row_line(rgb, row_box)          -> the "name @handle" line of a list row
     split_header(text)                   -> (note, display)   "$171 Dan(Dan)" -> ("$171 Dan", "Dan")
 
-Labels it was trained on are NFKC-normalised: a fancy 𝓙𝓪𝓶𝓲𝓮 reads as "Jamie", every
-run of emoji reads as one ◆, and "…" reads as "...".
+Labels it was trained on are NFKC-normalised: a fancy 𝓙𝓪𝓶𝓲𝓮 reads as "Jamie" and
+"…" reads as "...". Emoji: a model trained since 2026-11-29 reads the emoji in
+emoji_known.json as themselves and any other run of emoji as one ◆; older models
+read every run of emoji as ◆.
 """
 from __future__ import annotations
 
@@ -27,6 +29,10 @@ from PIL import Image
 MODEL_DIR = Path(__file__).resolve().parent / "model"
 H = 32
 EMOJI_MARK = "◆"
+try:
+    KNOWN_EMOJI = frozenset(json.loads(Path(__file__).with_name("emoji_known.json").read_text(encoding="utf-8")))
+except (OSError, ValueError):
+    KNOWN_EMOJI = frozenset()
 
 _lock = threading.Lock()
 _sess = None
@@ -252,8 +258,11 @@ def list_row_line(rgb: np.ndarray, row_box, scale: float) -> np.ndarray | None:
 def clean_header(text: str) -> str:
     """A header read without anything the line cutter let through after the name:
     the edit pencil on video reads as a stray symbol. A name ends in a letter,
-    digit, ')' or an emoji mark."""
-    return re.sub(r"[^\w)◆]+$", "", text.strip()).strip()
+    digit, ')', an emoji mark or an emoji the reader knows by name."""
+    t = text.strip()
+    while t and not (t[-1].isalnum() or t[-1] in ")_" + EMOJI_MARK or t[-1] in KNOWN_EMOJI):
+        t = t[:-1]
+    return t.strip()
 
 
 def split_header(text: str) -> tuple[str, str]:

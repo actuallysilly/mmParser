@@ -7,6 +7,9 @@ Scores per engine and per kind of text:
     exact     every character right (after the same normalisation as the labels)
     same name right after ignoring spaces, punctuation, case and emoji — what matters
               for telling fans apart
+    exact◆    exact, but any emoji counts as ◆ (older test sets were labelled that way,
+              and the reader before 2026-11-29 only knew ◆)
+--model DIR runs the infloww engine from another model folder (old vs new reader).
 --video spoils each picture the way a screen recording does (the same spoiling the
 reader was trained with, but with a fixed seed so every engine sees identical pixels).
 
@@ -31,6 +34,17 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reader as RD                                          # noqa: E402
 from synth import norm_label                                 # noqa: E402
+
+
+def fold_emoji(s: str) -> str:
+    out = []
+    for ch in s:
+        if ch == RD.EMOJI_MARK or ord(ch) >= 0x2190 and not ch.isalnum():
+            if not out or out[-1] != RD.EMOJI_MARK:
+                out.append(RD.EMOJI_MARK)
+        else:
+            out.append(ch)
+    return "".join(out)
 
 
 def load_set(d: Path):
@@ -110,7 +124,7 @@ class Infloww:
 def run(engines, items, video: bool):
     rows = {}
     for e in engines:
-        ok = same = n = 0
+        ok = same = folded = n = 0
         by = {}
         t0 = time.time()
         misses = []
@@ -123,6 +137,7 @@ def run(engines, items, video: bool):
             sm = RD.name_key(got) == RD.name_key(label)
             ok += ex
             same += sm
+            folded += fold_emoji(got) == fold_emoji(label)
             n += 1
             a = by.setdefault(style, [0, 0, 0])
             a[0] += ex
@@ -131,10 +146,10 @@ def run(engines, items, video: bool):
             if not ex and len(misses) < 12:
                 misses.append((label, got))
         ms = (time.time() - t0) * 1000 / max(1, n)
-        rows[e.name] = {"exact": ok / n, "same": same / n, "n": n, "ms": ms,
+        rows[e.name] = {"exact": ok / n, "exact_folded": folded / n, "same": same / n, "n": n, "ms": ms,
                         "by": {k: {"exact": v[0] / v[2], "same": v[1] / v[2], "n": v[2]} for k, v in by.items()},
                         "misses": misses}
-        print(f"  {e.name:9} exact {ok / n:6.1%}  same name {same / n:6.1%}  ({n} pictures, {ms:.0f} ms each)",
+        print(f"  {e.name:9} exact {ok / n:6.1%}  exact◆ {folded / n:6.1%}  same name {same / n:6.1%}  ({n} pictures, {ms:.0f} ms each)",
               flush=True)
         for k, v in sorted(by.items()):
             print(f"      {k:7} exact {v[0] / v[2]:6.1%}  same {v[1] / v[2]:6.1%}  n={v[2]}")
@@ -149,7 +164,10 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--engines", default="infloww,ppocr_v3,ppocr_v5")
     ap.add_argument("--json")
+    ap.add_argument("--model", help="model folder for the infloww engine (default: reader's own)")
     a = ap.parse_args(argv)
+    if a.model:
+        RD.MODEL_DIR = Path(a.model).resolve()
     make = {"infloww": Infloww, "ppocr_v3": V3, "ppocr_v5": V5}
     engines = [make[n]() for n in a.engines.split(",")]
     report = {}

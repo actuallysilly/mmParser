@@ -12,6 +12,11 @@ The network is a CRNN: a small stack of convolutions reads the picture into a ro
 of columns, a two-layer bidirectional LSTM reads that row left to right and back,
 and CTC turns it into letters. Input is one text line, grey, 32px tall.
 
+--init FILE starts from saved weights. The character list GROWS from the charset.json
+next to FILE (new characters, e.g. the emoji of emoji_known.json, are added at the
+end; every old character keeps what it learned), so a retrain is a top-up, not a
+start from nothing (2026-11-29: Roboto + Segoe UI + named emoji).
+
 Half the training pictures are spoiled on purpose the way a screen RECORDING spoils
 them (shrunk and blown up again, blurred, JPEG-compressed, noisy), so the same
 reader works on video2chat's frames and not only on clean live captures.
@@ -39,14 +44,19 @@ BLANK = 0
 CKPT_EVERY = 500        # steps between checkpoints (training can be stopped and resumed)
 
 
-def load_labels(d: Path) -> list[tuple[Path, str, str]]:
+def load_labels(d: Path) -> list[tuple[Path, str, str, str]]:
+    """(picture, label, style, font). Sets made before 2026-11-29 have no font column: Inter."""
     out = []
     for tsv in sorted(d.glob("labels_*.tsv")):
         for line in tsv.read_text(encoding="utf-8").splitlines():
             parts = line.split("\t")
             if len(parts) >= 3 and parts[1]:
-                out.append((d / parts[0], parts[1], parts[2]))
+                out.append((d / parts[0], parts[1], parts[2], parts[4] if len(parts) > 4 else "Inter"))
     return out
+
+
+def has_emoji(label: str) -> bool:
+    return any(ord(c) >= 0x2190 for c in label)
 
 
 def to_gray(im: Image.Image) -> Image.Image:
@@ -81,7 +91,7 @@ class Lines(Dataset):
         return len(self.items)
 
     def __getitem__(self, i):
-        path, label, _style = self.items[i]
+        path, label, _style, _font = self.items[i]
         r = random.Random() if self.train else random.Random(i)
         im = Image.open(path).convert("RGB")
         if self.train:
@@ -160,17 +170,22 @@ def evaluate(model, loader, inv, dev, items):
     model.eval()
     ok, n, by = 0, 0, {}
     i = 0
+    def tally(key, good):
+        a, b = by.get(key, (0, 0))
+        by[key] = (a + good, b + 1)
     with torch.no_grad():
         for X, _y, ylen, _w in loader:
             pred = decode(model(X.to(dev)), inv)
             for p in pred:
-                _path, label, style = items[i]
+                _path, label, style, font = items[i]
                 i += 1
                 good = p == label
                 ok += good
                 n += 1
-                a, b = by.get(style, (0, 0))
-                by[style] = (a + good, b + 1)
+                tally(style, good)
+                tally("font:" + font, good)
+                if has_emoji(label):
+                    tally("with emoji", good)
     model.train()
     return ok / max(1, n), {k: round(a / b, 4) for k, (a, b) in sorted(by.items())}
 
@@ -183,6 +198,7 @@ def main(argv=None) -> int:
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--bs", type=int, default=96)
     ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--workers", type=int, default=6, help="picture loaders (each holds its own torch: ~1 GB)")
     ap.add_argument("--resume", action="store_true",
                     help="continue from model/checkpoint.pt (saved every CKPT_EVERY steps)")
     ap.add_argument("--init", help="start from these weights (a saved infloww_rec.pt)")
@@ -194,15 +210,25 @@ def main(argv=None) -> int:
     train_items = load_labels(Path(a.data))
     val_items = load_labels(Path(a.val))
     out_cs = Path(a.out) / "charset.json"
-    if (a.init or a.resume) and out_cs.exists():
-        # Continuing from saved weights: the output layer is tied to THIS list.
+    seen = {c for _, lab, _, _ in train_items + val_items for c in lab}
+    old_chars = None
+    if a.resume and out_cs.exists():
+        # Continuing this run: the output layer is tied to THIS list.
         chars = json.loads(out_cs.read_text(encoding="utf-8"))
-        unknown = {c for _, lab, _ in train_items + val_items for c in lab} - set(chars)
+        unknown = seen - set(chars)
         if unknown:
             print(f"{len(unknown)} characters not in the saved charset are skipped: "
                   f"{''.join(sorted(unknown))[:60]}", flush=True)
+    elif a.init and Path(a.init).with_name("charset.json").exists():
+        # Top-up: keep every old character where it was, add the new ones at the end.
+        old_chars = json.loads(Path(a.init).with_name("charset.json").read_text(encoding="utf-8"))
+        known = Path(__file__).with_name("emoji_known.json")
+        if known.exists():
+            seen |= set(json.loads(known.read_text(encoding="utf-8")))
+        chars = old_chars + sorted(seen - set(old_chars))
+        print(f"charset grows {len(old_chars)} -> {len(chars)}: {''.join(chars[len(old_chars):])}", flush=True)
     else:
-        chars = sorted({c for _, lab, _ in train_items + val_items for c in lab})
+        chars = sorted(seen)
     charset = {c: i + 1 for i, c in enumerate(chars)}          # 0 = CTC blank
     inv = {i: c for c, i in charset.items()}
     out = Path(a.out)
@@ -211,14 +237,22 @@ def main(argv=None) -> int:
     print(f"{len(train_items)} train, {len(val_items)} val, {len(chars)} characters, on {dev}", flush=True)
 
     tl = DataLoader(Lines(train_items, charset, True), batch_size=a.bs, shuffle=True,
-                    num_workers=6, collate_fn=collate, persistent_workers=True, drop_last=True)
+                    num_workers=a.workers, collate_fn=collate, persistent_workers=a.workers > 0, drop_last=True)
     vl = DataLoader(Lines(val_items, charset, False), batch_size=48, shuffle=False,
-                    num_workers=2, collate_fn=collate)
+                    num_workers=min(2, a.workers), collate_fn=collate)
     model = CRNN(len(chars) + 1).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     first_ep = a.start_epoch
     if a.init:
-        model.load_state_dict(torch.load(a.init, map_location=dev))
+        sd = torch.load(a.init, map_location=dev)
+        if old_chars is not None and sd["fc.weight"].shape[0] != len(chars) + 1:
+            # New output rows start fresh; old ones (blank + every old character) are copied.
+            mine = model.state_dict()
+            w, b = mine["fc.weight"].clone(), mine["fc.bias"].clone()
+            w[:len(old_chars) + 1] = sd["fc.weight"]
+            b[:len(old_chars) + 1] = sd["fc.bias"]
+            sd["fc.weight"], sd["fc.bias"] = w, b
+        model.load_state_dict(sd)
         print(f"started from {a.init}, epochs {first_ep}..{a.epochs - 1} left", flush=True)
     steps = (a.epochs - first_ep) * len(tl)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=steps, pct_start=0.1)
