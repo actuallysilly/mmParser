@@ -1263,6 +1263,14 @@ CORE_OpenSettingsPreferred() {
         OpenSettings()
         return
     }
+    ; The Python hub (2026-11-29). Its own single-instance check brings an open
+    ; one forward. If Python will not start, the WebView one below opens instead.
+    if (MMA_ShellFor("settings") = "python") {
+        LOGI("gui.settings", "opening the Python Settings")
+        if RUN_Open("settings")
+            return
+        LOGW("gui.settings", "the Python Settings would not start — opening the WebView one")
+    }
     if WinExist("MMA Settings ahk_class AutoHotkeyGUI") {
         WinActivate("MMA Settings ahk_class AutoHotkeyGUI")
         return
@@ -1289,6 +1297,8 @@ CORE_OpenHelp(*) {
         try SW_TAB.Value := SW_HELP_TAB
         return
     }
+    if (MMA_ShellFor("settings") = "python" && RUN_Open("settingsHelp"))
+        return
     if WinExist("MMA Settings ahk_class AutoHotkeyGUI") {
         WinActivate("MMA Settings ahk_class AutoHotkeyGUI")
         return

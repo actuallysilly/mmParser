@@ -154,6 +154,9 @@ TOOLS = [
     Tool("ocrclip", r"src\services\ocr\ocrclip.pyw", restart="never"),
     # one window for debugging: status, logs, screens, tests (tools/debugsuite)
     Tool("debugsuite", r"tools\debugsuite\debugsuite.pyw", restart="never", show=1),
+    # The Python hub (2026-11-29): Settings first; the AHK windows retire after it.
+    Tool("settings", r"src\services\hub\hub.pyw", restart="never", show=1),
+    Tool("settingsHelp", r"src\services\hub\hub.pyw", ("--section", "Help"), restart="never", show=1),
 ]
 TOOLS_BY_NAME = {t.name.lower(): t for t in TOOLS}
 
@@ -683,7 +686,10 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.start:
-        if call_pipe(f"start {args.start}") is not None:
+        reply = call_pipe(f"start {args.start}")
+        # A runner started before this tool existed answers "unknown tool": it
+        # is running older code. Start the tool directly rather than nothing.
+        if reply is not None and "unknown tool" not in reply:
             return 0
         return start_directly(args.start)
     for verb in ("stop", "restart"):

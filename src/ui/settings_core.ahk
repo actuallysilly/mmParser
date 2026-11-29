@@ -360,12 +360,12 @@ SETTINGS_Fields(cur := "") {
     ;  so made this preference a half-truth.
     ;
     ;  Neither needs a restart: both are read when the button is pressed.
-    _add("SettingsShell", "Interface", "Settings", "SettingsShell", "choice", "webview",
+    _add("SettingsShell", "Interface", "Settings", "SettingsShell", "choice", "python",
          "Settings window",
          "This window, or the Win32 tabs. Classic Settings is the only place the"
        . " calibration drags, the region pickers and the detector probes live, so"
        . " it stays reachable either way from the link below.",
-         [["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
+         [["python", "Python (new)"], ["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
     _add("HotkeysShell", "Interface", "Settings", "HotkeysShell", "choice", "webview",
          "Hotkey editor",
          "Both read and write the same hotkeys.ini and capture keys the same way"

@@ -119,6 +119,24 @@ class Api:
                 subprocess.Popen([str(AHK), str(target)], cwd=str(UD.MMA_ROOT))
                 log("opened the hotkeys editor")
                 return
+        if what == "classic":
+            # The classic (Win32) Settings is built inside the main window; ask it
+            # (MMA_MSG_OPEN_SETTINGS, as the AHK WebView Settings did).
+            import settings_page as sp
+            u32 = ctypes.windll.user32
+            for h in sp._mma_ahk_windows():
+                n = u32.GetWindowTextLengthW(h)
+                t = ctypes.create_unicode_buffer(n + 1)
+                u32.GetWindowTextW(h, t, n + 1)
+                if t.value.lower().endswith(("main_window.ahk", "webview_main_window.ahk")):
+                    pid = ctypes.c_ulong()
+                    u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+                    u32.AllowSetForegroundWindow(pid.value)
+                    u32.PostMessageW(h, 0x8013, 0, 0)
+                    log("asked the main window for the classic Settings")
+                    return
+            self.js("alert(" + json.dumps("The classic Settings is opened by MMA's main window, and that is not running.") + ")")
+            return
         self.js("window.mma.toast(" + json.dumps("Open that from the main window") + ")")
 
 
