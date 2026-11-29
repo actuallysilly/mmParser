@@ -46,6 +46,7 @@ sys.path.insert(0, str(HERE.parent / "llm"))
 import reader as RD                                 # noqa: E402
 import screenmap as SM                              # noqa: E402
 import transcript as T                              # noqa: E402
+import chatread as CR                               # noqa: E402
 
 # Speed: the old reader (Windows OCR) costs ~1s per message. A message that has
 # only moved is the same pixels, so each text band is read once and remembered.
@@ -64,7 +65,6 @@ def _cached_read_band(band, bg):
 
 
 T.read_band = _cached_read_band
-_line_cache: dict = {}
 
 TITLE = "MMA Ghost OCR"
 MUTEX = "Global\\MMA.ghost.mutex"
@@ -97,30 +97,8 @@ def verdict(a: str, b: str) -> str:
 
 
 def second_read(rgb: np.ndarray, box, who: str, scale: float) -> tuple[str, float]:
-    """The Infloww reader on one bubble, line by line."""
-    x0, y0, x1, y1 = box
-    sub = rgb[y0:y1 + 1, x0:x1 + 1]
-    bg = np.array(T.FAN_BG if who == "fan" else T.MODEL_BG, np.uint8)
-    out, confs = [], []
-    for by0, by1 in T.text_bands(sub):
-        ix0, ix1 = T.ink_extent(sub[by0:by1])
-        mid = y0 + (by0 + by1) / 2
-        b0, b1 = RD._band(rgb, mid, scale)
-        line = rgb[b0:b1, max(0, x0 + ix0 - round(6 * scale)):x0 + ix1 + round(8 * scale)].copy()
-        t0, t1 = (y0 + by0 - round(2 * scale)) - b0, (y0 + by1 + round(2 * scale)) - b0
-        if t0 > 0:
-            line[:t0] = bg
-        if 0 < t1 < line.shape[0]:
-            line[t1:] = bg
-        k = hashlib.md5(line.tobytes() + str(line.shape).encode()).digest()
-        if k not in _line_cache:
-            if len(_line_cache) > 5000:
-                _line_cache.clear()
-            _line_cache[k] = RD.read_line(line)
-        r = _line_cache[k]
-        out.append(r.text)
-        confs.append(r.conf)
-    return " ".join(o for o in out if o), (min(confs) if confs else 0.0)
+    """The Infloww reader on one bubble, line by line (shared: ocr/chatread.py)."""
+    return CR.read_bubble(rgb, box, who, scale)
 
 
 def quick_window(rgb: np.ndarray, lay) -> dict:

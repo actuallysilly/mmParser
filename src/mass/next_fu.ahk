@@ -152,6 +152,53 @@ NFU_LastGroup(m, hay, cfg) {
 
 ; ── reading the conversation ──────────────────────────────────────────────────
 
+; ── Screen Map reads it (2026-11-29) ────────────────────────────────────────────
+;  The fixed [NextFu] rectangle + Windows OCR was the unreliable half of this key:
+;  screen pixels measured for one window size, and an OCR that guesses English.
+;  Screen Map knows where the messages are in the window in front, at any size,
+;  and reads them with MMA's own Infloww reader. Only YOUR bubbles are returned
+;  (follow-ups and the mass are yours), so a fan quoting your text can't count.
+;
+;  Returns {ok: true, text} / {ok: false, why} when Screen Map answered, or 0
+;  when it is not running (then the old reader below is used).
+NFU_ReadChatSM() {
+    static SYNC := 0x00100000, MODIFY := 0x0002
+    req := DllCall("OpenEvent", "UInt", MODIFY, "Int", 0, "Str", "Global\MMA.screenmap.readchat", "Ptr")
+    if !req
+        return 0                                    ; Screen Map is not running
+    done := DllCall("OpenEvent", "UInt", SYNC | MODIFY, "Int", 0, "Str", "Global\MMA.screenmap.readchat.done", "Ptr")
+    if !done {
+        DllCall("CloseHandle", "Ptr", req)
+        return 0
+    }
+    file := MMA_USERDATA "\cache\chat_now.txt"
+    try FileDelete(file)
+    DllCall("ResetEvent", "Ptr", done)
+    DllCall("SetEvent", "Ptr", req)
+    r := DllCall("WaitForSingleObject", "Ptr", done, "UInt", 3000)
+    DllCall("CloseHandle", "Ptr", req), DllCall("CloseHandle", "Ptr", done)
+    if (r != 0)
+        return {ok: false, why: "Screen Map did not answer in 3 seconds"}
+    try body := FileRead(file, "UTF-8")
+    catch
+        return {ok: false, why: "Screen Map's answer could not be read"}
+    status := "", hwnd := 0, text := "", n := 0
+    for line in StrSplit(body, "`n", "`r") {
+        if (SubStr(line, 1, 7) = "status=")
+            status := SubStr(line, 8)
+        else if (SubStr(line, 1, 5) = "hwnd=")
+            hwnd := SubStr(line, 6)
+        else if (SubStr(line, 1, 6) = "model`t")
+            text .= SubStr(line, 7) "`n", n++
+    }
+    if (status != "ok")
+        return {ok: false, why: status}
+    if (hwnd && !WinActive("ahk_id " hwnd))
+        return {ok: false, why: "the window in front changed while reading"}
+    LOGI("nextfu", "Screen Map read " n " of your messages from the chat in front")
+    return {ok: true, text: text}
+}
+
 ; OCR the pane to one string, or "" if it could not be read.
 NFU_ReadChat(cfg := 0) {
     ; Per-monitor DPI for the length of this call — see core/dpi.ahk. Without
@@ -230,7 +277,20 @@ DoNextFu() {
                  . "  region=" cfg.x "," cfg.y " " cfg.w "x" cfg.h
                  . "  scale=" cfg.scale)
 
-    text := NFU_ReadChat(cfg)
+    sm := NFU_ReadChatSM()
+    if IsObject(sm) {
+        if !sm.ok {
+            ; Screen Map is running and says it can't read this chat. Do NOT fall
+            ; back to the fixed rectangle: that is the guess this replaced.
+            LOG_Bail("nextfu", "Screen Map could not read the chat: " sm.why " — nothing sent")
+            _NextFuFail("Could not read this chat:`n" sm.why "`nNothing sent.")
+            return
+        }
+        text := sm.text
+        if (Trim(text) = "")
+            text := " "         ; read fine, none of your messages on screen: not a failed read
+    } else
+        text := NFU_ReadChat(cfg)
     if (text = "") {
         ; This key DECIDES WHAT TO SEND by looking at the screen, so a failed read
         ; is the one case where doing nothing is unambiguously right — and it is

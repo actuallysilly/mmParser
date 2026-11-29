@@ -265,9 +265,81 @@ class Map:
             log(f"detector_status not written: {e}")
 
 
+# ── "read the chat now" (the next-follow-up key, 2026-11-29) ──────────────────
+#  AHK deletes CHAT_FILE, sets READCHAT_EVENT and waits on READCHAT_DONE (~3 s).
+#  This reads the chat of the Infloww window IN FRONT with the Infloww reader
+#  (ocr/chatread.py, Screen Map's own measuring) and writes CHAT_FILE atomically:
+#      status=ok | status=<plain reason>
+#      hwnd=<window read>
+#      model<TAB>text      one line per bubble, top to bottom ("fan" for his)
+#  Kept off the tick loop: a read takes ~0.3 s and must not delay detection.
+READCHAT_EVENT = "Global\\MMA.screenmap.readchat"
+READCHAT_DONE = "Global\\MMA.screenmap.readchat.done"
+CHAT_FILE = S.MMA_ROOT / "userdata" / "cache" / "chat_now.txt"
+
+
+def _read_chat_now(m: "Map") -> None:
+    import os
+    hwnd = u32.GetForegroundWindow()
+    rec = m.recs.get(hwnd)
+    lines: list[str] = []
+    if not rec:
+        status = "Infloww is not the window in front"
+    elif rec.get("status") != "ok":
+        status = rec.get("reason") or "Infloww's layout isn't readable right now"
+    else:
+        try:
+            sys.path.insert(0, str(S.MMA_ROOT / "src" / "services" / "ocr"))
+            import chatread as CR
+            turns, why = CR.read_window(hwnd, rec.get("title") or "Infloww Messages")
+            status = why or "ok"
+            for t in turns:
+                lines.append(f"{t['who']}\t{t['text'].replace(chr(9), ' ')}")
+        except Exception as e:
+            status = f"the chat could not be read ({e.__class__.__name__}: {e})"
+    body = "\n".join([f"status={status}", f"hwnd={hwnd}"] + lines) + "\n"
+    CHAT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CHAT_FILE.with_suffix(".tmp")
+    tmp.write_text(body, encoding="utf-8")
+    os.replace(tmp, CHAT_FILE)
+    if status != "ok":
+        log(f"read chat: {status}")
+
+
+def _serve_readchat(m: "Map") -> None:
+    k32.CreateEventW.restype = wintypes.HANDLE
+    k32.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
+    k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k32.SetEvent.argtypes = [wintypes.HANDLE]
+    req = k32.CreateEventW(None, False, False, READCHAT_EVENT)       # auto-reset
+    done = k32.CreateEventW(None, False, False, READCHAT_DONE)
+
+    def warm():
+        try:                                  # load the reader before the first press
+            sys.path.insert(0, str(S.MMA_ROOT / "src" / "services" / "ocr"))
+            import chatread as CR
+            CR.RD._load()
+        except Exception as e:
+            log(f"chat reader not preloaded: {e}")
+
+    def serve():
+        warm()
+        while not _stop.is_set():
+            if k32.WaitForSingleObject(req, 1000) != 0:
+                continue
+            try:
+                _read_chat_now(m)
+            except Exception as e:
+                log(f"read chat failed: {e.__class__.__name__}: {e}")
+            k32.SetEvent(done)
+
+    threading.Thread(target=serve, daemon=True).start()
+
+
 def run() -> None:
     log("started")
     m = Map()
+    _serve_readchat(m)
     while not _stop.is_set():
         force = _poke.is_set()
         _poke.clear()
