@@ -1,6 +1,6 @@
 # Fan memory, and knowing which fan is open
 
-> **Status: planned, not built.** This proposal replaces [fantools.md](fantools.md). It answers
+> **Status: planned, not built.** This proposal replaces [fantools.md](../archive/proposals/fantools.md). It answers
 > that brief's precondition first (§0): where the data lives, who reads it, and what deletes it.
 > The other two parts follow from that. Part A is fan identity, which is most of the work.
 > Part B is the memory itself.
@@ -18,12 +18,12 @@ on purpose.
 | Question | Answer |
 |---|---|
 | Where | `userdata/fans/<account>/<fan_id>/`, which is outside `activity/` and outside `shiftlog/`. The shift log stays the raw source, and fan memory is derived from it. |
-| Who reads it | MMA processes on this machine only. Nothing in it is sent to a cloud model. The LLM that extracts facts is the local Ollama one ([local-ai](../../src/services/llm/)). |
+| Who reads it | MMA processes on this machine only. Nothing in it is sent to a cloud model. The LLM that extracts facts is the local Ollama one ([local-ai](../../src/services/llm)). |
 | What deletes it | A fan who has not been seen for **N days** (setting, default 180) is purged by a sweep at startup. "Forget this fan" in the viewer deletes the folder and adds the fan's id to a tombstone list, so a later `--rebuild` does not bring them back. Deleting an account folder removes everything for that account. |
 | Accounts | Each account is a hard wall. A fan who subscribes to two creators is two unrelated records. Data never crosses accounts. |
 | Export | Training exports (TestFlow `export.py`) take facts only after scrubbing them with the corpus secrets scrub. Handles and names are replaced with placeholders. |
 
-This goes into [docs/decisions.md](../decisions.md) as its own entry **before** any code, as
+This goes into [docs/decisions.md](../dev/decisions.md) as its own entry **before** any code, as
 §8 did for the tracker.
 
 ---
@@ -131,7 +131,7 @@ Even with the handle as the key, the names must be read cleanly. In order of pay
    which `CHUNK_PAD` currently works around.
 5. **Constrain the handle.** Lowercase, `[a-z0-9._]`, starting with `@`. Fix confusions toward
    that set (`l→1` inside `u\d+`, `O→0`).
-6. **Train a reader on Infloww's own font (the big step).** [inflowwclone](../../tools/inflowwclone/)
+6. **Train a reader on Infloww's own font (the big step).** [inflowwclone](../../tools/inflowwclone)
    already renders Infloww faithfully. Render **millions of synthetic headers and list rows**:
    random names, emoji, `$tags`, brackets, every DPI scale. Every image comes with its correct
    text for free. Fine-tune the PP-OCR recogniser (or a small CRNN) on that. Do the work again
@@ -194,7 +194,7 @@ The rules that keep it honest. They are the same as the corpus repair pass's tra
 - **`said: her` facts matter as much as his.** Promises she made and lies she told
   ("I'm in Miami") are what a co-chatter or the model must not contradict.
 - Kinds are a closed list, starting with: `name`, `kink`, `keyword` (his own words to mirror,
-  per [chatting-process](../chatting-process.md)), `life`, `promise`, `boundary`,
+  per [chatting-process](../chatting/chatting-process.md)), `life`, `promise`, `boundary`,
   `price_reaction`, `mood`. Anything else is not stored.
 
 **Layer 3: card (the digest).** This is what people and models actually read. It has five

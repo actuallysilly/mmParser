@@ -12,7 +12,7 @@
 ;  reserved bug. Data files do not have syntax errors that kill a process.
 ;
 ;  So the library is now userdata\masses.json, and this module is the only thing
-;  that reads or writes it. See docs/decisions.md §5.
+;  that reads or writes it. See docs/dev/decisions.md §5.
 ;
 ;  ── Shape ────────────────────────────────────────────────────────────────────
 ;      {

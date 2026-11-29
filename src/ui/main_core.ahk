@@ -910,9 +910,9 @@ NewAccScript(ownerHwnd := 0, onCreated := 0) {
 }
 
 ; ── How to Use ────────────────────────────────────────────────────────────────
-;  Opens docs\guide.html in the default browser.
+;  Opens docs\user\guide.html in the default browser.
 ;
-;  This used to dump docs\mass-format.md into a read-only Edit control, which was
+;  This used to dump docs\user\mass-format.md into a read-only Edit control, which was
 ;  the worst of both worlds: no formatting, no links, no search beyond Ctrl+F in a
 ;  textbox that did not wrap, and a 600x480 window you could not usefully resize.
 ;  The content had also gone stale in a way nobody noticed for exactly that reason
@@ -928,7 +928,7 @@ NewAccScript(ownerHwnd := 0, onCreated := 0) {
 ;  the catch falls back to revealing the file in Explorer so the user can still get
 ;  at it — better than a dialog saying it could not open.
 OpenGuide(*) {
-    guide := MMA_ROOT "\docs\guide.html"
+    guide := MMA_ROOT "\docs\user\guide.html"
     LOGD("gui.guide", "How to Use clicked")
     if !FileExist(guide) {
         LOGE("gui.guide", "the guide is missing — cannot show it", guide)

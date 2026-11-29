@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MMA — developer guide</title>
-<link rel="stylesheet" href="docs/devguide/guide.css">
+<link rel="stylesheet" href="guide.css">
 <style>
   /* This page has no sidebar — it is the cover. */
   main { max-width: 980px; padding-top: 3.5rem; }
@@ -29,7 +29,7 @@
     .filerow .p, .filerow .n { flex: none; text-align: left; }
   }
 </style>
-<script src="docs/devguide/nav.js"></script>
+<script src="nav.js"></script>
 </head>
 <body>
 <main>
@@ -40,14 +40,14 @@
   <p class="lede">A twelve-chapter walkthrough of the AutoHotkey core: what every file does, why
   it is shaped that way, which AHK concepts you need in order to read it, and how to change any of
   it without breaking three things you did not know were connected.</p>
-  <a class="startbtn" href="docs/devguide/index.html">Start reading →</a>
+  <a class="startbtn" href="index.html">Start reading →</a>
 </div>
 
 <h2 style="margin-top:0; border-top:0; padding-top:0;">What this is for</h2>
 
 <p>The docs already in this repo tell you <em>what</em> the tree is
-(<a href="ARCHITECTURE.md">ARCHITECTURE.md</a>) and <em>why</em> it is shaped that way
-(<a href="docs/decisions.md">docs/decisions.md</a>). This guide teaches you <strong>how to read and
+(<a href="../ARCHITECTURE.md">ARCHITECTURE.md</a>) and <em>why</em> it is shaped that way
+(<a href="../decisions.md">docs/decisions.md</a>). This guide teaches you <strong>how to read and
 write the code</strong> — the language, the patterns, the traps, and the actual control flow from a
 key being pressed to a message landing in a chat.</p>
 
@@ -67,19 +67,19 @@ the silence can come from.</p>
 <h2>The chapters</h2>
 
 <div class="cards">
-  <a class="card" href="docs/devguide/index.html"><span class="n">00</span><b>Start here</b><span>The CORE file selection, the reading order, and the one-hour path.</span></a>
-  <a class="card" href="docs/devguide/01-ahk-primer.html"><span class="n">01</span><b>The AutoHotkey primer</b><span>Every language feature this repo uses, from zero. v1 vs v2, scope, closures, hotkeys, contexts, threads, DllCall, DPI.</span></a>
-  <a class="card" href="docs/devguide/02-shape.html"><span class="n">02</span><b>The shape of MMA</b><span>Eight processes, identity by window title, the message bus, the state files, and the full boot sequence.</span></a>
-  <a class="card" href="docs/devguide/03-spine.html"><span class="n">03</span><b>The spine: paths and log</b><span>One anchor for every path; one timeline for eight processes. The BAIL level, and why it exists.</span></a>
-  <a class="card" href="docs/devguide/04-registries.html"><span class="n">04</span><b>The four registries</b><span>Features, hotkeys, messages, services — and the hand-kept lists each one replaced after they drifted silently.</span></a>
-  <a class="card" href="docs/devguide/05-what-a-mass-is.html"><span class="n">05</span><b>What a mass IS</b><span>The 45-field record, masses.json, branches, atomic writes, normalisation, and the Map/object boundary.</span></a>
-  <a class="card" href="docs/devguide/06-parser.html"><span class="n">06</span><b>The parser</b><span>Three modes chosen automatically, the bare <code>!mma</code> header block, and the one <code>::name</code> marker.</span></a>
-  <a class="card" href="docs/devguide/07-send-path.html"><span class="n">07</span><b>The send path</b><span>F1 to a message in a chat, through eleven functions. Anti-fumble guards, TAB staging, the click wall, next-follow-up.</span></a>
-  <a class="card" href="docs/devguide/08-detection.html"><span class="n">08</span><b>Detection</b><span>BitBlt instead of PixelGetColor, the pill scan, three resolution modes, lock mode, and every refusal to guess.</span></a>
-  <a class="card" href="docs/devguide/09-gui.html"><span class="n">09</span><b>The GUI</b><span>The core/shell seam, the fifteen-line duck type that makes it work, and the load/save/parse cycle that owns your data.</span></a>
-  <a class="card" href="docs/devguide/10-import.html"><span class="n">10</span><b>Auto import</b><span>Ctrl+click in Discord → OCR a context menu → read the channel → tag the model → cross a process boundary → filled tab.</span></a>
-  <a class="card" href="docs/devguide/11-recipes.html"><span class="n">11</span><b>Recipes and debugging</b><span>Add a field, a key, a feature, a service, a test. Then the symptom-to-cause playbook and the house style.</span></a>
-  <a class="card" href="docs/devguide/12-traps.html"><span class="n">12</span><b>The trap museum</b><span>Every AHK landmine this repo has stepped on, organised by the symptom you will see first.</span></a>
+  <a class="card" href="index.html"><span class="n">00</span><b>Start here</b><span>The CORE file selection, the reading order, and the one-hour path.</span></a>
+  <a class="card" href="01-ahk-primer.html"><span class="n">01</span><b>The AutoHotkey primer</b><span>Every language feature this repo uses, from zero. v1 vs v2, scope, closures, hotkeys, contexts, threads, DllCall, DPI.</span></a>
+  <a class="card" href="02-shape.html"><span class="n">02</span><b>The shape of MMA</b><span>Eight processes, identity by window title, the message bus, the state files, and the full boot sequence.</span></a>
+  <a class="card" href="03-spine.html"><span class="n">03</span><b>The spine: paths and log</b><span>One anchor for every path; one timeline for eight processes. The BAIL level, and why it exists.</span></a>
+  <a class="card" href="04-registries.html"><span class="n">04</span><b>The four registries</b><span>Features, hotkeys, messages, services — and the hand-kept lists each one replaced after they drifted silently.</span></a>
+  <a class="card" href="05-what-a-mass-is.html"><span class="n">05</span><b>What a mass IS</b><span>The 45-field record, masses.json, branches, atomic writes, normalisation, and the Map/object boundary.</span></a>
+  <a class="card" href="06-parser.html"><span class="n">06</span><b>The parser</b><span>Three modes chosen automatically, the bare <code>!mma</code> header block, and the one <code>::name</code> marker.</span></a>
+  <a class="card" href="07-send-path.html"><span class="n">07</span><b>The send path</b><span>F1 to a message in a chat, through eleven functions. Anti-fumble guards, TAB staging, the click wall, next-follow-up.</span></a>
+  <a class="card" href="08-detection.html"><span class="n">08</span><b>Detection</b><span>BitBlt instead of PixelGetColor, the pill scan, three resolution modes, lock mode, and every refusal to guess.</span></a>
+  <a class="card" href="09-gui.html"><span class="n">09</span><b>The GUI</b><span>The core/shell seam, the fifteen-line duck type that makes it work, and the load/save/parse cycle that owns your data.</span></a>
+  <a class="card" href="10-import.html"><span class="n">10</span><b>Auto import</b><span>Ctrl+click in Discord → OCR a context menu → read the channel → tag the model → cross a process boundary → filled tab.</span></a>
+  <a class="card" href="11-recipes.html"><span class="n">11</span><b>Recipes and debugging</b><span>Add a field, a key, a feature, a service, a test. Then the symptom-to-cause playbook and the house style.</span></a>
+  <a class="card" href="12-traps.html"><span class="n">12</span><b>The trap museum</b><span>Every AHK landmine this repo has stepped on, organised by the symptom you will see first.</span></a>
 </div>
 
 <h2>The CORE selection</h2>
@@ -120,19 +120,19 @@ third-party code.</p>
 <div class="tablewrap">
 <table>
 <tbody>
-<tr><td><a href="ARCHITECTURE.md">ARCHITECTURE.md</a></td><td>What the tree is, in present tense. The map.</td></tr>
-<tr><td><a href="docs/decisions.md">docs/decisions.md</a></td><td>Why the tree looks like this. The design record.</td></tr>
-<tr><td><a href="docs/mass-format.md">docs/mass-format.md</a></td><td>The mass paste format, as a spec.</td></tr>
-<tr><td><a href="docs/guide.html">docs/guide.html</a></td><td>The user-facing guide.</td></tr>
-<tr><td><a href="development.md">development.md</a></td><td>Working on MMA.</td></tr>
-<tr><td><a href="CHANGELOG.md">CHANGELOG.md</a></td><td>What changed, release by release.</td></tr>
-<tr><td><a href="tools/test/README.md">tools/test/README.md</a></td><td>The self-tests, and how to run one without silently swallowing the output.</td></tr>
+<tr><td><a href="../ARCHITECTURE.md">ARCHITECTURE.md</a></td><td>What the tree is, in present tense. The map.</td></tr>
+<tr><td><a href="../decisions.md">docs/decisions.md</a></td><td>Why the tree looks like this. The design record.</td></tr>
+<tr><td><a href="../../user/mass-format.md">docs/mass-format.md</a></td><td>The mass paste format, as a spec.</td></tr>
+<tr><td><a href="../../user/guide.html">docs/guide.html</a></td><td>The user-facing guide.</td></tr>
+<tr><td><a href="../../archive/2026-07-29-what-2.0-needed.md">development.md</a></td><td>Working on MMA.</td></tr>
+<tr><td><a href="../../../CHANGELOG.md">CHANGELOG.md</a></td><td>What changed, release by release.</td></tr>
+<tr><td><a href="../../../tools/test/README.md">tools/test/README.md</a></td><td>The self-tests, and how to run one without silently swallowing the output.</td></tr>
 </tbody>
 </table>
 </div>
 
 <p style="margin-top:3rem">
-  <a class="startbtn" href="docs/devguide/index.html">Start reading →</a>
+  <a class="startbtn" href="index.html">Start reading →</a>
 </p>
 
 </main>

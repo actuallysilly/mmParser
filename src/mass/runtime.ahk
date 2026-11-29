@@ -5,7 +5,7 @@
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Follow-ups, alts, branches, PPV, the __mm triggers and the Settings toggles all
 ;  live here. The message text itself is DATA and lives in userdata\masses.json,
-;  read through mass/store.ahk — see docs/decisions.md §5.
+;  read through mass/store.ahk — see docs/dev/decisions.md §5.
 ;
 ;  This behaviour used to be copied into each of 1_mass.ahk / 2_mass.ahk /
 ;  3_mass.ahk, and the copies drifted: 1_mass honoured EditableFu / WalletCheckFu3
@@ -183,7 +183,7 @@ SndFuEditable(parts*) {
 }
 
 ; ── which model is firing ─────────────────────────────────────────────────────
-; One process now serves all three models (docs/decisions.md §5), so "the current
+; One process now serves all three models (docs/dev/decisions.md §5), so "the current
 ; model" is no longer a per-process constant — it is whichever model owns the key
 ; you just pressed. Every mass handler is bound through _ModelFire below, which
 ; sets it immediately before running the handler.

@@ -1,24 +1,26 @@
 # Proposals
 
+> Active plans only. Built or superseded briefs live in [../archive/proposals](../archive/proposals); the overall plan is [../ROADMAP.md](../ROADMAP.md).
+
 A brief per feature, written before the code. When one ships, annotate it in place — the way
-[branching.md](branching.md) was — and move the reasoning into
-[docs/decisions.md](../decisions.md). The brief is kept, including the parts it got wrong;
+[branching.md](../archive/proposals/branching.md) was — and move the reasoning into
+[docs/decisions.md](../dev/decisions.md). The brief is kept, including the parts it got wrong;
 that is the useful bit later.
 
 | | Feature | Status |
 |---|---|---|
-| | [branching.md](branching.md) | **BUILT** — `^!b` |
+| | [branching.md](../archive/proposals/branching.md) | built, then **removed 2026-11-28** (archived; branches in masses still work) |
 | 0 | [capture.md](capture.md) — OCR swaths arrive mis-split into messages | planned, v2.1.4 — **a defect** |
 | 1 | [ramp.md](ramp.md) — ramps accrete from saved messages; address them without naming them | ⚠ **UNSOLVED** — do not build; ask for a chatting walkthrough first |
 | 2 | [hotstring-search.md](hotstring-search.md) — search a trigger in place | planned, v2.1.4 |
 | 3 | [snapping.md](snapping.md) — fractional coords, semantic targets | planned, v2.1.4 (prediction deferred) |
 | 4 | [replytime.md](replytime.md) — where the time in Infloww goes | planned, v2.1.4 |
-| 5 | [fantools.md](fantools.md) — fan profiles from their messages | superseded by fan-memory.md |
+| 5 | [fantools.md](../archive/proposals/fantools.md) — fan profiles from their messages | superseded by fan-memory.md |
 | 6 | [fan-memory.md](fan-memory.md) — fan identity (handle, not header name) + per-fan memory | planned — decision entry first |
-| 7 | [layout-layer.html](layout-layer.html) — one Screen Map: window recognition + live layout, mandatory for every screen tool; replaces snapping.md part A | **step 0 BUILT** 2026-11-27 (`src/services/screenmap/`, `core/screenmap.ahk`); no tool moved onto it yet |
-| 8 | [ocr.html](ocr.html) — OCR lesson + 14 questions for Silly; engineering calls (test bench, exact-match scoring, handle letter-matcher, one shared reader) stated in it | questions out, 2026-11-27 — awaiting answers |
-| 9 | [ocr-report.html](ocr-report.html) — the Infloww reader built and tested (98.7% practice, real list rows 11/11, video: every real fan one chat, no fake fans) | **BUILT** 2026-11-28 — only `video2chat --names infloww` uses it; live wiring + chat-list roster next |
-| 10 | [lore-report.html](lore-report.html) — __lore rebuilt: capture by pixels (scrollcap.py), read once, two readers + evidence, account from lit tab, scroll back; Ghost-OCR overlay (`__ghost`) | **BUILT** 2026-11-28, tested on OBS recordings; NOT run live yet |
+| 7 | [layout-layer.html](layout-layer.html) — one Screen Map: window recognition + live layout, mandatory for every screen tool; replaces snapping.md part A | **step 0 BUILT** 2026-11-27 (`src/services/screenmap/`, `core/screenmap.ahk`); model detection moved onto it 2026-11-28 (writes detector_status.ini) |
+| 8 | [ocr.html](../reports/2026-11-27-ocr-lesson.html) — OCR lesson + 14 questions for Silly; engineering calls (test bench, exact-match scoring, handle letter-matcher, one shared reader) stated in it | **answered** 2026-11-27 ([answers](../reports/2026-11-27-ocr-answers.md)); on this PC only |
+| 9 | [ocr-report.html](../reports/2026-11-28-ocr-report.html) — the Infloww reader built and tested (98.7% practice, real list rows 11/11, video: every real fan one chat, no fake fans) | **BUILT** 2026-11-28 — only `video2chat --names infloww` uses it; live wiring + chat-list roster next |
+| 10 | [lore-report.html](../reports/2026-11-28-lore-report.html) — __lore rebuilt: capture by pixels (scrollcap.py), read once, two readers + evidence, account from lit tab, scroll back; Ghost-OCR overlay (`__ghost`) | **BUILT** 2026-11-28, tested on OBS recordings; NOT run live yet |
 
 ---
 
@@ -32,7 +34,7 @@ So: **there is structure, but MMA's code is not the structure.** It *represents*
 you can find your own material; it does not enforce an order, track where you are, or make
 the shape into schema law. When those are confused the code starts telling you how to chat.
 
-The law that does hold is already in [mass-format.md](../mass-format.md): **sparse is normal,
+The law that does hold is already in [mass-format.md](../user/mass-format.md): **sparse is normal,
 and nothing treats a gap as an error.** That sits fine beside a real pipeline — a half-built
 ramp is a ramp. See [ramp.md](ramp.md) §1.
 

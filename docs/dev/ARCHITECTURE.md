@@ -5,7 +5,7 @@ something here does not match the tree, this file is wrong and the tree is right
 
 **What this is not:** the reasoning. Why there is one mass engine instead of three model
 scripts, why `paths.ahk` exists at all, what breaks if you move a file — that is
-[docs/decisions.md](docs/decisions.md), the design record this file was carved out of.
+[docs/decisions.md](decisions.md), the design record this file was carved out of.
 
 ---
 
@@ -14,10 +14,10 @@ scripts, why `paths.ahk` exists at all, what breaks if you move a file — that 
 MMA is **not one program**. It is a supervisor window plus up to a dozen small resident
 processes, each owning a slice of behaviour, that never call each other. They coordinate
 two ways only: **shared files** in `userdata\` say *what the data is*, and **window
-messages** declared in [core/messages.ahk](src/core/messages.ahk) say *go and re-read it*.
+messages** declared in [core/messages.ahk](../../src/core/messages.ahk) say *go and re-read it*.
 That is why a setting saved in the GUI applies on the very next keypress in the mass
 engine, with no restart — they share a file, not memory. Every process finds everything
-through one anchor, [core/paths.ahk](src/core/paths.ahk); and AHK titles a script's main
+through one anchor, [core/paths.ahk](../../src/core/paths.ahk); and AHK titles a script's main
 window with its **full path**, which is how processes find and close each other.
 
 ---
@@ -28,12 +28,12 @@ Read in this order. Nothing here depends on anything below it.
 
 | layer | files | what it establishes |
 |---|---|---|
-| 0 | [core/paths.ahk](src/core/paths.ahk) · [core/log.ahk](src/core/log.ahk) | every path from one anchor; one log for every process |
-| 1 | [core/modes.ahk](src/core/modes.ahk) · [core/hotkeys.ahk](src/core/hotkeys.ahk) · [core/messages.ahk](src/core/messages.ahk) | the feature registry, the hotkey registry, the message bus |
-| 2 | [mass/store.ahk](src/mass/store.ahk) · [mass/parser.ahk](src/mass/parser.ahk) | what a mass **is** — as data, and as text |
-| 3 | [mass/runtime.ahk](src/mass/runtime.ahk) · [mass/engine.ahk](src/mass/engine.ahk) | what a mass **does** |
-| 4 | [screen/pill_scan.ahk](src/screen/pill_scan.ahk) · [core/active_model.ahk](src/core/active_model.ahk) | which model is on screen |
-| 5 | [ui/main_core.ahk](src/ui/main_core.ahk), then the shells | the app, then its windows |
+| 0 | [core/paths.ahk](../../src/core/paths.ahk) · [core/log.ahk](../../src/core/log.ahk) | every path from one anchor; one log for every process |
+| 1 | [core/modes.ahk](../../src/core/modes.ahk) · [core/hotkeys.ahk](../../src/core/hotkeys.ahk) · [core/messages.ahk](../../src/core/messages.ahk) | the feature registry, the hotkey registry, the message bus |
+| 2 | [mass/store.ahk](../../src/mass/store.ahk) · [mass/parser.ahk](../../src/mass/parser.ahk) | what a mass **is** — as data, and as text |
+| 3 | [mass/runtime.ahk](../../src/mass/runtime.ahk) · [mass/engine.ahk](../../src/mass/engine.ahk) | what a mass **does** |
+| 4 | [screen/pill_scan.ahk](../../src/screen/pill_scan.ahk) · [core/active_model.ahk](../../src/core/active_model.ahk) | which model is on screen |
+| 5 | [ui/main_core.ahk](../../src/ui/main_core.ahk), then the shells | the app, then its windows |
 
 Counted by `#Include` across the repo, five files carry the tree:
 
@@ -56,32 +56,31 @@ signs its presence with a **named event**: opening it answers "is it up?" in one
 setting it means "please exit". That is why the Python children cannot ride on
 `startupScripts` and are not closed by `KillAllScripts`.
 
-`WatchdogTick` in [core/processes.ahk](src/core/processes.ahk) relaunches anything that
+`WatchdogTick` in [core/processes.ahk](../../src/core/processes.ahk) relaunches anything that
 died, while `startupScripts` is on.
 
 ### Always up
 
 | process | role |
 |---|---|
-| [ui/webview_main_window.ahk](src/ui/webview_main_window.ahk) *or* [ui/main_window.ahk](src/ui/main_window.ahk) | **The app.** One of the two shells, chosen by `MMA_ShellFor("main")`. WebView is the default; Win32 ("legacy") is still fully supported. Supervises every other process. Shared logic lives in [ui/main_core.ahk](src/ui/main_core.ahk). |
-| [mass/engine.ahk](src/mass/engine.ahk) | **The mass process. One of them, for all models.** Loads the library, binds `[mass.1..3]`, the shared `[mass.active]` set, the `[mass.select]` keys, and the nav/chat keys. Re-reads the library on `MMA_MSG_MASSES_CHANGED`. |
-| [sequences/sequences.ahk](src/sequences/sequences.ahk) | Recorded macros, and the Discord Ctrl+click import that OCRs the channel header to pick a model. **Deliberately not a registry feature** — it owns hotkeys, and the import is how masses get into MMA at all. |
-| [content/general.ahk](content/general.ahk) · [content/accounts/](content/accounts/) | Message hotstrings, shared and per-account. Started from **Hotstrings ▸ Startup scripts**. `TEMP.ahk` is the scratch target for Add Hotkey. |
-| [capitalizer.ahk](src/capitalizer.ahk) | Capitalizes after Enter and after `.!?`+space. |
+| [ui/webview_main_window.ahk](../../src/ui/webview_main_window.ahk) *or* [ui/main_window.ahk](../../src/ui/main_window.ahk) | **The app.** One of the two shells, chosen by `MMA_ShellFor("main")`. WebView is the default; Win32 ("legacy") is still fully supported. Supervises every other process. Shared logic lives in [ui/main_core.ahk](../../src/ui/main_core.ahk). |
+| [mass/engine.ahk](../../src/mass/engine.ahk) | **The mass process. One of them, for all models.** Loads the library, binds `[mass.1..3]`, the shared `[mass.active]` set, the `[mass.select]` keys, and the nav/chat keys. Re-reads the library on `MMA_MSG_MASSES_CHANGED`. |
+| [sequences/sequences.ahk](../../src/sequences/sequences.ahk) | Recorded macros, and the Discord Ctrl+click import that OCRs the channel header to pick a model. **Deliberately not a registry feature** — it owns hotkeys, and the import is how masses get into MMA at all. |
+| [content/general.ahk](../../content/general.ahk) · [content/accounts/](../../content/accounts) | Message hotstrings, shared and per-account. Started from **Hotstrings ▸ Startup scripts**. `TEMP.ahk` is the scratch target for Add Hotkey. |
+| [capitalizer.ahk](../../src/capitalizer.ahk) | Capitalizes after Enter and after `.!?`+space. |
 
 ### Background services
 
 | process | default | what it does |
 |---|---|---|
-| [screen/model_detector.ahk](src/screen/model_detector.ahk) | off | Pixel-scans the Infloww tab strip for the lit pill, OCRs its name on change, writes `detector_status.ini`. This is what lets one set of keys serve whichever model tab is focused. |
-| [screen/fansly_detector.ahk](src/screen/fansly_detector.ahk) | off | The same job on the Fansly **vertical rail**. Its own switch and its own status file — two services writing one file is two services racing over `active_model`, and the loser wins about half the time. |
-| [screen/stats_overlay.ahk](src/screen/stats_overlay.ahk) | off | OCRs Sales / PPVs / Fans off the Infloww **Home** window via PrintWindow — so, unfocused — and colour-grades the ratio. |
-| [screen/reply_box.ahk](src/screen/reply_box.ahk) | off | Boxes conversations that are unread and have waited past a threshold. Needs **two** calibrations. Arithmetic in [core/reply_tiers.ahk](src/core/reply_tiers.ahk), dot-finding in [screen/reply_scan.ahk](src/screen/reply_scan.ahk). |
-| [activity/tracker.ahk](src/activity/tracker.ahk) | off | Counts keys, clicks and active seconds into `userdata\activity\`. It counts, and is **built so that it cannot record what** — see [activity/record.ahk](src/activity/record.ahk). |
-| [services/automation/automation.py](src/services/automation/automation.py) | on | Serves the `[automation]` keys by locating Infloww UI elements from a measured geometry map. |
-| [services/pinger/pinger.pyw](src/services/pinger/pinger.pyw) | off | Beeps when a fan tab goes unread, by scanning for the `#ff7c71` dot. |
-| [services/typelog/typelog.pyw](src/services/typelog/typelog.pyw) | off | Records the text you type while Infloww is in front, to mine for hotstrings. The mirror image of the activity tracker: that one is built so it cannot keep what you typed, this one exists to keep it. |
-| [services/autoword/autoword.pyw](src/services/autoword/autoword.pyw) | off | Next-word suggestions trained on the typelog corpus, plus Ctrl+Tab to reword. Ships in `Render=off` — predicting, drawing nothing. |
+| [screen/model_detector.ahk](../../src/screen/model_detector.ahk) | off | Pixel-scans the Infloww tab strip for the lit pill, OCRs its name on change, writes `detector_status.ini`. This is what lets one set of keys serve whichever model tab is focused. |
+| [screen/fansly_detector.ahk](../../src/screen/fansly_detector.ahk) | off | The same job on the Fansly **vertical rail**. Its own switch and its own status file — two services writing one file is two services racing over `active_model`, and the loser wins about half the time. |
+| [screen/stats_overlay.ahk](../../src/screen/stats_overlay.ahk) | off | OCRs Sales / PPVs / Fans off the Infloww **Home** window via PrintWindow — so, unfocused — and colour-grades the ratio. |
+| [screen/reply_box.ahk](../../src/screen/reply_box.ahk) | off | Boxes conversations that are unread and have waited past a threshold. Needs **two** calibrations. Arithmetic in [core/reply_tiers.ahk](../../src/core/reply_tiers.ahk), dot-finding in [screen/reply_scan.ahk](../../src/screen/reply_scan.ahk). |
+| [activity/tracker.ahk](../../src/activity/tracker.ahk) | off | Counts keys, clicks and active seconds into `userdata\activity\`. It counts, and is **built so that it cannot record what** — see [activity/record.ahk](../../src/activity/record.ahk). |
+| [services/automation/automation.py](../../src/services/automation/automation.py) | on | Serves the `[automation]` keys by locating Infloww UI elements from a measured geometry map. |
+| [services/typelog/typelog.pyw](../../src/services/typelog/typelog.pyw) | off | Records the text you type while Infloww is in front, to mine for hotstrings. The mirror image of the activity tracker: that one is built so it cannot keep what you typed, this one exists to keep it. |
+| [services/autoword/autoword.pyw](../../src/services/autoword/autoword.pyw) | off | Next-word suggestions trained on the typelog corpus, plus Ctrl+Tab to reword. Ships in `Render=off` — predicting, drawing nothing. |
 
 **No Python on PATH silently disables four of these.** `PythonAvailable()` scans PATH
 directly rather than shelling out to `where` (which would flash a console every startup),
@@ -89,14 +88,13 @@ and ignores zero-byte Microsoft Store aliases, which open the Store instead of r
 
 ### Opened on a key, then gone
 
-[ui/hotstrings_window.ahk](src/ui/hotstrings_window.ahk) ·
-[ui/hotkeys_window.ahk](src/ui/hotkeys_window.ahk) /
-[ui/hotkeys_webview.ahk](src/ui/hotkeys_webview.ahk) ·
-[ui/settings_webview.ahk](src/ui/settings_webview.ahk) ·
-[ui/branch_window.ahk](src/ui/branch_window.ahk) ·
-[ui/activity_window.ahk](src/ui/activity_window.ahk) ·
-[sequences/recorder.ahk](src/sequences/recorder.ahk) ·
-[updater.ahk](src/updater.ahk)
+[ui/hotstrings_window.ahk](../../src/ui/hotstrings_window.ahk) ·
+[ui/hotkeys_window.ahk](../../src/ui/hotkeys_window.ahk) /
+[ui/hotkeys_webview.ahk](../../src/ui/hotkeys_webview.ahk) ·
+[ui/settings_webview.ahk](../../src/ui/settings_webview.ahk) ·
+[ui/activity_window.ahk](../../src/ui/activity_window.ahk) ·
+[sequences/recorder.ahk](../../src/sequences/recorder.ahk) ·
+[updater.ahk](../../src/updater.ahk)
 
 The three WebView windows each carry an Edge runtime, so each is its own process — the
 main window must never block waiting for one to open. That is the whole reason
@@ -112,11 +110,11 @@ about the codebase.
 
 | registry | file | declares |
 |---|---|---|
-| **Features** | [core/modes.ahk](src/core/modes.ahk) | `FEAT_Def(id, cfgKey, label, default, section)` — every optional feature, once. `FEAT(id)` is the only question the rest of the code asks. |
-| **Hotkeys** | [core/hotkeys.ahk](src/core/hotkeys.ahk) | `HK_Section` / `HK_Def(id, label, when, owner)` — every key, its context, and which process owns it. |
-| **Messages** | [core/messages.ahk](src/core/messages.ahk) | every `0x80xx` window message. Use the **name** at both ends; a literal is how `0x8002` came to mean two different things. |
-| **Services** | [core/processes.ahk](src/core/processes.ahk) | `SVC_Def(id, kind, path, tag, noun, extra)` — every background service. `id` is a FEATURE id, so the label, the cfg key and the switch all still come from `FEAT_META`. |
-| **Paths** | [core/paths.ahk](src/core/paths.ahk) | every path, derived from `A_LineFile` — never `A_ScriptDir`, which is the folder of whichever script you double-clicked. |
+| **Features** | [core/modes.ahk](../../src/core/modes.ahk) | `FEAT_Def(id, cfgKey, label, default, section)` — every optional feature, once. `FEAT(id)` is the only question the rest of the code asks. |
+| **Hotkeys** | [core/hotkeys.ahk](../../src/core/hotkeys.ahk) | `HK_Section` / `HK_Def(id, label, when, owner)` — every key, its context, and which process owns it. |
+| **Messages** | [core/messages.ahk](../../src/core/messages.ahk) | every `0x80xx` window message. Use the **name** at both ends; a literal is how `0x8002` came to mean two different things. |
+| **Services** | [core/processes.ahk](../../src/core/processes.ahk) | `SVC_Def(id, kind, path, tag, noun, extra)` — every background service. `id` is a FEATURE id, so the label, the cfg key and the switch all still come from `FEAT_META`. |
+| **Paths** | [core/paths.ahk](../../src/core/paths.ahk) | every path, derived from `A_LineFile` — never `A_ScriptDir`, which is the folder of whichever script you double-clicked. |
 
 Two couplings worth memorising:
 
@@ -134,19 +132,19 @@ Two couplings worth memorising:
 ## 5. Data — the files that are the state
 
 `userdata\` is gitignored except for `hotkeys.default.ini`. Note the `/*` in
-[.gitignore](.gitignore): git never descends into an excluded *directory*, so `userdata/`
+[.gitignore](../../.gitignore): git never descends into an excluded *directory*, so `userdata/`
 plus a negation would silently stop tracking the default, and nobody would notice until a
 fresh clone had no keys to seed from.
 
 | file | owner | what it holds |
 |---|---|---|
-| `masses.json` | GUI writes, engine reads | **The mass library.** The field list is `MASS_Fields()` in [mass/store.ahk](src/mass/store.ahk) — add a field there and the loader, writer, blank-record builder and migration all follow. |
+| `masses.json` | GUI writes, engine reads | **The mass library.** The field list is `MASS_Fields()` in [mass/store.ahk](../../src/mass/store.ahk) — add a field there and the loader, writer, blank-record builder and migration all follow. |
 | `mass_gui.cfg` | Settings | every `[Settings]` key, including each feature's `cfgKey`. Never tracked: it carries model names, calibrated rects and message bodies. |
 | `hotkeys.ini` | the hotkey editor | every binding. `hotkeys.default.ini` **ships**, and `HK_MergeDefaults` folds in new keys without touching one that already has a value. |
 | `detector_status.ini` / `fansly_status.ini` | the two detectors | the active model, per platform. Separate files on purpose. |
 | `mass_archive.txt` · `branch_trees.json` · `hotstring_overloads.ini` | GUI | the archive, the branch builder's trees, hotstring overloads. |
-| `chat_sim.json` | the chat simulator | the fan's half of the simulated conversation, per model+slot, plus where the window was last looking ([mass/sim_notes.ahk](src/mass/sim_notes.ahk)). Deliberately NOT in `masses.json`: everything in that file goes out to somebody. |
-| `hotstring_usage.ini` | **every message script**, on each send | which hotstrings you use and which you pinned — the quick menu's whole memory ([hotstrings/usage.ahk](src/hotstrings/usage.ahk)). The one file in here written at keystroke rate, and the reason it is not another section of `hotstring_overloads.ini`. |
+| `chat_sim.json` | the chat simulator | the fan's half of the simulated conversation, per model+slot, plus where the window was last looking ([mass/sim_notes.ahk](../../src/mass/sim_notes.ahk)). Deliberately NOT in `masses.json`: everything in that file goes out to somebody. |
+| `hotstring_usage.ini` | **every message script**, on each send | which hotstrings you use and which you pinned — the quick menu's whole memory ([hotstrings/usage.ahk](../../src/hotstrings/usage.ahk)). The one file in here written at keystroke rate, and the reason it is not another section of `hotstring_overloads.ini`. |
 | `activity\` · `typelog\` · `autoword\` | their services | per-process per-day counters; recorded text; the trained model. |
 
 `debuglogs\` is separate from `userdata\`, and that separation is load-bearing:
@@ -177,7 +175,7 @@ Also `ocr_grab`, `tab_marks`, `click_wall`.
 
 **`src/ui/`** — every window. Each dual-shell window splits into a `*_core.ahk` (the logic,
 with no window in it) and two shells: `*_window.ahk` (Win32) and `*_webview.ahk` (Edge over
-a page in [ui/webview/](src/ui/webview/)). Panels — `features_panel`, `hotkeys_panel`,
+a page in [ui/webview/](../../src/ui/webview)). Panels — `features_panel`, `hotkeys_panel`,
 `debug_panel` — are Guis built *inside* a parent window's process, not their own.
 
 **`src/services/`** — the Python side. Each has its own `README.md` and
@@ -197,7 +195,7 @@ subsystem each, all small, each with its window (if it has one) over in `ui/`.
 entry requirement, and it is why they can run from **Settings ▸ Debug ▸ Run all** in the
 middle of a shift. That button runs `DebugPanel.TESTS` — *add a new test there, or it will
 only ever run by hand.* Several write real settings and restore them;
-[tools/test/README.md](tools/test/README.md) says which, and how to run one from PowerShell
+[tools/test/README.md](../../tools/test/README.md) says which, and how to run one from PowerShell
 without `/ErrorStdOut` silently swallowing the output.
 
 **`tools/*_probe.ahk`** — the opposite of a test. A probe binds a key, stays resident, and
@@ -258,8 +256,8 @@ Features chain, so unticking them wrote the cfg key and left the process running
 
 | | |
 |---|---|
-| [docs/decisions.md](docs/decisions.md) | **why** the tree looks like this — the design record |
-| [docs/mass-format.md](docs/mass-format.md) | the mass text format |
-| [docs/guide.html](docs/guide.html) | the user-facing guide |
-| [development.md](development.md) | working on MMA |
-| [CHANGELOG.md](CHANGELOG.md) | what changed, release by release |
+| [docs/decisions.md](decisions.md) | **why** the tree looks like this — the design record |
+| [docs/mass-format.md](../user/mass-format.md) | the mass text format |
+| [docs/guide.html](../user/guide.html) | the user-facing guide |
+| [development.md](../archive/2026-07-29-what-2.0-needed.md) | working on MMA |
+| [CHANGELOG.md](../../CHANGELOG.md) | what changed, release by release |

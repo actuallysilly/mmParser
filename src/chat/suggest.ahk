@@ -14,7 +14,7 @@
 ;    │ status                                                               │
 ;    └──────────────────────────────────────────────────────────────────────┘
 ;
-;  The chatter decides; the AI only writes (docs\chatting-process.md).
+;  The chatter decides; the AI only writes (docs\chatting\chatting-process.md).
 ;  Co-chatter reads the moment itself and drafts her next 1-3 short texts in the
 ;  voice of the account in front (services\llm\prompts\cochatter.md); PPV content
 ;  there is the next PPV it should set up. 📝 = a note for you, never copied;
@@ -36,7 +36,7 @@
 
 SUGGEST_PY    := MMA_SRC "\services\llm\suggest.py"
 SUGGEST_COUNT := 3
-; The content ladder, docs\chatting-process.md — same order as TIERS in
+; The content ladder, docs\chatting\chatting-process.md — same order as TIERS in
 ; suggest.py, because the index is what is sent.
 SUGGEST_TIERS := ["nothing bought yet", "bikini", "hand-bra", "pasties / stickers",
                   "nipples visible", "full nudes", "genitals visible", "solo play",

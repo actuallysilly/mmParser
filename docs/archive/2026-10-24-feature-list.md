@@ -10,7 +10,7 @@ and what goes, see [proposals/consolidation.md](proposals/consolidation.md).
 
 1. **Mass paste and parse.** Paste a mass into the main window and press Parse; MMA splits it
    into the mass, follow-ups f1–f3 (each in up to three parts), the PPV caption and the PPV
-   follow-ups. `---` keeps a multi-line mass or PPV together. Format: [mass-format.md](mass-format.md).
+   follow-ups. `---` keeps a multi-line mass or PPV together. Format: [mass-format.md](../user/mass-format.md).
 2. **Save / Load / Export !mma / Archive.** Save writes the three mass tabs into the model's
    file; Load reads them back; Export rebuilds paste-format text from the fields. The Archive
    keeps past masses so you can browse and reload them.

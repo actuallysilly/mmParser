@@ -33,7 +33,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  messages.ahk — every window message MMA's processes send each other.
 ; ───────────────────────────────────────────────────────────────────────────────
-;  MMA is several processes sharing files (see docs/decisions.md §5). A file says
+;  MMA is several processes sharing files (see docs/dev/decisions.md §5). A file says
 ;  WHAT the data is; these messages say "go and re-read it" or "this toggle just
 ;  changed", so a setting applies on the next keypress with no restart.
 ;

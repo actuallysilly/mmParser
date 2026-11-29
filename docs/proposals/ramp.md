@@ -67,7 +67,7 @@ gate it, or have an opinion about it.
 | **do not enforce** it | no state machine, no "you are at step 4", no refusing things out of order |
 | **do not encode** it as schema law | adding a slot must not be a migration |
 
-**MMA already gets this right in one place.** From [mass-format.md](../mass-format.md):
+**MMA already gets this right in one place.** From [mass-format.md](../user/mass-format.md):
 
 > **Sparse masses are normal** — `f1` only, or `f1` + `f3` with a gap, are both completely
 > valid and nothing treats them as an error.
@@ -139,7 +139,7 @@ MASS_SlotFields(n) {
 
 Three fields, not five. `pre` and `bump` each hold **one trigger or several lines**; the
 3-part `fu1/fu2/fu3` cap does not come along — that was an artifact (`.5`/`.7` are
-*"historical"* by [mass-format.md](../mass-format.md)'s own admission) and a pre is 4-10
+*"historical"* by [mass-format.md](../user/mass-format.md)'s own admission) and a pre is 4-10
 messages, so it never fitted anyway.
 
 **Each field holds a bare trigger or literal text.** Whole trimmed value matches a trigger in

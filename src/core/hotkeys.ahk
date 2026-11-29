@@ -301,7 +301,7 @@ HK_Def("mass.3.ppvFus", "PPV follow-ups",   , "engine.ahk")
 ;
 ;  One process, one declaration, no exemption, and the conflict report can now be
 ;  believed. With no detector answer these simply do nothing; the per-model keys
-;  above are the manual answer. See docs/decisions.md §5.1.
+;  above are the manual answer. See docs/dev/decisions.md §5.1.
 ;  The HK_Section is not optional decoration: hotkeys_window.ahk reads
 ;  HK_SECTION_LABEL[section] for the first row of each group, and an AHK Map
 ;  THROWS on a missing key. These ids were declared without one, so the Hotkeys
@@ -789,7 +789,7 @@ OnMessage(HK_MSG_FIRE, _HK_OnFire)
 ; ── schema stamp ──────────────────────────────────────────────────────────────
 ;  v1 carried a migration that lifted hotkeys out of mass_gui.cfg's old
 ;  [Hotkeys] / [NavHotkeys] / [Recorder] sections into hotkeys.ini. 2.0.0 is a
-;  clean break with no installed base (docs/decisions.md §4.7), so there is nothing
+;  clean break with no installed base (docs/dev/decisions.md §4.7), so there is nothing
 ;  left to lift and the whole lift-and-delete pass is gone — along with _HK_Lift
 ;  and HK_CFG, which existed only to serve it.
 ;

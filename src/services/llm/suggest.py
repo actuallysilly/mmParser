@@ -1,7 +1,7 @@
 """
 llm/suggest.py — suggest her next sexting message from what is on screen.
 
-The AI's one job in chatting is SEXTING (docs/chatting-process.md). Sales —
+The AI's one job in chatting is SEXTING (docs/chatting/chatting-process.md). Sales —
 whether to progress, stay or heat the story up — is always the chatter's call,
 and yapping and damage control stay human. So the chatter tells this what is
 needed and it writes the words:
@@ -92,7 +92,7 @@ TRIES = 5               # draws per suggestion before a failing draft is kept
 # kept failure is a sent failure. Draws are ~1s; usability beats speed.
 TRIES_CHAT = 8
 
-# The content ladder, docs/chatting-process.md. TIER is an index into it.
+# The content ladder, docs/chatting/chatting-process.md. TIER is an index into it.
 TIERS = ["nothing bought yet", "bikini", "hand-bra", "pasties / stickers",
          "nipples visible", "full nudes", "genitals visible", "solo play",
          "with other creators"]
@@ -122,7 +122,7 @@ _BANNED = re.compile(r"\b(buy|bought|unlock\w*|purchas\w*|price\w*|tip|tips|"
                      r"something small|start (off )?small|for \d+)\b|\$", re.I)
 # Content as a product. "picture" stays allowed: she says "picture this".
 _SHOP = re.compile(r"\b(pics?|videos?|vids?|photos?|content|selfies?|nudes)\b", re.I)
-# Tier 0 filler is a tease: none of these yet (docs/chatting-process.md).
+# Tier 0 filler is a tease: none of these yet (docs/chatting/chatting-process.md).
 _EXPLICIT = re.compile(r"\b(cock|dick|pussy|clit|cum|cumming|tits|titties|nipples?|"
                        r"fuck(ing)? (me|you|your|my)|eat(ing)? (me|you) out)\b", re.I)
 # How a chatbot starts a message, not how she does.

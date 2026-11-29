@@ -74,14 +74,14 @@ read-only and point back at it, so no key has a checkbox in two places.
 MMA.ahk        the one thing you double-click
 src/           code. not yours to edit.
 content/       YOUR HOTSTRINGS. hand-written AHK, nothing generated.
-userdata/      every setting, message and log. gitignored.
+userdata/      every setting and message; your keys in userdata/profiles/<you>/. gitignored.
 tools/         dev rigs, the installer, the test scripts
-docs/          the paste format, the decisions, the dev guide
+docs/          start at docs/README.md: roadmap, features, guides, dev docs
 ```
 
 Drop new per-account scripts into `content/accounts/` — they're picked up automatically,
 there's no list to update.
 
 **Every path resolves from one anchor**, `src/core/paths.ahk`. Nothing else hard-codes a
-folder. [ARCHITECTURE.md](ARCHITECTURE.md) says what each file does;
-[docs/decisions.md](docs/decisions.md) says why.
+folder. [ARCHITECTURE.md](docs/dev/ARCHITECTURE.md) says what each file does;
+[docs/dev/decisions.md](docs/dev/decisions.md) says why. The plan is [docs/ROADMAP.md](docs/ROADMAP.md).

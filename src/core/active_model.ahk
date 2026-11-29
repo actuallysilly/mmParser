@@ -14,7 +14,7 @@
 ;  GUI has no business owning, which is the same reason crashlog.ahk was split
 ;  out — so calling these from there was a load-time 'nonexistent function'.
 ;
-;  Three ways to decide, chosen in Settings (docs/decisions.md §5.1):
+;  Three ways to decide, chosen in Settings (docs/dev/decisions.md §5.1):
 ;    name      OCR the tab and match it against [ActiveMap]/[ModelAliases]/the
 ;              model's display name. Survives reordering your tabs; depends on
 ;              names that differ across MMA, Infloww and Discord.
@@ -885,5 +885,5 @@ IsAskableModelName(name) {
 ;  See the trigger block in mass/runtime.ahk and mass/model_picker.ahk.
 ;
 ;  Kept as a comment rather than deleted quietly because the two functions were
-;  named in docs/decisions.md §5.2 and in two test files, and "where did this go"
+;  named in docs/dev/decisions.md §5.2 and in two test files, and "where did this go"
 ;  deserves an answer at the place it used to be.

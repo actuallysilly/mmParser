@@ -6,7 +6,7 @@ shipped in 2.0.0, so it moved here.
 
 Read it when you want to know **why** something is the way it is — why there is one mass
 engine instead of three model scripts, why `paths.ahk` exists, what breaks if you move a
-file. For **what exists right now**, read [ARCHITECTURE.md](../ARCHITECTURE.md).
+file. For **what exists right now**, read [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Everything below is preserved as it was written, in the future tense it was written in.
 Where it says "proposed", "we will" or "delete", that work is **done** — the tree it
@@ -211,7 +211,7 @@ a default just returns the default, so settings quietly revert and nothing says 
 Fix all five *before* moving a single file.
 
 **4.1 — `HK_Broadcast` matches on `HK_DIR`, and that stops being the repo root.**
-[hotkeys.ahk:406](../src/core/hotkeys.ahk#L406) finds MMA's scripts by testing whether a window title
+[hotkeys.ahk:406](../../src/core/hotkeys.ahk#L406) finds MMA's scripts by testing whether a window title
 starts with `HK_DIR "\"`. `HK_DIR` is hotkeys.ahk's own folder. Move it to `src/core/` and
 that prefix becomes `…\MMA\src\core\`, which **no running script's path starts with** — so
 every hotkey rebind, suspend, and Actions-menu fire silently stops reaching every other
@@ -228,12 +228,12 @@ folders — and keep the cfg storing bare names, so nobody's existing settings b
 
 **4.3 — `mass_gui.ahk` builds model paths by hand, in five places.**
 `SCRIPT_DIR "\" A_Index "_mass.ahk"` at lines
-[1639](../src/ui/main_window.ahk#L1639), [1864](../src/ui/main_window.ahk#L1864), [1897](../src/ui/main_window.ahk#L1897),
-[1981](../src/ui/main_window.ahk#L1981), [1993](../src/ui/main_window.ahk#L1993), plus four hard-coded
+[1639](../../src/ui/main_window.ahk#L1639), [1864](../../src/ui/main_window.ahk#L1864), [1897](../../src/ui/main_window.ahk#L1897),
+[1981](../../src/ui/main_window.ahk#L1981), [1993](../../src/ui/main_window.ahk#L1993), plus four hard-coded
 `["1_mass.ahk","2_mass.ahk","3_mass.ahk"]` arrays.
 *Fix:* `MMA_ModelFile(n)` in `paths.ahk`, one definition.
 
-**4.4 — `HSI_Files()` is a hard-coded list** ([hotstring_index.ahk:33](../src/hotstrings/index.ahk#L33))
+**4.4 — `HSI_Files()` is a hard-coded list** ([hotstring_index.ahk:33](../../src/hotstrings/index.ahk#L33))
 of `general.ahk` + four `acc\*.ahk` paths. Every one of those relative paths changes.
 *Fix:* enumerate `content/` instead, which also stops the list going stale when you add
 an account — the exact failure mode `HK_Broadcast`'s comment describes for the old
@@ -261,7 +261,7 @@ for migration" comment to maintain. Three constants in `hotkeys.ahk` — `HK_INI
 
 **4.8 — the model detector fails by lying, not by going quiet.** It found tabs by grouping
 columns holding *either* pill colour into runs. `InactiveColor` defaulted to `0x0D0D0D`,
-which a probe of the live strip ([detector_probe.ahk](../tools/detector_probe.ahk)) found in
+which a probe of the live strip ([detector_probe.ahk](../../tools/detector_probe.ahk)) found in
 **82 of 83 columns** — it is the page background, because Infloww draws inactive tabs with
 no fill at all. Every column therefore qualified, no gap ever appeared, and one run spanned
 the whole strip. `GreyTol=22` compounded it by also matching `0x3D3D3D`, a border line
@@ -347,11 +347,11 @@ fires all three. Everything below exists only to stop that:
 
 | Mechanism | Where | What it's for |
 |---|---|---|
-| `StartFuGating` / `UpdateFuGating` | [utils.ahk:81](../src/core/utils.ahk#L81) | A **350 ms timer, in each process**, re-reading `detector_status.ini` off disk to flip the other models' keys `Off` |
+| `StartFuGating` / `UpdateFuGating` | [utils.ahk:81](../../src/core/utils.ahk#L81) | A **350 ms timer, in each process**, re-reading `detector_status.ini` off disk to flip the other models' keys `Off` |
 | ~~`UniversalSendActive`~~ | *removed* | Picked one process to answer `__mm` — "otherwise all three would expand the hotstring at once and triple-backspace the typed trigger". Moot since the three mass processes became one `engine.ahk`; deleted outright in §5.2 |
-| `HK_ModelSendIds` | [hotkeys.ahk:359](../src/core/hotkeys.ahk#L359) | Lists which ids are shared, so gating knows what to toggle |
-| Conflict-report exemption | [hotkeys_gui.ahk:145](../src/ui/hotkeys_window.ahk#L145) | Model send keys must be exempt from each other's duplicate check |
-| `FuGate()` | [utils.ahk:60](../src/core/utils.ahk#L60) | Per-handler re-check at fire time |
+| `HK_ModelSendIds` | [hotkeys.ahk:359](../../src/core/hotkeys.ahk#L359) | Lists which ids are shared, so gating knows what to toggle |
+| Conflict-report exemption | [hotkeys_gui.ahk:145](../../src/ui/hotkeys_window.ahk#L145) | Model send keys must be exempt from each other's duplicate check |
+| `FuGate()` | [utils.ahk:60](../../src/core/utils.ahk#L60) | Per-handler re-check at fire time |
 
 One process needs **none** of this. But note carefully what it does *not* mean — see §5.1.
 
@@ -615,14 +615,14 @@ that is exactly the state in which bare `__mm` expanded to nothing.
 live simultaneously, nothing has to be gated on anything, and the naming does not run out
 at nine — `__11mm` is just another trigger. `UniversalSendActive` and
 `NumberedSendActive` are **deleted**; a note at their old site in
-[active_model.ahk](../src/core/active_model.ahk) says where they went. The numbered triggers
+[active_model.ahk](../../src/core/active_model.ahk) says where they went. The numbered triggers
 are registered by a loop over `MASS_MODELS`, near the top of
-[runtime.ahk](../src/mass/runtime.ahk) rather than beside `__mm` — top-level code stops
+[runtime.ahk](../../src/mass/runtime.ahk) rather than beside `__mm` — top-level code stops
 running at the first hotstring definition in the script, so written next to `__mm` the
 loop would parse and never execute.
 
 **And bare `__mm` asks.** One model configured, it pastes that one. Two or more, it opens
-[model_picker.ahk](../src/mass/model_picker.ahk) — the "I pick" window, generalised from a
+[model_picker.ahk](../../src/mass/model_picker.ahk) — the "I pick" window, generalised from a
 follow-up group to `group = "mass"` — with the first line of each model's live mass on the
 button that will paste it. That preview is also the only place in MMA that shows an
 **empty** mass slot before you paste it, which is the whole of the standing "`__mm` does
@@ -665,7 +665,7 @@ Three further wins:
 1. `src/mass/parser.ahk` keeps parsing the `!mm` paste format, but its output is a plain
    object instead of a source-code string. `EscQ`/`UnescQ` and `AHK_CHARS` are deleted.
 2. Saving a mass stops meaning "rewrite executable code that is currently `#Include`d".
-3. [branching_feature.md](proposals/branching.md) wants a **web** editor that emits mass
+3. [branching_feature.md](../archive/proposals/branching.md) wants a **web** editor that emits mass
    definitions. A browser tool emitting JSON that AHK reads is trivial; one emitting
    correct AHK source is grim.
 
@@ -697,7 +697,7 @@ by hand, which is the same trap in a new costume.
 
 The three sections below describe subsystems that shipped. They are kept here in full
 because the *reasoning* is the valuable part and does not belong in an inventory.
-[ARCHITECTURE.md](../ARCHITECTURE.md) states what each one does; this says why.
+[ARCHITECTURE.md](ARCHITECTURE.md) states what each one does; this says why.
 
 ## 7. Logging: making a silent failure audible
 

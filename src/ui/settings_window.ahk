@@ -451,7 +451,7 @@ OpenSettings(*) {
     y := CY
 
     ; No grey explanations on this tab — Silly asked for the options alone
-    ; (2026-10-24). What each one does is in docs\guide.html.
+    ; (2026-10-24). What each one does is in docs\user\guide.html.
     sg.Add("Text", "x" CX " y" (y + 2) " w130", "Open new tab after:")
     chkTabFu2 := sg.Add("Checkbox", "x" (CX + 136) " y" y " w52", "FU2")
     chkTabFu3 := sg.Add("Checkbox", "x" (CX + 192) " y" y " w52", "FU3")
@@ -684,7 +684,7 @@ OpenSettings(*) {
     btnGuide.OnEvent("Click", OpenGuide)
     sg.SetFont("s8")
     sg.Add("Text", "x" (CX + 260) " y" (y + 7) " w" (CW - 260) " cGray",
-           "Opens the whole MMA folder in VS Code, and docs\guide.html in your"
+           "Opens the whole MMA folder in VS Code, and docs\user\guide.html in your"
          . " browser.")
     sg.SetFont("s9")
 
@@ -1096,7 +1096,7 @@ OpenSettings(*) {
     ; not left alone: PositionalSlot reads 0 as "no answer" and the shared keys then
     ; do nothing, while a stale `Pos3=3` from before a model moved to Fansly would
     ; keep claiming that a third lit tab is model 3 — a confident wrong answer, which
-    ; is the expensive kind here (docs/decisions.md §4.8).
+    ; is the expensive kind here (docs/dev/decisions.md §4.8).
     _SaveOrderRow(dds, slots, section) {
         for _i, _dd in dds {
             if (_i > slots.Length) {

@@ -3,7 +3,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  mass/engine.ahk — the mass process. ONE of them, for all models.
 ; ───────────────────────────────────────────────────────────────────────────────
-;  Replaces 1_mass.ahk, 2_mass.ahk and 3_mass.ahk (docs/decisions.md §5).
+;  Replaces 1_mass.ahk, 2_mass.ahk and 3_mass.ahk (docs/dev/decisions.md §5).
 ;
 ;  Those were three processes holding three copies of the same behaviour around
 ;  three blocks of data. The data moved to userdata\masses.json (mass/store.ahk)

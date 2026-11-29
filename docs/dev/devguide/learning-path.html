@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MMA — learning path</title>
-<link rel="stylesheet" href="docs/devguide/guide.css">
+<link rel="stylesheet" href="guide.css">
 <style>
   /* No sidebar — this is a plan you work through, like the cover page. */
   main { max-width: 980px; padding-top: 3.5rem; margin: 0 auto; }
@@ -64,7 +64,7 @@
 
   .stop { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); }
 </style>
-<script src="docs/devguide/nav.js"></script>
+<script src="nav.js"></script>
 </head>
 <body>
 <main>
@@ -72,7 +72,7 @@
 <div class="hero">
   <p class="eyebrow">MMA — Mass Message Automation</p>
   <h1>Learning path</h1>
-  <p class="lede">The <a href="MMA-DEVGUIDE.html">developer guide</a> is the reference — twelve
+  <p class="lede">The <a href="cover.html">developer guide</a> is the reference — twelve
   chapters, every file, every trap. This page is the <strong>schedule</strong>: what to read in
   what order, what to type while you read it, and how to know a thing has actually landed before
   you move on. Five sessions, roughly a working week at two hours a day.</p>
@@ -135,9 +135,9 @@ start/stop machinery as the rest.</p>
 
     <p class="step2">Read</p>
     <ul>
-      <li><a href="docs/devguide/01-ahk-primer.html">Chapter 1 — The AutoHotkey primer</a>, in full. It is the longest chapter and the only one you should not skim.</li>
-      <li><a href="docs/devguide/02-shape.html">Chapter 2 — The shape of MMA</a>.</li>
-      <li>Then <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> §1–§3, which will now read as confirmation rather than information.</li>
+      <li><a href="01-ahk-primer.html">Chapter 1 — The AutoHotkey primer</a>, in full. It is the longest chapter and the only one you should not skim.</li>
+      <li><a href="02-shape.html">Chapter 2 — The shape of MMA</a>.</li>
+      <li>Then <a href="../ARCHITECTURE.md">ARCHITECTURE.md</a> §1–§3, which will now read as confirmation rather than information.</li>
     </ul>
 
     <p class="step2">Do</p>
@@ -177,8 +177,8 @@ $p.ExitCode        <span class="c"># 0 = parses · 2 = error, text is in $out</s
 
     <p class="step2">Read</p>
     <ul>
-      <li><a href="docs/devguide/03-spine.html">Chapter 3 — The spine</a> with <code>src/core/paths.ahk</code> and <code>src/core/log.ahk</code> open beside it.</li>
-      <li><a href="docs/devguide/04-registries.html">Chapter 4 — The registries</a> with <code>modes.ahk</code>, <code>hotkeys.ahk</code>, <code>messages.ahk</code>, <code>processes.ahk</code>.</li>
+      <li><a href="03-spine.html">Chapter 3 — The spine</a> with <code>src/core/paths.ahk</code> and <code>src/core/log.ahk</code> open beside it.</li>
+      <li><a href="04-registries.html">Chapter 4 — The registries</a> with <code>modes.ahk</code>, <code>hotkeys.ahk</code>, <code>messages.ahk</code>, <code>processes.ahk</code>.</li>
     </ul>
 
     <div class="concept">
@@ -221,8 +221,8 @@ FEAT_Def(<span class="k">"scratch"</span>, <span class="k">"ScratchFeature"</spa
 
     <p class="step2">Read</p>
     <ul>
-      <li><a href="docs/devguide/05-what-a-mass-is.html">Chapter 5 — What a mass IS</a> and <a href="docs/devguide/06-parser.html">Chapter 6 — The parser</a>, quickly. You need the record shape, not the details.</li>
-      <li><a href="docs/devguide/07-send-path.html">Chapter 7 — The send path</a>, slowly, with <code>src/mass/runtime.ahk</code> open.</li>
+      <li><a href="05-what-a-mass-is.html">Chapter 5 — What a mass IS</a> and <a href="06-parser.html">Chapter 6 — The parser</a>, quickly. You need the record shape, not the details.</li>
+      <li><a href="07-send-path.html">Chapter 7 — The send path</a>, slowly, with <code>src/mass/runtime.ahk</code> open.</li>
     </ul>
 
     <div class="lanes">
@@ -256,7 +256,7 @@ FEAT_Def(<span class="k">"scratch"</span>, <span class="k">"ScratchFeature"</spa
     is written down.</p>
 
     <p class="step2">Then read the reasoning</p>
-    <p><a href="docs/decisions.md">docs/decisions.md</a> §5 and §5.1. Three model scripts used to
+    <p><a href="../decisions.md">docs/decisions.md</a> §5 and §5.1. Three model scripts used to
     exist; all three bound the same keys, and five separate mechanisms existed purely to decide who
     answered. The data moved into <code>masses.json</code>, the behaviour was already shared, and
     what was left was three processes fighting each other. None of those five mechanisms survive.
@@ -282,7 +282,7 @@ FEAT_Def(<span class="k">"scratch"</span>, <span class="k">"ScratchFeature"</spa
 
     <p class="step2">Read</p>
     <ul>
-      <li><a href="docs/devguide/08-detection.html">Chapter 8 — Detection</a>, with <code>core/active_model.ahk</code> open.</li>
+      <li><a href="08-detection.html">Chapter 8 — Detection</a>, with <code>core/active_model.ahk</code> open.</li>
       <li><code>src/core/dpi.ahk</code> — short, and the file that stops you losing a day.</li>
     </ul>
 
@@ -317,9 +317,9 @@ FEAT_Def(<span class="k">"scratch"</span>, <span class="k">"ScratchFeature"</spa
   <div class="body">
     <p class="step2">Read</p>
     <ul>
-      <li><a href="docs/devguide/09-gui.html">Chapter 9 — The GUI</a> and <a href="docs/devguide/10-import.html">Chapter 10 — Auto import</a>, skimming.</li>
-      <li><a href="docs/devguide/11-recipes.html">Chapter 11 — Recipes and debugging</a>, closely.</li>
-      <li><a href="docs/devguide/12-traps.html">Chapter 12 — The trap museum</a>. Read it once now; come back to it every time something makes no sense.</li>
+      <li><a href="09-gui.html">Chapter 9 — The GUI</a> and <a href="10-import.html">Chapter 10 — Auto import</a>, skimming.</li>
+      <li><a href="11-recipes.html">Chapter 11 — Recipes and debugging</a>, closely.</li>
+      <li><a href="12-traps.html">Chapter 12 — The trap museum</a>. Read it once now; come back to it every time something makes no sense.</li>
     </ul>
 
     <p class="step2">Do — your first five changes, in this order</p>
@@ -358,7 +358,7 @@ already cost somebody a day here, and the answer is written down.</p>
 <thead><tr><th>What you see</th><th>Where to look first</th></tr></thead>
 <tbody>
 <tr><td class="sym">The key does nothing at all</td><td><code>debuglogs\mma.log</code> for a <code>LOG_Bail</code> line. A closed feature gate, a shared key with no resolved model, or a mass slot nobody filled in.</td></tr>
-<tr><td class="sym">The script exits 0 and nothing happened</td><td><a href="docs/devguide/12-traps.html">Chapter 12</a>. A reserved name such as <code>base</code>, or a name collision — AHK is case-insensitive, so a variable and a function sharing a name fail to load.</td></tr>
+<tr><td class="sym">The script exits 0 and nothing happened</td><td><a href="12-traps.html">Chapter 12</a>. A reserved name such as <code>base</code>, or a name collision — AHK is case-insensitive, so a variable and a function sharing a name fail to load.</td></tr>
 <tr><td class="sym">Two <kbd>Continue</kbd>/<kbd>Abort</kbd> dialogs for one mistake</td><td>That is one bug, not two. Read the pair in the crash log as a single event.</td></tr>
 <tr><td class="sym">A window opens in the wrong place</td><td>Coordinates. <code>Gui.Show</code> scales <em>w</em> and <em>h</em> by the display scaling but passes <em>x</em> and <em>y</em> straight through, and a <code>CoordMode</code> set at the top of any included file becomes the default for every thread in that process.</td></tr>
 <tr><td class="sym">A scan reads the pixels next to the thing it was calibrated on</td><td><code>core/dpi.ahk</code>, and session 4's rule.</td></tr>
@@ -378,17 +378,17 @@ with their own README.</p>
 
 <div class="note">
 <p><b>Where everything lives.</b>
-<a href="MMA-DEVGUIDE.html">MMA-DEVGUIDE.html</a> is the twelve-chapter reference ·
-<a href="ARCHITECTURE.md">ARCHITECTURE.md</a> is what the tree <em>is</em> ·
-<a href="docs/decisions.md">docs/decisions.md</a> is <em>why</em> ·
-<a href="docs/mass-format.md">docs/mass-format.md</a> is the paste format ·
-<a href="tools/test/README.md">tools/test/README.md</a> is the self-tests ·
-<a href="CHANGELOG.md">CHANGELOG.md</a> is release by release.
+<a href="cover.html">MMA-DEVGUIDE.html</a> is the twelve-chapter reference ·
+<a href="../ARCHITECTURE.md">ARCHITECTURE.md</a> is what the tree <em>is</em> ·
+<a href="../decisions.md">docs/decisions.md</a> is <em>why</em> ·
+<a href="../../user/mass-format.md">docs/mass-format.md</a> is the paste format ·
+<a href="../../../tools/test/README.md">tools/test/README.md</a> is the self-tests ·
+<a href="../../../CHANGELOG.md">CHANGELOG.md</a> is release by release.
 If any page disagrees with the tree, the tree is right.</p>
 </div>
 
 <p style="margin-top:2.6rem">
-  <a class="startbtn" href="docs/devguide/01-ahk-primer.html">Start session 1 →</a>
+  <a class="startbtn" href="01-ahk-primer.html">Start session 1 →</a>
 </p>
 
 </main>

@@ -6,7 +6,7 @@
 ;  every [mass.active] key at one model. That is the whole point of it — and it is
 ;  also, stated plainly, a mode in which a key you press sends to a model nothing
 ;  on screen names. MMA has been wrong in exactly that direction before, and the
-;  cost is one model's message in another model's chat (docs/decisions.md §4.8).
+;  cost is one model's message in another model's chat (docs/dev/decisions.md §4.8).
 ;
 ;  So the lock is not allowed to be invisible. The rule this file exists to keep:
 ;
