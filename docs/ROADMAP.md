@@ -30,6 +30,8 @@ Status words: **done** · **built, not proven live** · **next** · **later** ·
    model select). Python takes the *eyes* (all screen reading, through Screen Map), the
    *data*, and every *window* (as local web pages like TestFlow and the Debug Suite).
    Moved piece by piece; every step leaves MMA working.
+   **The plan (inventory, five phases, gates, measures):**
+   <https://claude.ai/artifact/VBFZV8c75uEn8KVr384p7L>
 5. **Private code.** The last public version is branch `fallback-2026-11-28` / tag
    `fallback-public-final`. New work stays private (mmParser to be made private).
 
