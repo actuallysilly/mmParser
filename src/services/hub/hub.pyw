@@ -1,0 +1,159 @@
+"""
+hub/hub.pyw — MMA's windows, in Python. First: Settings.
+
+Opens src/ui/webview/settings.html (the same page the AHK WebView Settings used)
+in an Edge window and answers it from Python (settings_page.py). The page talks
+to its host with window.chrome.webview.postMessage; a few lines injected at the
+top of the page turn that into a call to this process instead. The page itself
+is not changed, so both hosts can run side by side until the AHK ones go.
+
+    pythonw hub.pyw [settings] [--section Models]
+
+Never "Infloww Messages" in a window title (the detectors look for it).
+"""
+from __future__ import annotations
+
+import ctypes
+import json
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
+import mmapaths as UD               # noqa: E402
+from settings_page import SettingsPage  # noqa: E402
+
+TITLE = "MMA Settings"
+MUTEX = "Global\\MMA.hub.settings.mutex"
+PAGE = UD.MMA_ROOT / "src" / "ui" / "webview" / "settings.html"
+AHK = Path(r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe")
+LOG = UD.MMA_ROOT / "debuglogs" / "hub.log"
+
+# The page sends everything through one function, post(m), which calls
+# window.chrome.webview.postMessage. In this window that object is Edge's own and
+# cannot be replaced, so the page is served with post() pointed at Python instead.
+# Calls made before pywebview's bridge is up wait for it, in order.
+PAGE_POST = "function post(m){ if(window.chrome && window.chrome.webview) window.chrome.webview.postMessage(m); }"
+SHIM_POST = """function post(m){ (window.__mmaQ = window.__mmaQ || []).push(m); __mmaFlush(); }
+function __mmaFlush(){
+  if(!(window.pywebview && window.pywebview.api && window.pywebview.api.post)) return;
+  while(window.__mmaQ && window.__mmaQ.length) window.pywebview.api.post(window.__mmaQ.shift());
+}
+window.addEventListener('pywebviewready', __mmaFlush);"""
+
+
+def log(msg: str) -> None:
+    try:
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "  " + msg + "\n")
+    except OSError:
+        pass
+
+
+class Api:
+    def __init__(self, section: str = "") -> None:
+        self.page = SettingsPage()
+        self.window = None
+        self.section = section
+        self._live = False
+
+    # ── the page's postMessage ────────────────────────────────────────────────
+    def post(self, m):
+        try:
+            if isinstance(m, str):
+                m = json.loads(m)
+            cmd = m.get("cmd", "")
+            if cmd == "ready":
+                self.sync()
+                if self.section:
+                    end = self.section.endswith("!")
+                    self.js(f"window.mma.go({json.dumps(self.section.rstrip('!'))}, {'true' if end else 'false'})")
+                if not self._live:
+                    self._live = True
+                    threading.Thread(target=self._live_loop, daemon=True).start()
+            elif cmd == "set":
+                self.page.set(m.get("key", ""), m.get("value", ""))
+                self.sync()
+            elif cmd == "save":
+                restart = self.page.save()
+                log("saved" + (f"; restart needed for: {', '.join(restart)}" if restart else ""))
+                self.sync()
+                if restart:
+                    self.js("alert(" + json.dumps("Saved.\n\nThese need MMA restarted before they take effect:\n\n"
+                                                  + "\n".join(restart)) + ")")
+                else:
+                    self.js("window.mma.toast('Saved')")
+            elif cmd == "close":
+                self.window.destroy()
+            elif cmd == "open":
+                self.open_external(m.get("what", ""))
+        except Exception as e:  # never let one bad message kill the window
+            log(f"handling {m!r:.80} failed: {type(e).__name__}: {e}")
+            self.js("window.mma.toast(" + json.dumps(f"Error: {e}") + ")")
+
+    def sync(self) -> None:
+        self.js("window.mma.sync(" + json.dumps(self.page.state()) + ")")
+
+    def js(self, code: str) -> None:
+        if self.window is not None:
+            self.window.evaluate_js(code)
+
+    def _live_loop(self) -> None:
+        import settings_page as sp
+        while True:
+            time.sleep(0.9)
+            try:
+                self.js(f"window.mma.live({json.dumps(sp.detector_line())}, {1 if sp.screenmap_running() else 0})")
+            except Exception:
+                return
+
+    def open_external(self, what: str) -> None:
+        if what == "hotkeys":
+            target = UD.MMA_ROOT / "src" / "ui" / "hotkeys_webview.ahk"
+            if AHK.exists() and target.exists():
+                subprocess.Popen([str(AHK), str(target)], cwd=str(UD.MMA_ROOT))
+                log("opened the hotkeys editor")
+                return
+        self.js("window.mma.toast(" + json.dumps("Open that from the main window") + ")")
+
+
+def main() -> int:
+    k32 = ctypes.windll.kernel32
+    k32.CreateMutexW(None, True, MUTEX)
+    if k32.GetLastError() == 183:          # already open: bring it forward
+        u32 = ctypes.windll.user32
+        h = u32.FindWindowW(None, TITLE)
+        if h:
+            u32.ShowWindow(h, 9)
+            u32.SetForegroundWindow(h)
+        return 0
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        pass
+    section = ""
+    if "--section" in sys.argv:
+        i = sys.argv.index("--section")
+        section = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
+    import webview
+    api = Api(section)
+    html = PAGE.read_text(encoding="utf-8-sig")
+    if PAGE_POST not in html:
+        raise SystemExit("settings.html no longer has the post() this window replaces")
+    html = html.replace(PAGE_POST, SHIM_POST, 1)
+    api.window = webview.create_window(TITLE, html=html, js_api=api, width=1100, height=820,
+                                       min_size=(760, 560), background_color="#121316")
+    store = UD.CACHE / "hub" / "webview"
+    store.mkdir(parents=True, exist_ok=True)
+    log("Settings opened")
+    webview.start(gui="edgechromium", private_mode=False, storage_path=str(store))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
