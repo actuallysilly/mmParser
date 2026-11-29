@@ -30,6 +30,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fanid                                      # noqa: E402
+
+def _known_models() -> set[str]:
+    """Your model names (mass_gui.cfg, via Screen Map), as acct_key()s. Empty
+    when they can't be read: then nothing extra is enforced."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "screenmap"))
+        import screenmap as SM
+        return {fanid.acct_key(n) for n in SM.known_names()}
+    except Exception:
+        return set()
+
+
 import fanstore                                   # noqa: E402
 import transcript as T                            # noqa: E402
 
@@ -85,6 +97,14 @@ class Recorder:
             return self.acct
         a = fanid.account(rgb, layout)
         real = next((t for t in self.tabs if fanid.acct_key(t) == fanid.acct_key(a)), "") if a else ""
+        # 2026-11-28: a fan's own tab, "Morgan(Springy", passed the OCR'd tab
+        # allowlist and made a D:\FanData\Morgan folder. An account is one of YOUR
+        # models: it must also be a model name from MMA's settings (Screen Map's
+        # list). When that list can't be read, the tab allowlist alone decides.
+        known = _known_models()
+        if real and known and fanid.acct_key(real) not in known:
+            log(f"ignored heading {a!r}: {real!r} is not one of your models")
+            real, a = "", ""
         if real:
             if real != self.acct:
                 log(f"account: {real}")
@@ -206,6 +226,16 @@ def selftest() -> int:
     rec2._account(work, lay)
     fanid.account = real
     check("misread heading ignored", rec2.acct, "CIN")
+    # A fan's own tab ("Morgan(Springy") in the OCR'd tab list must still not
+    # become an account: it is not one of the models in mass_gui.cfg.
+    if _known_models():
+        rec2.acct_thumb, rec2.tabs_thumb = None, -99.0
+        real_tabs = fanid.account_tabs
+        fanid.account_tabs = lambda *a: ["CIN", "Morgan("]
+        fanid.account = lambda *a: "Morgan("
+        rec2._account(work, lay)
+        fanid.account, fanid.account_tabs = real, real_tabs
+        check("fan tab is not an account", rec2.acct, "CIN")
     print("     turns:", [(t["who"], t["text"][:20], t.get("time"), t.get("day")) for t in d["turns"]])
     shutil.rmtree(tmp, ignore_errors=True)
     print("ALL OK" if not fails else f"{fails} FAILED")
