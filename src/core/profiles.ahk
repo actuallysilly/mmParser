@@ -3,9 +3,9 @@
 ;  profiles.ahk — whose keys MMA is using, and switching between people.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Silly and a friend share this PC with completely different binds (2026-11-29).
-;  A profile = userdata\profiles\<name>\ with that person's hotkeys.ini,
+;  A profile = userdata\config\profiles\<name>\ with that person's hotkeys.ini,
 ;  shortcuts.ini, hotstring_key_expiry.ini and hotstring_usage.ini. Which one is
-;  active is userdata\profile.ini; paths.ahk resolves it at load in every process.
+;  active is userdata\config\profile.ini; paths.ahk resolves it at load in every process.
 ;
 ;  Type __profile anywhere (or bind gui.profile): a menu at the mouse lists the
 ;  profiles, ticks the active one, and offers "New profile…". Choosing one saves

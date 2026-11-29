@@ -5,7 +5,7 @@
 ;      result = input × fee × fee … × USD→EUR − subtract
 ;
 ;  Out of the box that is  input × 0.97 × 0.97 × rate − 150.  Every number is a
-;  [Calculator] key in mass_gui.cfg, editable on its page in the Tools window:
+;  [Calculator] key in settings.cfg, editable on its page in the Tools window:
 ;
 ;    Fees       multipliers, comma separated          0.97, 0.97
 ;    Subtract   taken off at the end, in EUR          150

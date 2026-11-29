@@ -5,7 +5,7 @@
 Format: each day is its messages in order, one per line, so the model also
 learns from the messages before the current one. Days are joined by EOS and cut
 into 256-token blocks. Plain PyTorch loop (no Trainer), bf16, AdamW, cosine.
-Saves the epoch with the lowest loss on the test days to userdata/corpus/models/.
+Saves the epoch with the lowest loss on the test days to userdata/data/corpus/models/.
 """
 import argparse
 import math

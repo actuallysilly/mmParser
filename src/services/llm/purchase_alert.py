@@ -34,7 +34,7 @@ things happen instead:
     python purchase_alert.py --test    offline checks
     python purchase_alert.py --play    play the sound once
 
-Sound: userdata\\sounds\\purchase.wav if it exists, else Windows' tada.wav.
+Sound: userdata\\config\\sounds\\purchase.wav if it exists, else Windows' tada.wav.
 Switch: Settings ▸ Features ▸ "Purchase sound" (PurchaseSound).
 """
 from __future__ import annotations

@@ -2,7 +2,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  click_wall_test.ahk — screen/click_wall.ahk, without a screen or a mouse.
 ;
-;  Runs against a TEMP cfg, never userdata\mass_gui.cfg. Exit 1 on any failure.
+;  Runs against a TEMP cfg, never userdata\config\settings.cfg. Exit 1 on any failure.
 ;
 ;  The wall's job is a decision, and the decision is the part that can be wrong in
 ;  a way you would only discover by losing half a follow-up into a stranger's
@@ -21,7 +21,7 @@
 
 ; The cfg must be pointed at scratch BEFORE click_wall.ahk loads, because its
 ; seeding block runs at load and would otherwise write [ClickWall] into the real
-; mass_gui.cfg — which is exactly the kind of test that breaks the app it tests.
+; settings.cfg — which is exactly the kind of test that breaks the app it tests.
 #Include "../../src/core/paths.ahk"
 global MMA_CFG := A_Temp "\mma_clickwall_test_" A_TickCount ".cfg"
 ; Screen Map's status file too: the live one would decide which rectangle wins.

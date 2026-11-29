@@ -8,7 +8,7 @@ the top card. A single card answered by someone else (a manager stepping in) doe
 not end the shift; it is totalled under that person's name instead.
 
 MPPV sales are not the chatter's: any amount listed for the account under
-[SalesTally] MppvN in mass_gui.cfg (N = the model's slot, set in the Tools window)
+[SalesTally] MppvN in settings.cfg (N = the model's slot, set in the Tools window)
 is set aside and shown on its own line, never silently dropped.
 
 The panel is MEASURED on every frame, from the 1px #444444 rules between cards,

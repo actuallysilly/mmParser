@@ -262,7 +262,7 @@ _SuggestPick(n) {
     if _sugId != ""
         try FileAppend(JSON.Stringify(Map("id", _sugId, "n", n, "picked", true,
                                           "at", A_Now)) "`n",
-                       MMA_USERDATA "\suggest_ratings.jsonl", "UTF-8-RAW")
+                       MMA_SUGG_RATINGS, "UTF-8-RAW")
     A_Clipboard := StrReplace(StrReplace(_sugTexts[n], "`r`n", "`n"), "`n", "`r`n")
     _SuggestClose()
     ToolTip("suggestion " n " copied — Ctrl+V to paste")

@@ -113,7 +113,7 @@ for id in ["mass.select.next", "mass.select.m1", "mass.select.m2"]
 
 ; ── resolution: a shared key must follow the SELECTED model, not model 1 ─────
 ; Everything below calls SelectModel, which is a REAL user action with REAL side
-; effects on the live mass_gui.cfg. Two of them, and both have bitten:
+; effects on the live settings.cfg. Two of them, and both have bitten:
 ;
 ;   ModelMatch    forced to "manual" here so the resolver has a deterministic
 ;                 answer. Left unrestored, it silently converts a user set to

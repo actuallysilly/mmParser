@@ -1,7 +1,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  usage.ahk — the usage log: one line per thing you actually used.
 ; ───────────────────────────────────────────────────────────────────────────────
-;  userdata\usage\<yyyy-MM>.tsv, tab-separated, appended, never rewritten:
+;  userdata\data\usage\<yyyy-MM>.tsv, tab-separated, appended, never rewritten:
 ;
 ;    2026-11-28 16:40:12   engine.ahk   key        mass.active.fu1
 ;    2026-11-28 16:41:03   general.ahk  hotstring  ..povmppv
@@ -21,7 +21,7 @@
 
 USAGE_Note(kind, id) {
     try {
-        dir := MMA_USERDATA "\usage"
+        dir := MMA_USAGE_DIR
         if !DirExist(dir)
             DirCreate(dir)
         FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss") "`t" A_ScriptName "`t" kind "`t" id "`t" MMA_PROFILE "`n"

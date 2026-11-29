@@ -743,7 +743,7 @@ IniRead(file, "Section")        <span class="c">; whole section as "key=value" l
 IniRead(file)                   <span class="c">; all section NAMES, newline separated</span>
 </code></pre>
 <p>MMA stores essentially all of its configuration this way, in
-<code>userdata/mass_gui.cfg</code> and <code>userdata/hotkeys.ini</code>. Settings are read
+<code>userdata/config/settings.cfg</code> and <code>userdata/hotkeys.ini</code>. Settings are read
 <em>per use</em>, not cached, which is what lets a change in the GUI apply to the engine's next
 keypress with no restart.</p>
 <p><strong>The failure mode that shapes half this codebase:</strong> <code>IniRead</code> with a

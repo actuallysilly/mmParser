@@ -311,7 +311,7 @@ SVC_Def("replyBox", "ahk", MMA_SRC "\screen\reply_box.ahk",
 SVC_Def("timer", "ahk", MMA_SRC "\timer\timer.ahk",
         "proc.timer", "the timer")
 
-; Counts keystrokes, clicks and active seconds into userdata\activity\, and owns
+; Counts keystrokes, clicks and active seconds into userdata\data\activity\, and owns
 ; the gui.activity key that opens the chart. Stopping it is a real stop, not a
 ; pause: the minute in progress is flushed by its OnExit and nothing is recorded
 ; until it is back. That is why it is in the watchdog like the rest — a tracker
@@ -659,7 +659,7 @@ StopEngine() {
 ;  CHECKBOXES, and the default when the key is absent is "general.ahk" alone. So:
 ;
 ;    • every fresh install had the Ctrl+click import dead on arrival, because a
-;      new mass_gui.cfg has no StartupScripts key at all and never gets one until
+;      new settings.cfg has no StartupScripts key at all and never gets one until
 ;      something writes it;
 ;    • and on an install that did work, one untick — or one Save from a Settings
 ;      window that happened to load before the box was ticked — killed it

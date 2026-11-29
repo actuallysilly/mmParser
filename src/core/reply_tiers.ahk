@@ -38,7 +38,7 @@ global RB_DAY_MIN := 1440
 
 ; ── the tiers ─────────────────────────────────────────────────────────────────
 ;  A tier is "from this many minutes, paint this colour". They are stored as
-;  [ReplyBox] Tier1..TierN in mass_gui.cfg, one per line, exactly like [Marks]
+;  [ReplyBox] Tier1..TierN in settings.cfg, one per line, exactly like [Marks]
 ;  Bar<n> — hand-editable, and adding a sixth is adding a line rather than
 ;  editing a schema.
 ;

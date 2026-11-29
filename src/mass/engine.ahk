@@ -6,7 +6,7 @@
 ;  Replaces 1_mass.ahk, 2_mass.ahk and 3_mass.ahk (docs/dev/decisions.md §5).
 ;
 ;  Those were three processes holding three copies of the same behaviour around
-;  three blocks of data. The data moved to userdata\masses.json (mass/store.ahk)
+;  three blocks of data. The data moved to userdata\data\masses.json (mass/store.ahk)
 ;  and the behaviour was already shared (mass/runtime.ahk), which left the three
 ;  processes doing nothing but fighting each other over hotkeys: all three bound
 ;  F13-F15, so five mechanisms existed purely to decide who answered. None of them

@@ -39,7 +39,7 @@ DPI_ScriptWide()
 ;  black, which OCR reads as noise. Name matching therefore has to be substring
 ;  matching — which it already is, see FanslySlotOwnsName in core/fansly_model.
 ;
-;  All tunables live in mass_gui.cfg [Fansly]; edit there, or run
+;  All tunables live in settings.cfg [Fansly]; edit there, or run
 ;  tools/fansly_probe.ahk to measure them. No hotkeys, no window.
 ; ============================================================================
 

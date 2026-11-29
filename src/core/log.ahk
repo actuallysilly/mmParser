@@ -34,7 +34,7 @@
 ;  loads a given file once no matter how many times it is named.)
 ;
 ;  ─── THE THREE SWITCHES ──────────────────────────────────────────────────────
-;  mass_gui.cfg [Debug], owned by Settings ▸ Debug and written nowhere else:
+;  settings.cfg [Debug], owned by Settings ▸ Debug and written nowhere else:
 ;
 ;    Logging=1     write to debuglogs\mma.log at all.        Default ON.
 ;    Popups=0      a failure also raises a dialog.           Default OFF.
@@ -125,7 +125,7 @@ global _LOG_POPS   := 0
 ; somebody "open Settings, Debug tab, tick two boxes, reproduce it" is three
 ; chances to tick the wrong thing; "close MMA, run this one line, launch MMA" is
 ; none. It also covers the case the cfg cannot: a failure during startup, before
-; anything has read mass_gui.cfg.
+; anything has read settings.cfg.
 _LOG_Forced() {
     global _LOG_FORCE_CACHE
     if (_LOG_FORCE_CACHE != "")
@@ -703,7 +703,7 @@ LOG_Report(tailLines := 400) {
     ; asking for them separately is the round trip this file exists to avoid.
     ; Message text and masses are deliberately NOT included — this gets sent to
     ; somebody, and the masses are the user's work, not diagnostic data.
-    for label, path in Map("mass_gui.cfg", MMA_CFG, "hotkeys.ini", MMA_HK_INI) {
+    for label, path in Map("settings.cfg", MMA_CFG, "hotkeys.ini", MMA_HK_INI) {
         rep .= "`n══════ " label " ══════`n"
         try {
             rep .= FileExist(path) ? FileRead(path, "UTF-8") : "(missing: " path ")"
@@ -716,9 +716,10 @@ LOG_Report(tailLines := 400) {
     ; his masses save?" without shipping anybody's messages anywhere.
     rep .= "`n══════ userdata (names and sizes only) ══════`n"
     try {
-        Loop Files, MMA_USERDATA "\*.*"
-            rep .= _LOG_Pad(A_LoopFileName, 34) " " _LOG_Pad(A_LoopFileSize, 10)
-                 . " " A_LoopFileTimeModified "`n"
+        for _dir in [MMA_USERDATA, MMA_CONFIG, MMA_DATA, MMA_LIVE]
+            Loop Files, _dir "\*.*"
+                rep .= _LOG_Pad(SubStr(A_LoopFileFullPath, StrLen(MMA_USERDATA) + 2), 34)
+                     . " " _LOG_Pad(A_LoopFileSize, 10) " " A_LoopFileTimeModified "`n"
     }
 
     rep .= "`n══════ last " tailLines " log lines ══════`n"

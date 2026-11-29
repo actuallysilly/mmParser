@@ -1,5 +1,5 @@
 """
-llm/mmacfg.py — read MMA's settings (userdata/mass_gui.cfg) from Python.
+llm/mmacfg.py — read MMA's settings (userdata/config/settings.cfg) from Python.
 
     feat("FanRecorder")                 a Settings ▸ Features switch (FEAT_Def in modes.ahk)
     setting("FanData", "Root", "D:\\FanData")   any value

@@ -25,7 +25,7 @@
 ;
 ;  Do F9 and F11 first — until the origin is right, everything the report says is
 ;  about the wrong pixels. Then F10, then copy the suggested values into
-;  mass_gui.cfg [Fansly] and restart the detector.
+;  settings.cfg [Fansly] and restart the detector.
 ;
 ;  Modified keys, never a bare F-key or Esc: this runs WHILE Fansly is focused,
 ;  and a bare hotkey is swallowed globally — Esc would stop closing Fansly's own
@@ -275,7 +275,7 @@ Probe() {
     Say("   (labels are truncated on screen, so these are PREFIXES. Matching is"
       . " substring-based both ways — see FanslySlotOwnsName.)")
     Say("")
-    Say("Copy the suggested values into mass_gui.cfg [Fansly], then restart the"
+    Say("Copy the suggested values into settings.cfg [Fansly], then restart the"
       . " detector from Settings ▸ Features.")
 
     Badge("done — see debuglogs\fansly_probe.txt")

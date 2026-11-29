@@ -72,7 +72,7 @@ DiscordChannelFromTitle() {
 }
 
 ; Read the channel out of the header bar on screen. The band is client-relative
-; and lives in mass_gui.cfg [Discord] because its X depends on how wide your
+; and lives in settings.cfg [Discord] because its X depends on how wide your
 ; channel sidebar is; discord_header_test.ahk tunes it.
 ;
 ; Deliberately starts to the RIGHT of the sidebar: the channel LIST is full of

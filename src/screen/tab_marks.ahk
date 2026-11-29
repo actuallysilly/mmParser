@@ -86,7 +86,7 @@
 ;  tabs, and nothing has to be calibrated first — no TabOrigin, no TabPitch and no
 ;  working detector, which is what lets it work on a strip MMA cannot read at all.
 ;
-;      mass_gui.cfg  [Marks]
+;      settings.cfg  [Marks]
 ;      Bar1 = 412,44
 ;      Bar2 = 338,44,4AC9FF      ← the third field is that ONE bar's colour
 ;
@@ -126,7 +126,7 @@ global MARKS_PALETTE := [["Coral",  "FF6B7A"], ["Blue",   "4AC9FF"],
 ;  want to know what a bar is, and still hand-editable.
 ;
 ;  StarChar / StarColor / StarSize / ShadowColor / ChromaKey / EditColor / EditWidth
-;  are no longer read. They are LEFT in any existing mass_gui.cfg rather than deleted
+;  are no longer read. They are LEFT in any existing settings.cfg rather than deleted
 ;  — they cost nothing there, and a downgrade finds its settings intact.
 MARKS_Cfg() {
     global MMA_CFG
@@ -254,7 +254,7 @@ MARKS_Save(marks) {
     for i, m in marks
         try IniWrite(m.x "," m.y (m.col != "" ? "," m.col : ""),
                      MMA_CFG, "Marks", "Bar" i)
-    LOGI("marks", marks.Length " bar(s) saved to [Marks] in mass_gui.cfg")
+    LOGI("marks", marks.Length " bar(s) saved to [Marks] in settings.cfg")
 }
 
 ; ── the one hotkey ────────────────────────────────────────────────────────────

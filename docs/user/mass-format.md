@@ -271,7 +271,7 @@ They are **one list on the follow-up key**. Press the key:
   `Tab` moves the marker, `Enter` sends the marked one, `Esc` cancels and clears the box.
 
 Multi-part variants show their parts joined by `  |  ` (`AltStagePartSep` in
-`mass_gui.cfg [Settings]`).
+`settings.cfg [Settings]`).
 
 > **Never use `/` as that separator.** The preview is pasted into the Infloww composer and `/`
 > is Infloww's command trigger — the slash-command menu opens over the box and eats the `Tab`

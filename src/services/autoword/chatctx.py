@@ -4,7 +4,7 @@ autoword — the open chat as context for the language model ([Model] Context = 
 The screenshot -> OCR -> transcript pipeline already runs: the chat reader
 (src/services/llm/chatreader.pyw, Settings > Features > "Chat reader") OCRs the
 open Infloww chat whenever it changes and keeps the result in
-userdata/chat_now.json. This only READS that file. No capture, no OCR and no
+userdata/live/chat_now.json. This only READS that file. No capture, no OCR and no
 numpy here: autoword's hook thread cannot afford the ~2 s an OCR costs, and the
 reader has already paid it.
 

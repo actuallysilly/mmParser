@@ -12,7 +12,7 @@
 ;  The reword always lands on the CLIPBOARD; Ctrl+V to paste it. When it fails,
 ;  the original goes back on the clipboard, so the cut never loses your text.
 ;
-;  The work is services\llm\reword.py; model/temperature: userdata\llm.ini
+;  The work is services\llm\reword.py; model/temperature: userdata\config\llm.ini
 ;  [Reword] (falls back to [Ollama] Model). Uses grammar.ahk's _GrammarCut/Tip.
 ; ═══════════════════════════════════════════════════════════════════════════════
 

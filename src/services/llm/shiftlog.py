@@ -7,12 +7,12 @@ chatting model: the whole two-sided conversation, per fan, as you actually ran i
 
 Two layers, on purpose:
 
-    userdata/shiftlog/reads/<date>.jsonl
+    userdata/data/shiftlog/reads/<date>.jsonl
         every read, raw, append-only: time, window title, fan name, turns.
         This is the truth. Nothing ever rewrites it, so a bug in the merge
         below costs nothing: rebuild() replays these files.
 
-    userdata/shiftlog/chats/<account>/<fan>.json
+    userdata/data/shiftlog/chats/<account>/<fan>.json
         the reads merged into one conversation per fan (merge() below:
         new messages appended, scrolled-up ones prepended). A read that does not
         line up with what is saved (you scrolled far back) starts or grows an
@@ -27,7 +27,7 @@ insights / sales / notes) and `panel_log` (every change, timed: spend before and
 after a pitch). Each turn carries what its footer said when ShiftTimes is on:
 time, date, sender (the chatter), price + paid (the PPV pill), liked; and
 ppv_border on PPV media. With ShiftMedia, your media turns carry media_img: a
-picture of the image (a PPV's first image) in userdata/shiftlog/media/.
+picture of the image (a PPV's first image) in userdata/data/shiftlog/media/.
 
 Every read belongs to a SHIFT (shift_for below): a live shift starts at the first
 read after 90+ minutes of none and is named by that moment ("2026-10-23 02:09");
@@ -65,7 +65,7 @@ TYPELOG = UD.TYPELOG_MESSAGES
 RETRY_ISLANDS = 8
 
 # Settings and stitching live in their own modules now (2026-11-24): mmacfg is
-# how every Python tool reads mass_gui.cfg, stitch is the one copy of the merge.
+# how every Python tool reads settings.cfg, stitch is the one copy of the merge.
 # Re-exported, because the chat reader, purchase_alert etc. call shiftlog.feat().
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mmacfg import feat, setting                 # noqa: E402,F401

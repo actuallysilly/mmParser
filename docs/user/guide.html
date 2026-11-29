@@ -686,7 +686,7 @@ rather than locking to a guess — pick a model first.</p>
 which a key you press sends to a model nothing on screen identifies — exactly the shape of
 mistake that puts one model's message in another model's chat. The badge is what makes that
 visible from the chat you're sending into. Move it if it's in the way
-(<code>[Lock] BadgeX</code> / <code>BadgeY</code> in <code>mass_gui.cfg</code>, screen pixels)
+(<code>[Lock] BadgeX</code> / <code>BadgeY</code> in <code>settings.cfg</code>, screen pixels)
 but keep it somewhere you'll see it.</p>
 </div>
 
@@ -831,7 +831,7 @@ only ever <i>understate</i> how long someone has waited, never overstate it.</p>
 their tabs — and nothing has to be calibrated first, so this works on a strip MMA can't read at
 all.</p>
 
-<p>In <code>mass_gui.cfg</code> under <code>[Marks]</code>, one line per bar —
+<p>In <code>settings.cfg</code> under <code>[Marks]</code>, one line per bar —
 <code>Bar1 = 412,44</code>, or <code>Bar2 = 338,44,4AC9FF</code> where the third field is that one
 bar's colour. Delete the <code>Bar</code> lines to clear the lot. The menu writes all of this for
 you; the section is just where it lands. Also there: <code>SepColor</code> (what a bar with no
@@ -911,7 +911,7 @@ away instead, because there you are not in the editor. The line under the button
 dropped.</p>
 
 <p>Edit variants in <b>Variants…</b>, or write them in the paste. Separators are configurable in
-<code>mass_gui.cfg [Settings]</code> — with <code>\n</code>, <code>\t</code>, <code>\s</code>
+<code>settings.cfg [Settings]</code> — with <code>\n</code>, <code>\t</code>, <code>\s</code>
 escapes (<code>\s</code> is needed because ini reads strip edge spaces):</p>
 
 <table>
@@ -971,7 +971,7 @@ then the chat opens. A tooltip says so while you're waiting.</p>
 <p><b>Nothing to calibrate.</b> The wall covers the conversation list you already drew for
 <a href="#replybox">reply timers</a>; if you never drew one, it covers everything to the left
 of the <a href="#nextfu">Next follow-up</a> pane, which is the same column. Set
-<code>[ClickWall] Region</code> in <code>mass_gui.cfg</code> only to overrule that — in the
+<code>[ClickWall] Region</code> in <code>settings.cfg</code> only to overrule that — in the
 window's coordinates, like the reply-timer one, not the screen's.</p>
 </div>
 
@@ -1037,7 +1037,7 @@ happened. They start unconditionally.</p>
 <p>Every tool that is not MMA itself, one section each, on one page that scrolls; the list on
 the left jumps to a section and follows as you scroll. A section has the tool's state — with
 <b>On</b> / <b>Off</b> / <b>Restart</b> for a background service — a line on what it does, and
-its settings, including the ones that used to live only in <code>mass_gui.cfg</code> or a
+its settings, including the ones that used to live only in <code>settings.cfg</code> or a
 service's own ini (detector geometry, stats overlay colours, the click wall, the local AI model,
 the Discord channel-name box, …). Reply timers, Autoword and the mass archive switch moved here
 from Settings. Most services read their settings when they start, so after <b>Save</b> press
@@ -1150,7 +1150,7 @@ returns to your chat before the action runs.</p>
 which model it's for, and hands it to the window, which parses it into that model's tab.</p>
 <p><code>#aliw-staff-chat</code> → <code>aliw</code> → the Aliw model. Unrecognised channel →
 a prompt asks which model and <b>remembers</b>, so the next one is automatic. Aliases live in
-<code>mass_gui.cfg [ModelAliases]</code> as <code>name=slot</code> — the same table name-based
+<code>settings.cfg [ModelAliases]</code> as <code>name=slot</code> — the same table name-based
 detection uses.</p>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
@@ -1170,7 +1170,7 @@ detection uses.</p>
   sales, <kbd>^!k</kbd> hop kebabs.</td><td>Python</td></tr>
 <tr><td><b>Unread pinger</b></td><td>Beeps when a fan tab goes unread.</td><td>Python</td></tr>
 <tr><td><b>Typelog</b></td><td>Records the text you type <b>in Infloww</b> to
-  <code>userdata\typelog\</code>, to mine for hotstrings. <b>Off by default</b> — it is the one
+  <code>userdata\data\typelog\</code>, to mine for hotstrings. <b>Off by default</b> — it is the one
   tool that keeps <em>what</em> you type. Pause it (<kbd>^!F9</kbd>) before typing anything
   private.</td><td>Python</td></tr>
 <tr><td><b>Recorder</b></td><td><kbd>^!F12</kbd>. Records clicks into a named sequence and writes
@@ -1282,10 +1282,13 @@ userdata\                <span class="cmt">YOURS — settings, masses and your m
   hotstrings\            <span class="cmt">your messages</span>
     general.ahk           <span class="cmt">shared hotstrings, always running</span>
     accounts\            <span class="cmt">one per account; TEMP.ahk is the scratch file</span>
-  masses.json             <span class="cmt">every mass, every model</span>
-  hotkeys.ini             <span class="cmt">every key</span>
-  mass_gui.cfg            <span class="cmt">every setting</span>
-  mass_archive.txt        <span class="cmt">the archive</span>
+  config\                <span class="cmt">everything you set (Tools ▸ Your files opens it)</span>
+    settings.cfg          <span class="cmt">every setting</span>
+    profiles\&lt;name&gt;\hotkeys.ini  <span class="cmt">every key</span>
+  data\                  <span class="cmt">what MMA records</span>
+    masses.json           <span class="cmt">every mass, every model</span>
+    mass_archive.txt      <span class="cmt">the archive</span>
+  live\  cache\          <span class="cmt">MMA's own; safe to delete while MMA is closed</span>
 
 debuglogs\               <span class="cmt">throwaway</span>
   mma.log · error_log.txt · diagnostic_report.txt
@@ -1293,7 +1296,7 @@ debuglogs\               <span class="cmt">throwaway</span>
 src\                     <span class="cmt">the app — replaced by updates</span></code></pre>
 
 <div class="bad">
-<p><b>Back up <code>userdata\</code>.</b> That's everything you've
+<p><b>Back up <code>config\</code>, <code>data\</code> and <code>hotstrings\</code> in <code>userdata\</code>.</b> That's everything you've
 written. Updates skip them deliberately, but nothing protects them from a mistake.</p>
 </div>
 

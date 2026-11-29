@@ -1,4 +1,4 @@
-"""Pass 2b: rule-repair every merged line -> userdata/corpus/repaired/rules_v1.tsv
+"""Pass 2b: rule-repair every merged line -> userdata/data/corpus/repaired/rules_v1.tsv
 
     day <tab> idx <tab> source <tab> dirty <tab> text
 

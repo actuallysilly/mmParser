@@ -6,10 +6,10 @@
 
   Built 2026-10-27 from the two-sided shift log (753 chats, 783 PPVs) and
   Silly's typelog. The numbers behind each rule are in
-  userdata/corpus/Chat_Analysis.md. Change a rule there first, then here.
+  userdata/data/corpus/Chat_Analysis.md. Change a rule there first, then here.
 
   Placeholders, filled per call:
-    {{PERSONA}}   the creator's voice card (userdata/personas/<creator>.md)
+    {{PERSONA}}   the creator's voice card (userdata/config/personas/<creator>.md)
     {{EXAMPLES}}  real (his message -> her burst) pairs from this creator,
                   Silly-signed, picked to fit the moment
 

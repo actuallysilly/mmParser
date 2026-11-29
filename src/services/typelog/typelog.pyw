@@ -3,7 +3,7 @@
 MMA typelog — a passive keystroke-to-text recorder, scoped to Infloww.
 
 It records the messages YOU send in Infloww Messages, one per line, into a daily
-log (userdata\\typelog\\messages\\YYYY-MM-DD.log). The point is to mine your own
+log (userdata\\data\\typelog\\messages\\YYYY-MM-DD.log). The point is to mine your own
 writing — for hotstrings, and as the training data for autoword.
 
 ONLY SENT MESSAGES, AND ONLY WHEN THEY ARE SENT
@@ -17,7 +17,7 @@ recorded at all.
 Each message is tagged with the ACCOUNT it went out from and a CONVERSATION
 number. Neither can be seen from the keyboard: the mass engine publishes MMA's
 resolved account and the conversation list's screen rectangle to
-userdata\\active_now.ini (core/active_publish.ahk), and a click inside that
+userdata\\live\\active_now.ini (core/active_publish.ahk), and a click inside that
 rectangle is a switch to another fan. A conversation also ends when the account
 changes or nothing has been sent for CONV_IDLE_S.
 
@@ -27,7 +27,7 @@ instead, with the reason, so the main log only ever holds text we can vouch for.
 
 This replaces a recorder that wrote its keystroke buffer to disk every five
 seconds. Backspace could not reach anything already written, so every pause
-committed the draft on screen, and the old logs (userdata\\typelog\\*.log, left
+committed the draft on screen, and the old logs (userdata\\data\\typelog\\*.log, left
 where they are) are full of abandoned drafts run into the sent text.
 
 Same shape as the pinger and the automation listener (see core/processes.ahk):
@@ -120,7 +120,7 @@ LOG_TAG        = "typelog"
 # The pause hotkey lives in MMA's one ini like every other key — never hard-coded
 # here (config-in-ini). Declared in hotkeys.ahk [typelog] and edited in the
 # Hotkeys GUI, but bound HERE (pynput), not by AHK, exactly like [automation].
-# Per profile since 2026-11-29 (userdata/profiles/<name>/hotkeys.ini): see
+# Per profile since 2026-11-29 (userdata/config/profiles/<name>/hotkeys.ini): see
 # src/services/mmaprofile.py. Read once at start; a profile switch restarts MMA.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import mmaprofile  # noqa: E402

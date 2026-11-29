@@ -281,7 +281,7 @@ def fan_reply(chat: dict, model: str) -> tuple[str, bool | None, str, dict]:
 # ── openers: how a chat starts ───────────────────────────────────────────────
 def archive_mass() -> str:
     """One of her real mass openers, for the "reply to a mass" opener. In
-    userdata/mass_archive.txt each mass starts with a "!mma <text>" line ("!mma
+    userdata/data/mass_archive.txt each mass starts with a "!mma <text>" line ("!mma
     Are you a secret agent?"); what follows it are the follow-ups, which are
     not what a sub replies to. "" when the archive has none."""
     import random

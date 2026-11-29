@@ -16,7 +16,7 @@
   encouraged! Mirroring their words, asking general what brings you here
   questions". Hence SHE LEADS, and FAN KEYWORDS are back in the input.
 
-  {{EXAMPLES}} is replaced with real lines she typed (userdata/corpus), picked
+  {{EXAMPLES}} is replaced with real lines she typed (userdata/data/corpus), picked
   to fit the moment. They are the voice: short, casual, sent in pieces.
 
   This comment block is stripped before the model sees the file.

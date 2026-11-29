@@ -5,7 +5,7 @@
 ;  Covers manual mode, the ini-reading that feeds it, and the feature gate that
 ;  decides whether a mass.active.* key may register at all.
 ;
-;  It writes to the REAL mass_gui.cfg and puts it back at the end, because the
+;  It writes to the REAL settings.cfg and puts it back at the end, because the
 ;  thing under test is exactly the ini round trip — a fake path would test the
 ;  wrong function. Run it when nothing is mid-edit in Settings.
 ;

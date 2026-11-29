@@ -1,4 +1,4 @@
-"""Shared loading for the corpus analysis passes. Data lives in userdata\\corpus\\."""
+"""Shared loading for the corpus analysis passes. Data lives in userdata\\data\\corpus\\."""
 from __future__ import annotations
 
 import re
@@ -47,7 +47,7 @@ def words(text: str) -> list[str]:
 # THE SCRUB. The keystroke logs caught whatever was typed while Infloww was in
 # front, which included a password and an email address. Every builder that
 # writes a training file drops any row containing an email address or a string
-# from the private blocklist (userdata/corpus/scrub.txt, one per line, never
+# from the private blocklist (userdata/data/corpus/scrub.txt, one per line, never
 # committed).
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 SCRUB_FILE = CORPUS / "scrub.txt"

@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 ; ═══════════════════════════════════════════════════════════════════════════════
-;  migrate_masses.ahk — content\models\*.ahk  ->  userdata\masses.json
+;  migrate_masses.ahk — content\models\*.ahk  ->  userdata\data\masses.json
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  One-shot, for the 2.0.0 cut. Reads the three model scripts with the SAME regex
 ;  the GUI's LoadFile used, so what lands in JSON is exactly what the GUI would

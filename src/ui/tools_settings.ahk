@@ -129,7 +129,9 @@ TW_Sections() {
 
         {grp: "System"},
         {id: "activity", label: "Activity tracker", draw: "DrawActivity",
-         desc: "Counts your typing time, per day."}
+         desc: "Counts your typing time, per day."},
+        {id: "myFiles", label: "Your files", draw: "DrawMyFiles",
+         desc: "Settings are in config, recordings in data (back that one up). live and cache are MMA's own and safe to delete while MMA is closed."}
     ]
 }
 
@@ -363,7 +365,7 @@ class ToolsWindow {
 
     DrawTypelog(g, x, y, w) {
         return this.Buttons(g, x, y,
-            [["Open the folder", ObjBindMethod(this, "OpenFolder", MMA_USERDATA "\typelog\messages")]])
+            [["Open the folder", ObjBindMethod(this, "OpenFolder", MMA_TYPELOG "\messages")]])
     }
 
     ; The recorder's three extras are their own feature switches, so they are
@@ -372,7 +374,15 @@ class ToolsWindow {
         this.lblShiftParts := g.Add("Text", "x" x " y" y " w" w, "")
         y += 24
         return this.Buttons(g, x, y,
-            [["Open the folder", ObjBindMethod(this, "OpenFolder", MMA_USERDATA "\shiftlog")]])
+            [["Open the folder", ObjBindMethod(this, "OpenFolder", MMA_SHIFTLOG)]])
+    }
+
+    ; Silly, 2026-11-29: a button to the settings folder, so finding a config
+    ; file never means digging through userdata\.
+    DrawMyFiles(g, x, y, w) {
+        return this.Buttons(g, x, y,
+            [["Open my settings folder", ObjBindMethod(this, "OpenFolder", MMA_CONFIG), 180],
+             ["Open my data folder", ObjBindMethod(this, "OpenFolder", MMA_DATA), 160]])
     }
 
     OpenFolder(path, *) {
@@ -385,11 +395,11 @@ class ToolsWindow {
 
     ; ── purchase sound ────────────────────────────────────────────────────────
     ; The sound is a FILE, not a key: services\llm\purchase_alert.py plays
-    ; userdata\sounds\purchase.wav when it exists and Windows' tada.wav when it
+    ; userdata\config\sounds\purchase.wav when it exists and Windows' tada.wav when it
     ; does not. So choosing one copies it there, and the default deletes it —
     ; nothing to save, and nothing for the two sides to disagree about.
     SoundPath() {
-        custom := MMA_USERDATA "\sounds\purchase.wav"
+        custom := MMA_SOUNDS "\purchase.wav"
         return FileExist(custom) ? custom : A_WinDir "\Media\tada.wav"
     }
 
@@ -404,8 +414,8 @@ class ToolsWindow {
     }
 
     PaintSound() {
-        this.lblSound.Value := InStr(this.SoundPath(), MMA_USERDATA)
-            ? "Sound: your own (userdata\sounds\purchase.wav)"
+        this.lblSound.Value := InStr(this.SoundPath(), MMA_SOUNDS)
+            ? "Sound: your own (userdata\config\sounds\purchase.wav)"
             : "Sound: Windows' tada"
     }
 
@@ -430,8 +440,8 @@ class ToolsWindow {
             return
         this.StopSound()
         try {
-            DirCreate(MMA_USERDATA "\sounds")
-            FileCopy(f, MMA_USERDATA "\sounds\purchase.wav", true)
+            DirCreate(MMA_SOUNDS)
+            FileCopy(f, MMA_SOUNDS "\purchase.wav", true)
         } catch as e {
             MsgBox("Could not copy that sound:`n`n" e.Message, "Tools", 0x10)
             return
@@ -443,7 +453,7 @@ class ToolsWindow {
 
     DefaultSound(*) {
         this.StopSound()
-        try FileDelete(MMA_USERDATA "\sounds\purchase.wav")
+        try FileDelete(MMA_SOUNDS "\purchase.wav")
         this.PaintSound()
     }
 

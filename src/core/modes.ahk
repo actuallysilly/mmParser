@@ -22,7 +22,7 @@
 ;      FEAT_Def(id, cfgKey, label, default, section)
 ;
 ;  id       — short name used in code:            if FEAT("altFollowups")
-;  cfgKey   — its key in mass_gui.cfg [Settings]. Existing keys are reused as-is
+;  cfgKey   — its key in settings.cfg [Settings]. Existing keys are reused as-is
 ;             so nobody's settings are lost; only genuinely new toggles add keys.
 ;  default  — value when the key is absent
 ;  section  — grouping for the Settings window
@@ -252,7 +252,7 @@ FEAT_Def("grammarFast",   "GrammarFast",   "Fix grammar: fast mode (pastes the f
 ;  Leaving it undeclared is what makes it always-on: FEAT() above answers TRUE for
 ;  any id not in this registry, in Easy mode as well as Advanced, so the FEAT
 ;  ("sequences") calls that used to gate it cannot come back to life by accident.
-;  The old [Settings] Sequences key in mass_gui.cfg is simply ignored from here on.
+;  The old [Settings] Sequences key in settings.cfg is simply ignored from here on.
 
 ; ── Background ────────────────────────────────────────────────────────────────
 FEAT_Def("modelDetector", "AutoDetectModel",    "Auto-detect the active model",        "0", "Model detection")
@@ -289,7 +289,7 @@ FEAT_Def("activity",      "ActivityTracker",    "Activity tracker (typing stats)
 ; OFF by default, and this one is the strongest version of that. The activity
 ; tracker above counts keystrokes and is BUILT so it cannot keep WHAT you typed
 ; (src/activity/record.ahk); typelog is the opposite — it records the text you
-; type in Infloww into userdata\typelog\, to mine for hotstrings. That is a thing
+; type in Infloww into userdata\data\typelog\, to mine for hotstrings. That is a thing
 ; somebody switches on deliberately, never discovers running. Needs Python
 ; (pynput). See src/services/typelog/.
 FEAT_Def("typelog",       "Typelog",            "Typelog (records what you type in Infloww)", "0", "Chat reading and AI")
@@ -299,17 +299,17 @@ FEAT_Def("typelog",       "Typelog",            "Typelog (records what you type 
 ; into the message box (Tab accepts a suggestion), and nothing that types on your
 ; behalf should ever arrive switched on. Ships in Render=off — predicting but
 ; drawing nothing, logging what it WOULD have said — so turning the feature on
-; still shows no UI until you set Render=strip in userdata\autoword.ini.
+; still shows no UI until you set Render=strip in userdata\config\autoword.ini.
 ; Needs Python (pynput). See src/services/autoword/.
 FEAT_Def("autoword",      "Autoword",           "Autoword (next-word suggestions, Ctrl+Tab to reword)", "0", "Chat reading and AI")
-; Keeps the open Infloww chat OCR'd in the background (userdata\chat_now.json),
+; Keeps the open Infloww chat OCR'd in the background (userdata\live\chat_now.json),
 ; so the suggestion key has it instantly instead of paying ~2-5s of OCR per press.
 ; It only reads: PrintWindow, no focus, no clicks. On by default because the user
 ; asked for it always-on; it OCRs only when the chat changes. Needs Python.
 ; See src/services/llm/chatreader.pyw.
 FEAT_Def("chatReader",    "ChatReader",         "Chat reader (reads the open chat for suggestions, needs Python)", "1", "Chat reading and AI")
 ; Shift recorder: the chat reader keeps every chat it reads, per fan, as training
-; data (userdata\shiftlog\). Read by Python (shiftlog.feat), so these three only
+; data (userdata\data\shiftlog\). Read by Python (shiftlog.feat), so these three only
 ; matter while the Chat reader runs. Times = the line under each message (time,
 ; chatter, PPV paid pill, his like); turn it off if those come out wrong. Panel =
 ; the fan's spend / subscription / notes on the right (~1.5s OCR when it changes).
@@ -334,7 +334,7 @@ FEAT_Def("autoNote",      "AutoNote",           "AutoNote (writes fan notes afte
 ; Rings when a PPV in the open chat flips from "not paid" to "paid" (what live
 ; Infloww shows), or a "has purchased your message" bubble appears.
 ; Read by Python (shiftlog.feat) inside the Chat reader, so it needs that on.
-; Sound: userdata\sounds\purchase.wav if present, else Windows' tada.wav.
+; Sound: userdata\config\sounds\purchase.wav if present, else Windows' tada.wav.
 ; See src/services/llm/purchase_alert.py.
 FEAT_Def("purchaseSound", "PurchaseSound",      "Purchase sound (rings when a fan buys, needs Chat reader)", "1", "Chat reading and AI")
 ; Pings when the number on Infloww's Unread pill reaches [UnreadPing] At, then

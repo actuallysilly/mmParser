@@ -24,7 +24,7 @@
 ;  was thinking, the text goes on the clipboard instead.
 ;
 ;  Works in any text box, not only Infloww. Model and temperature are in
-;  userdata\llm.ini. The first press after a long break waits ~5s while Ollama
+;  userdata\config\llm.ini. The first press after a long break waits ~5s while Ollama
 ;  loads the model; after that a fix takes about a third of a second.
 ; ═══════════════════════════════════════════════════════════════════════════════
 

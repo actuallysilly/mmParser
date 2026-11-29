@@ -10,7 +10,7 @@ near-certainty.
 ────────────────────────────────────────────────────────────────────────────────
 A FILE YOU OWN, NOT A THESAURUS
 ────────────────────────────────────────────────────────────────────────────────
-The groups live in `userdata\\autoword\\reword.txt`, one group per line, written
+The groups live in `userdata\\data\\autoword\\reword.txt`, one group per line, written
 with a starter set the first time this loads. A general thesaurus would answer
 `touched` with `affected`, `moved` and `impinged`: correct, and useless here.
 The words worth reaching for are the ones that suit how you write, so the source

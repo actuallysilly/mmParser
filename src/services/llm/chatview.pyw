@@ -2,7 +2,7 @@
 llm/chatview.pyw — what's on screen, as the model sees it.
 
 A debugging window. It does no OCR of its own in live mode: it renders
-userdata\\chat_now.json — the exact file suggest.py reads — so what you see is
+userdata\\live\\chat_now.json — the exact file suggest.py reads — so what you see is
 what the model gets, not a second opinion from a second read.
 
     ┌ status ────────────────────────────────────────────────────────────────┐
@@ -24,8 +24,8 @@ read's boxes would crop the wrong thing.
 
 The sidebar shows the fan keywords for the chat on
 screen (the words suggest.py tells her to mirror) and the last suggestion run
-(userdata\\suggest_last.json): its settings, its keywords, and each draft with
-1-5 buttons. A grade is appended to userdata\\suggest_ratings.jsonl WITH the chat
+(userdata\\live\\suggest_last.json): its settings, its keywords, and each draft with
+1-5 buttons. A grade is appended to userdata\\data\\suggest_ratings.jsonl WITH the chat
 and settings it was made for, so the log stands on its own once the next run
 replaces suggest_last.json. The suggestion window logs which draft you picked
 to the same file. Grade freely; regrading a draft just adds a newer line.

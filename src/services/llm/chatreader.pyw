@@ -11,8 +11,8 @@ speed-handling, so this service pays it in the background instead:
                      compare a small grey thumbnail of the message pane;
     when it changed  wait for it to hold still for one more poll (a scroll or a
     and settled      message animating in), then OCR it;
-                     write the result to userdata\\chat_now.json, and journal
-                     it for training (shiftlog.py -> userdata\\shiftlog\\);
+                     write the result to userdata\\live\\chat_now.json, and journal
+                     it for training (shiftlog.py -> userdata\\data\\shiftlog\\);
                      and ring if it shows a new sale (purchase_alert.py).
     every 5s         read the Unread pill's count, and ping once it reaches X
                      (unread_ping.py).

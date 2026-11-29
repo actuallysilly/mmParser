@@ -6,7 +6,7 @@ the PC. It serves ui/ and a small JSON API, and holds the one copy of the state:
 the clone window and the Lab window are two views of it, and each polls
 /api/state for changes (a version number makes an unchanged poll nearly free).
 
-Everything TestFlow records goes to userdata/testflow/, never to typelog or the
+Everything TestFlow records goes to userdata/data/testflow/, never to typelog or the
 corpus. Test chats are written by an AI or by you pretending, and a fan line an
 AI wrote must never end up training autoword.
 

@@ -6,7 +6,7 @@
   first, then here.
 
   {{EXAMPLES}} is replaced with a few of your own archived masses/PPV captions
-  (userdata/mass_archive.txt), picked to match this moment. Keep the marker.
+  (userdata/data/mass_archive.txt), picked to match this moment. Keep the marker.
 
   This comment block is stripped before the model sees the file.
 -->

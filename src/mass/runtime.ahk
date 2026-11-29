@@ -4,7 +4,7 @@
 ;  mass/runtime.ahk — what a mass DOES. Bound by engine.ahk, once, for all models.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Follow-ups, alts, branches, PPV, the __mm triggers and the Settings toggles all
-;  live here. The message text itself is DATA and lives in userdata\masses.json,
+;  live here. The message text itself is DATA and lives in userdata\data\masses.json,
 ;  read through mass/store.ahk — see docs/dev/decisions.md §5.
 ;
 ;  This behaviour used to be copied into each of 1_mass.ahk / 2_mass.ahk /
@@ -88,7 +88,7 @@ _MassRegisterNumbered() {
 ;  cross-process message contract with the GUI.
 global MASS_DOC := MASS_Load()
 
-; ── Settings mirrored from mass_gui.cfg ───────────────────────────────────────
+; ── Settings mirrored from settings.cfg ───────────────────────────────────────
 ; Read once at load, then kept live by the OnMessage handlers below — the GUI
 ; posts on toggle so you never have to restart a model script to change one.
 ; LOG_IniInt, not Integer(IniRead(...)) — nine times over.

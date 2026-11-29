@@ -6,7 +6,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  detector_probe.ahk — what the model detector is actually looking at.
 ; ───────────────────────────────────────────────────────────────────────────────
-;  The detector reads two colours out of mass_gui.cfg [Detector] — GreyColor (the
+;  The detector reads two colours out of settings.cfg [Detector] — GreyColor (the
 ;  ACTIVE tab's pill) and InactiveColor (the others) — and finds tabs by grouping
 ;  columns that hold either into runs. Both defaults were copied out of old notes
 ;  rather than measured, and when they are wrong the detector does not go quiet:
@@ -25,7 +25,7 @@
 ;
 ;  USAGE: put Infloww Messages in front with the tab strip visible, then run this
 ;  and press Ctrl+Alt+F10; Ctrl+Alt+F12 quits. It never clicks or types; it only
-;  reads pixels. Copy the suggested values into mass_gui.cfg [Detector] (or
+;  reads pixels. Copy the suggested values into settings.cfg [Detector] (or
 ;  Settings) and restart the detector.
 ;
 ;  Modified keys, never a bare F10 or Esc: this is run WHILE Infloww is focused,
@@ -231,7 +231,7 @@ Probe() {
 
     Say("")
     Say("If tabs found = the number of tabs on screen and 'active run' is the lit")
-    Say("one, those settings work. Put them in mass_gui.cfg [Detector] and restart")
+    Say("one, those settings work. Put them in settings.cfg [Detector] and restart")
     Say("the detector. If neither block gets it right, the region is probably")
     Say("wrong — RegionX/Y/W/H must cover the tab strip and nothing else.")
 

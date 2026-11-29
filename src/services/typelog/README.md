@@ -11,7 +11,7 @@ service, driven the same way as the pinger and the automation listener.
 - **Only while Infloww is the foreground window** — matched by process name
   (`infloww.exe`), with the window title (`infloww`) as a fallback. It records
   nothing while you are in your bank, a password manager, DMs, or anywhere else.
-- Messages land in **`userdata\typelog\messages\`**, one file per day.
+- Messages land in **`userdata\data\typelog\messages\`**, one file per day.
   `userdata\` is gitignored, so the logs never leave the machine.
 
 | file | holds |
@@ -31,7 +31,7 @@ went to the same fan.
 
 Neither is visible from the keyboard. The mass engine resolves the active account
 exactly as the shared keys do and writes it, with the conversation list's screen
-rectangle, to `userdata\active_now.ini` every 700 ms (`core/active_publish.ahk`).
+rectangle, to `userdata\live\active_now.ini` every 700 ms (`core/active_publish.ahk`).
 A new conversation starts when you:
 
 - click inside the conversation list (a fan switch: the box is taken to be empty,
@@ -75,7 +75,7 @@ itself (UI Automation) would fix both.
 
 ## The old logs
 
-`userdata\typelog\*.log` and `D:\Software\Dev\Chatting\typelog\logs\` hold the
+`userdata\data\typelog\*.log` and `D:\Software\Dev\Chatting\typelog\logs\` hold the
 previous format: a raw keystroke dump written every five seconds, with
 abandoned drafts run into the sent text. They are left where they are, as raw
 data, and the new recorder never writes there.
@@ -108,7 +108,7 @@ By hand:
 
 Headless (through the runner) its operational lines — started, pauses, errors — go to
 MMA's `debuglogs\error_log.txt`, tagged `[typelog]`. The recorded text never goes
-there; that is `userdata\typelog\` only.
+there; that is `userdata\data\typelog\` only.
 
 ## The pause hotkey lives in the one ini
 

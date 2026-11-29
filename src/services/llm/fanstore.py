@@ -14,7 +14,7 @@ Spec: docs/proposals/lore-gatherer.md. Layout (decision 19):
         reads of a fan whose handle is not known yet (decision 30). Adopted, and
         replayed into his folder, once the name modal is read.
 
-Root is `[FanData] Root` in mass_gui.cfg, default D:\\FanData (decision 18).
+Root is `[FanData] Root` in settings.cfg, default D:\\FanData (decision 18).
 
 Stitching is stitch.py (the one copy: diff-style alignment, islands for
 scroll-backs, the forward-gap rule), hardened on real shifts. Two things are new here:

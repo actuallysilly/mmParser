@@ -16,7 +16,7 @@
 ;  Beep:   it beeps Beeps times when it runs out. With Beep off a tooltip says
 ;          "Timer done" instead, so a finished timer is never silent AND invisible.
 ;
-;  Settings live in mass_gui.cfg [Timer] and are read on every start, so the
+;  Settings live in settings.cfg [Timer] and are read on every start, so the
 ;  Tools window can change them without a restart. Closing the window does not
 ;  stop the timer — only Stop, the toggle key, or switching the tool off does.
 ; ═══════════════════════════════════════════════════════════════════════════════

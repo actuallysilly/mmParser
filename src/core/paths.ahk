@@ -39,6 +39,25 @@ global MMA_SRC       := MMA_ROOT "\src"
 global MMA_CONTENT   := MMA_ROOT "\userdata\hotstrings"  ; general.ahk (shared messages)
 global MMA_ACC_DIR   := MMA_CONTENT "\accounts"    ; per-account hotstring files
 global MMA_USERDATA  := MMA_ROOT "\userdata"       ; settings and messages
+; userdata\ in four groups (2026-11-29, docs/proposals: userdata layout):
+;   config\  what you set        data\   what MMA records (back this up)
+;   live\    programs talking    cache\  rebuilt on demand
+; MMA.ahk moves anything still in the old flat place on start
+; (core\layout_migrate.ahk). Until then MMA_At() falls back to the old place file
+; by file, so nothing is looked for where it is not yet.
+global MMA_CONFIG    := MMA_USERDATA "\config"
+global MMA_DATA      := MMA_USERDATA "\data"
+global MMA_LIVE      := MMA_USERDATA "\live"
+global MMA_CACHE     := MMA_USERDATA "\cache"
+for _d in [MMA_CONFIG, MMA_DATA, MMA_LIVE, MMA_CACHE]
+    try DirCreate(_d)
+; The new place, unless only the old one exists (before the move ran).
+MMA_At(new, old) {
+    return (FileExist(new) || !FileExist(MMA_USERDATA "\" old)) ? new : MMA_USERDATA "\" old
+}
+; What MMA ships (tracked in git): what a new profile starts with.
+global MMA_DEFAULTS    := MMA_CONFIG "\defaults"
+global MMA_SC_DEFAULT  := MMA_DEFAULTS "\shortcuts.default.ini"
 global MMA_ASSETS    := MMA_ROOT "\assets"
 ; Pictures that are only ever looked at — the corner girl and anything else you
 ; drop in. Kept apart from assets\ proper because the files THERE are load-bearing
@@ -54,7 +73,7 @@ global MMA_DEBUGLOGS := MMA_ROOT "\debuglogs"
 ; ─── Files the user owns ──────────────────────────────────────────────────────
 ; All of these live in userdata\, which is gitignored except for the .default
 ; that seeds hotkeys.ini. See ARCHITECTURE.md §5.
-global MMA_CFG         := MMA_USERDATA "\mass_gui.cfg"
+global MMA_CFG         := MMA_At(MMA_CONFIG "\settings.cfg", "mass_gui.cfg")
 
 ; ─── Profiles: whose keys these are ───────────────────────────────────────────
 ; Two people share this PC with completely different binds (2026-11-29). A
@@ -64,8 +83,8 @@ global MMA_CFG         := MMA_USERDATA "\mass_gui.cfg"
 ; files, settings, fan data) is shared. userdata\profile.ini [Profile] Active
 ; says which one; type __profile to switch (core\profiles.ahk). A profile
 ; folder with no hotkeys.ini is seeded from hotkeys.default.ini like a new install.
-global MMA_PROFILES    := MMA_USERDATA "\profiles"
-global MMA_PROFILE_INI := MMA_USERDATA "\profile.ini"
+global MMA_PROFILES    := MMA_At(MMA_CONFIG "\profiles", "profiles")
+global MMA_PROFILE_INI := MMA_At(MMA_CONFIG "\profile.ini", "profile.ini")
 global MMA_PROFILE     := MMA_ActiveProfile()
 global MMA_PROFILE_DIR := MMA_PROFILES "\" MMA_PROFILE
 ; MMA_HK_INI in the environment points a process at another hotkeys file. Tests
@@ -73,8 +92,11 @@ global MMA_PROFILE_DIR := MMA_PROFILES "\" MMA_PROFILE
 ; a test run against the real one rewrites the ini a running MMA is using.
 global MMA_HK_INI      := (EnvGet("MMA_HK_INI") != "") ? EnvGet("MMA_HK_INI")
                                                       : MMA_PROFILE_DIR "\hotkeys.ini"
-global MMA_HK_DEFAULT  := MMA_USERDATA "\hotkeys.default.ini"
-global MMA_OVERLOADS   := MMA_USERDATA "\hotstring_overloads.ini"
+global MMA_HK_DEFAULT  := MMA_DEFAULTS "\hotkeys.default.ini"
+global MMA_OVERLOADS   := MMA_At(MMA_CONFIG "\hotstring_overloads.ini", "hotstring_overloads.ini")
+global MMA_LLM_INI      := MMA_At(MMA_CONFIG "\llm.ini", "llm.ini")
+global MMA_AUTOWORD_INI := MMA_At(MMA_CONFIG "\autoword.ini", "autoword.ini")
+global MMA_SOUNDS       := MMA_At(MMA_CONFIG "\sounds", "sounds")
 ; Which hotstrings you use, and which you pinned — the quick menu's whole
 ; memory. Its OWN file, not another section of hotstring_overloads.ini: that
 ; one is written by a human in the manager and read at load by every message
@@ -91,24 +113,38 @@ global MMA_SHORTCUTS   := MMA_PROFILE_DIR "\shortcuts.ini"
 ; Its own file rather than a second section of hotkeys.ini: that file is the key
 ; registry and HK_Init reports any section it does not declare as drift.
 global MMA_HK_EXPIRY   := MMA_PROFILE_DIR "\hotstring_key_expiry.ini"
-global MMA_MASSES      := MMA_USERDATA "\masses.json"
-global MMA_ARCHIVE     := MMA_USERDATA "\mass_archive.txt"
-global MMA_DETECTOR    := MMA_USERDATA "\detector_status.ini"
+global MMA_MASSES      := MMA_At(MMA_DATA "\masses.json", "masses.json")
+global MMA_ARCHIVE     := MMA_At(MMA_DATA "\mass_archive.txt", "mass_archive.txt")
+global MMA_DETECTOR    := MMA_At(MMA_LIVE "\detector_status.ini", "detector_status.ini")
 ; Fansly gets its OWN status file, not another section of detector_status.ini.
 ; Two services writing one file is two services racing for one `active_model`
 ; key, and the loser wins about half the time — which on this particular key
 ; means one model's mass sent into another model's chat. Separate files, separate
 ; readers, and whichever platform's window is in front is the only one consulted.
-global MMA_FANSLY      := MMA_USERDATA "\fansly_status.ini"
+global MMA_FANSLY      := MMA_At(MMA_LIVE "\fansly_status.ini", "fansly_status.ini")
 ; The RESOLVED answer, for readers outside AHK. The two files above are what each
 ; detector saw; which model MMA actually settled on also depends on the per-site
 ; mode (manual, position, name), and only active_model.ahk knows how to combine
 ; them. The mass engine writes the result here (core/active_publish.ahk) so that
 ; typelog can tag each message with its account without re-implementing any of it.
-global MMA_ACTIVE_NOW  := MMA_USERDATA "\active_now.ini"
+global MMA_ACTIVE_NOW  := MMA_At(MMA_LIVE "\active_now.ini", "active_now.ini")
 ; The Screen Map: which Infloww window is which and where everything is in each.
 ; Written by src\services\screenmap\screenmap.pyw, read through core\screenmap.ahk.
-global MMA_SCREENMAP   := MMA_USERDATA "\layout\infloww.json"
+global MMA_SCREENMAP   := MMA_At(MMA_LIVE "\layout\infloww.json", "layout\infloww.json")
+; Screen Map's answer to "read the chat now" (mass\next_fu.ahk).
+global MMA_CHAT_NOW_TXT := MMA_At(MMA_LIVE "\chat_now.txt", "cache\chat_now.txt")
+; Data folders and files other modules write (one owner each, named here).
+global MMA_ACTIVITY    := MMA_At(MMA_DATA "\activity", "activity")
+global MMA_USAGE_DIR   := MMA_At(MMA_DATA "\usage", "usage")
+global MMA_TYPELOG     := MMA_At(MMA_DATA "\typelog", "typelog")
+global MMA_SHIFTLOG    := MMA_At(MMA_DATA "\shiftlog", "shiftlog")
+global MMA_CORPUS      := MMA_At(MMA_DATA "\corpus", "corpus")
+global MMA_GATHERED    := MMA_At(MMA_DATA "\gathered", "gathered")
+global MMA_CLIPS       := MMA_At(MMA_DATA "\clipboard_history.txt", "clipboard_history.txt")
+global MMA_IDEAS       := MMA_At(MMA_DATA "\ideas.txt", "ideas.txt")
+global MMA_CHAT_SIM    := MMA_At(MMA_DATA "\chat_sim.json", "chat_sim.json")
+global MMA_PPV_PICKS   := MMA_At(MMA_DATA "\ppv_picks.jsonl", "ppv_picks.jsonl")
+global MMA_SUGG_RATINGS := MMA_At(MMA_DATA "\suggest_ratings.jsonl", "suggest_ratings.jsonl")
 global MMA_VERSION     := MMA_ROOT "\version.txt"
 
 ; ─── Diagnostics ──────────────────────────────────────────────────────────────
@@ -348,8 +384,8 @@ MMA_ActiveProfile() {
             if FileExist(MMA_USERDATA "\" f)
                 try FileCopy(MMA_USERDATA "\" f, dir "\" f, 0)
     }
-    if !FileExist(dir "\shortcuts.ini") && FileExist(MMA_USERDATA "\shortcuts.default.ini")
-        try FileCopy(MMA_USERDATA "\shortcuts.default.ini", dir "\shortcuts.ini", 0)
+    if !FileExist(dir "\shortcuts.ini") && FileExist(MMA_SC_DEFAULT)
+        try FileCopy(MMA_SC_DEFAULT, dir "\shortcuts.ini", 0)
     return name
 }
 

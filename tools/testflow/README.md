@@ -33,7 +33,7 @@ Click **any** message to annotate it, not just the newest.
 |---|---|
 | Cold open | Nobody has written. Whoever you are goes first ("Make him reply now" lets the AI fan open). |
 | New subscriber | Her automated welcome message ("hi (with bad intentions) 😈", editable) goes first. |
-| Reply to a mass | He replies to a mass: paste one, or leave it blank for one of your real `!mma` openers from `userdata/mass_archive.txt`. |
+| Reply to a mass | He replies to a mass: paste one, or leave it blank for one of your real `!mma` openers from `userdata/data/mass_archive.txt`. |
 | Random | One of the three, with a random persona and name. |
 
 ## Rating
@@ -46,7 +46,7 @@ went wrong, and the lesson. Then the chat closes.
 
 ## Your data
 
-Everything is in `userdata/testflow/`: `ratings.jsonl` (every annotation and review,
+Everything is in `userdata/data/testflow/`: `ratings.jsonl` (every annotation and review,
 append-only), `state.json` (the chats), `archive/` (deleted chats, kept whole).
 **Export** (Lab, or `python export.py`) builds `export/`: good examples (SFT),
 better/worse pairs (DPO), scored messages, your reasons, wrong-move verdicts and
@@ -84,7 +84,7 @@ fan. Filler and PPV caption skip the read, as before.
 
 Tools window ▸ AI suite ▸ **Arena** (or `runner.pyw --start arena`) opens **TestFlow Arena**:
 the AI fan against her AI, for watching what actually works. Its own process,
-server and state (`userdata/testflow/arena.json`), so it runs beside TestFlow.
+server and state (`userdata/data/testflow/arena.json`), so it runs beside TestFlow.
 Its title never contains "Infloww Messages", so MMA's readers ignore it.
 
 * **Play** and they take turns until you pause, "Stop after N turns" is reached,
@@ -105,12 +105,12 @@ Its title never contains "Infloww Messages", so MMA's readers ignore it.
 * **Score** (right): texts, words per text, PPVs bought/sent, earned, handoffs,
   your edits and thumbs.
 
-Every edit, cut and thumb goes to `userdata/testflow/arena.jsonl` with the chat
+Every edit, cut and thumb goes to `userdata/data/testflow/arena.jsonl` with the chat
 before it: an edit is a better/worse pair, like TestFlow's rewrites.
 
 ## Where things go
 
-Everything stays in `userdata/testflow/` and **nothing reaches typelog or the
+Everything stays in `userdata/data/testflow/` and **nothing reaches typelog or the
 corpus**: TestFlow runs as `pythonw.exe` and typelog only records `infloww.exe`.
 An AI-written fan line must never train autoword.
 
@@ -125,7 +125,7 @@ An AI-written fan line must never train autoword.
   readers look for. If the real Infloww is also open, the readers take whichever
   matching window is in front.
 * **Autoword** is let in by title: `[Scope] Titles = TestFlow` in
-  `userdata/autoword.ini` (the default).
+  `userdata/config/autoword.ini` (the default).
 * The window is drawn by the shared Infloww clone, `tools/inflowwclone/` (served
   at `/ic/`), which the Shift Viewer uses too. The pixel contract (which colours
   mean what, where the dividers must be) is at the top of its `clone.css`.

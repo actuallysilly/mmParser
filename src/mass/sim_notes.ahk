@@ -46,7 +46,7 @@
 ;  the conversation, and you are still writing the same conversation.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-global SIM_FILE   := MMA_USERDATA "\chat_sim.json"
+global SIM_FILE   := MMA_CHAT_SIM
 global SIM_SCHEMA := 1
 
 ; The whole file. Never throws: these are notes, and a damaged notes file must
@@ -108,7 +108,7 @@ SIM_Save(doc) {
 
 ; ── where you were ───────────────────────────────────────────────────────────
 ;  Which mass the simulator was last looking at. Kept beside the notes rather
-;  than in mass_gui.cfg because it is the same kind of thing they are: a fact
+;  than in settings.cfg because it is the same kind of thing they are: a fact
 ;  about this window's session, not a setting anybody chose.
 ;
 ;  Clamped by the caller, not here — this module has no opinion about how many

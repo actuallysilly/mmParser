@@ -1,13 +1,13 @@
 r"""
 Merge the two raw typelog copies into one corpus, day by day.
 
-    python tools\corpus\merge_raw.py            writes userdata\corpus\merged\
+    python tools\corpus\merge_raw.py            writes userdata\data\corpus\merged\
     python -m unittest tools\corpus\test_merge_raw.py
 
 THE DATA
 Until 2026-10-10 two recorders logged the same typing at once: the July
 standalone (D:\Software\Dev\Chatting\typelog\logs, every day from 07-20) and
-MMA's typelog service (userdata\typelog\*.log, from 08-10). Both had the same
+MMA's typelog service (userdata\data\typelog\*.log, from 08-10). Both had the same
 bug: they wrote their keystroke buffer to disk every five seconds and cleared it,
 so a Backspace after a write could not delete what was already on disk. The
 deleted letters stayed in the line: `behing d` for `behind`.

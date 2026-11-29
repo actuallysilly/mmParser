@@ -50,7 +50,7 @@
 
 ; ── which model is on screen ──────────────────────────────────────────────────
 ; The detector writes the focused model's NAME to detector_status.ini; [ActiveMap]
-; in mass_gui.cfg maps each model slot to a name. Together they answer "which of
+; in settings.cfg maps each model slot to a name. Together they answer "which of
 ; my three models is the user looking at".
 ;
 ; v1 needed a lot more than this, because the three models were three PROCESSES
@@ -363,7 +363,7 @@ PositionalSlot(pos) {
 ;  is.
 ;
 ;  Both numbers are measured Infloww geometry (UI element map: strip starts x30,
-;  pitch 150) and both live in mass_gui.cfg [Detector], so a zoom or theme change
+;  pitch 150) and both live in settings.cfg [Detector], so a zoom or theme change
 ;  is a config edit rather than a code change.
 
 ; ── reading the strip HERE, not via the detector service ─────────────────────
@@ -697,7 +697,7 @@ ActiveModelStatus() {
     }
     LOGW("model.resolve", "name mode: OCR read '" active "' and NO model claims it."
                         . " Add it under [ActiveMap] File<n> or [ModelAliases] in"
-                        . " mass_gui.cfg, or rename the model to match.")
+                        . " settings.cfg, or rename the model to match.")
     return {no: 0, name: active, state: "unknown"}
 }
 
@@ -798,7 +798,7 @@ _PositionalStatusUncached(cfg) {
     slot := TabModel(idx)
     if (!slot) {
         LOGW("model.resolve", "positional: tab " idx " is lit but no model is mapped"
-                            . " to it ([Positional] Pos" idx " in mass_gui.cfg)."
+                            . " to it ([Positional] Pos" idx " in settings.cfg)."
                             . " Press a 'active model = N' key while this tab is in"
                             . " front to teach it.")
         return {no: 0, name: "tab " idx, state: "unknown"}

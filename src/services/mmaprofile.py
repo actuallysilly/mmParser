@@ -4,12 +4,12 @@ mmaprofile.py — which profile's keys are active, for the Python side.
 The AHK side resolves this in src/core/paths.ahk (MMA_ActiveProfile); this is the
 same rule for Python services that read their own keys from hotkeys.ini
 (automation, typelog) and for tools that report on them (usage report, Debug
-Suite). A profile is userdata/profiles/<name>/ holding that person's
+Suite). A profile is userdata/config/profiles/<name>/ holding that person's
 hotkeys.ini, shortcuts.ini, hotstring_key_expiry.ini and hotstring_usage.ini;
-userdata/profile.ini [Profile] Active names it.
+userdata/config/profile.ini [Profile] Active names it.
 
     active()          "Silly"
-    profile_dir()     Path(.../userdata/profiles/Silly)
+    profile_dir()     Path(.../userdata/config/profiles/Silly)
     hotkeys_ini()     that profile's hotkeys.ini (falls back to the old loose file)
     profiles()        every profile name
 """

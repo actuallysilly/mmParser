@@ -203,7 +203,7 @@ MMA_DEBUGLOGS.mkdir(exist_ok=True)
 # See hotkeys.ahk: the [automation] ids are DECLARED there (so the Hotkeys GUI
 # lists, edits and conflict-checks them) but deliberately not HK_Bind'd, because
 # this listener owns them.
-# Per profile since 2026-11-29 (userdata/profiles/<name>/hotkeys.ini): see
+# Per profile since 2026-11-29 (userdata/config/profiles/<name>/hotkeys.ini): see
 # src/services/mmaprofile.py. Read once at start; a profile switch restarts MMA.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import mmaprofile  # noqa: E402

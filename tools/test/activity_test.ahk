@@ -3,7 +3,7 @@
 ;  activity_test.ahk — activity/record.ahk against the cases that would make the
 ;  chart lie.
 ;
-;  Runs against a TEMP folder, never userdata\activity\. Exit 1 on any failure.
+;  Runs against a TEMP folder, never userdata\data\activity\. Exit 1 on any failure.
 ;
 ;  It tests the RECORD layer only, and deliberately: tracker.ahk's other half is
 ;  a global keyboard hook, and a test that installed one would be counting the

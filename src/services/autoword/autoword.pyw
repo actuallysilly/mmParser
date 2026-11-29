@@ -318,7 +318,7 @@ def build_predictor(cfg: cfgmod.Config, force_train: bool = False) -> NgramPredi
     if cfg.corpus != "legacy":
         lines, stats = corpus.load_repaired(extra=cfg.extra_corpora)
         if not lines:
-            log("! Corpus = repaired, but userdata\\corpus\\repaired has no file yet "
+            log("! Corpus = repaired, but userdata\\data\\corpus\\repaired has no file yet "
                 "(tools\\corpus\\analysis\\p2_build_repaired.py) — using the old logs")
     if lines:
         repaired = True
@@ -373,6 +373,10 @@ def wrap_predictor(cfg: cfgmod.Config, pred: NgramPredictor):
     path = Path(cfg.lm_path)
     if not path.is_absolute():
         path = cfgmod.MMA_ROOT / path
+    # An older autoword.ini names the corpus where it was before userdata\data\.
+    parts = [p.lower() for p in Path(cfg.lm_path).parts]
+    if not path.exists() and parts[:2] == ["userdata", "corpus"]:
+        path = UD.CORPUS.joinpath(*Path(cfg.lm_path).parts[2:])
     try:
         import lm
         t = time.time()
@@ -555,17 +559,17 @@ class Service:
             # One keydown cannot mean both "move the highlight" and "take it".
             log(f"! Keys.Cycle and Keys.Accept are both {cfg.accept_key!r} — "
                 f"cycling is off, so only the first candidate is reachable. "
-                f"Set Cycle = shift+tab in userdata\\autoword.ini")
+                f"Set Cycle = shift+tab in userdata\\config\\autoword.ini")
             self.cycle_key = None
         if self.reword_key is None and cfg.reword_key:
             log(f"! Reword.Key = {cfg.reword_key!r} is not a key this service "
                 f"can swallow — rewording is off")
         if self.reword_key and self.reword_key in (self.accept_key, self.cycle_key):
             log(f"! Reword.Key = {cfg.reword_key!r} is already Accept or Cycle — "
-                f"rewording is off. Set Key = ctrl+tab in userdata\\autoword.ini")
+                f"rewording is off. Set Key = ctrl+tab in userdata\\config\\autoword.ini")
             self.reword_key = None
         if self.reword_key and not thesaurus:
-            log("! no reword groups — check userdata\\autoword\\reword.txt")
+            log("! no reword groups — check userdata\\data\\autoword\\reword.txt")
             self.reword_key = None
         if self.reword_key and cfg.render == "off":
             log("! Render = off draws no strip, so Ctrl+Tab will reword blind — "

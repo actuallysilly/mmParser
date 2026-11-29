@@ -8,7 +8,7 @@ Proposal: docs/proposals/layout-layer.html (decisions answered 2026-11-27).
     load() / require()  what every other tool calls — read the published map
 
 The service that keeps the map fresh is screenmap.pyw next to this file. It writes
-userdata/layout/infloww.json; AHK reads the same file through src/core/screenmap.ahk.
+userdata/live/layout/infloww.json; AHK reads the same file through src/core/screenmap.ahk.
 
 Pixels only (memory: infloww-pixels-only): PrintWindow captures, never Infloww's
 internals, never focus.
@@ -283,7 +283,7 @@ def read_model(rgb: np.ndarray, m: Measured) -> str:
 # ── snapping a misread name onto a known model ────────────────────────────────
 # OCR read "Hall" for HAIL 4 times in the 2026-11-29 morning shift, and each time
 # the sending keys refused ("NO model claims it"). The names MMA knows are in
-# mass_gui.cfg ([ActiveMap] File<n>, [Settings] Model<n>, [ModelAliases]); a read
+# settings.cfg ([ActiveMap] File<n>, [Settings] Model<n>, [ModelAliases]); a read
 # that is exactly ONE letter away from exactly ONE of them is that one. Never for
 # names under 4 letters ("AW" is one letter from too much), and never when two
 # names are equally close: a wrong guess sends one model's mass into another's

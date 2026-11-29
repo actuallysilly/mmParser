@@ -13,7 +13,7 @@ Fan Viewer (was Shift Viewer) — every fan the recorders saved, laid out like I
 Two sources, switched by the banner's "Source" button: the FAN FILES of the
 lore_gatherer fan recorder (default: [FanData] Root, one folder per @handle,
 docs/proposals/lore-gatherer.md decision 19) and the old shift log, which runs
-beside it for one shift and is then retired. It only READS userdata/shiftlog/chats/. "Rebuild" re-runs shiftlog.rebuild(),
+beside it for one shift and is then retired. It only READS userdata/data/shiftlog/chats/. "Rebuild" re-runs shiftlog.rebuild(),
 which folds name spellings into one fan; run it after a shift, not during one.
 
 THE TITLE MUST NEVER CONTAIN "Infloww Messages". The chat reader records every

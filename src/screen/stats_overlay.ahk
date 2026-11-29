@@ -19,7 +19,7 @@
 ;  Calibrate by dragging a box around each number (right-click the overlay →
 ;  Calibrate) — include the little % change beside the two counts (a lone 1-2
 ;  digit number won't OCR; see CalibrateOne / ParseNum). Regions live in
-;  mass_gui.cfg [StatsOverlay]. The overlay shows itself on launch (unless you hid
+;  settings.cfg [StatsOverlay]. The overlay shows itself on launch (unless you hid
 ;  it last time — remembered in the cfg); the gui.toggleStats hotkey toggles it.
 ;
 ;  Started/stopped by the "Run stats overlay" toggle in mass_gui Settings.

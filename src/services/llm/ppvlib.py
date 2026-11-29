@@ -3,9 +3,9 @@ llm/ppvlib.py — every PPV caption ever sent, how often it sold, and which to s
 
 A "script" here is just a PPV caption: reusable text. The shift recorder already
 keeps every PPV it sees (caption, price, "paid" / "not paid", who sent it), so the
-library builds itself from userdata\\shiftlog\\chats\\ — nothing to type in.
+library builds itself from userdata\\data\\shiftlog\\chats\\ — nothing to type in.
 
-    python ppvlib.py               rebuild userdata\\ppvlib.json and print the top
+    python ppvlib.py               rebuild userdata\\data\\ppvlib.json and print the top
     python ppvlib.py --top 30      more of the ranking
     python ppvlib.py --now         recommend for the chat open in Infloww right now
     python ppvlib.py --now --json OUT   the same, as JSON for chat/ppvpick.ahk (^#p)
@@ -325,7 +325,7 @@ def recommend(lib: dict, account: str, fan_file: str, turns: list[dict],
 
 
 def recommend_now(lib: dict, n: int = 5) -> tuple[dict, list[dict]]:
-    """For the chat in userdata\\chat_now.json (the chat reader keeps it fresh)."""
+    """For the chat in userdata\\live\\chat_now.json (the chat reader keeps it fresh)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import shiftlog
     state = json.loads((UD.CHAT_NOW).read_text(encoding="utf-8"))

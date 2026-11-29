@@ -30,8 +30,8 @@
 ;  second section of detector_status.ini (see MMA_FANSLY in core/paths.ahk), and
 ;  it costs one Loop Files in the reader:
 ;
-;      userdata\activity\2026-08-06.tracker.csv
-;      userdata\activity\2026-08-06.<whatever writes next>.csv
+;      userdata\data\activity\2026-08-06.tracker.csv
+;      userdata\data\activity\2026-08-06.<whatever writes next>.csv
 ;
 ;  Readers glob `<date>.*.csv` and merge. Appending is therefore always
 ;  single-writer, which is the only property that makes a bare FileAppend safe.
@@ -44,7 +44,7 @@
 ;  reader that did would report a stall that never happened.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-global ACT_DIR := MMA_USERDATA "\activity"
+global ACT_DIR := MMA_ACTIVITY
 
 ; Counters pending for the minute currently being filled. Held in memory and
 ; appended once, on the minute boundary — a FileAppend per keystroke would put

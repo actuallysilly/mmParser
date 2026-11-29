@@ -1,7 +1,7 @@
 """
 TestFlow — turn what you recorded into training data.
 
-    python export.py            build userdata/testflow/export/ and print counts
+    python export.py            build userdata/data/testflow/export/ and print counts
     (or Lab ▸ Your data ▸ Export)
 
 Reads three sources, never writes to them:

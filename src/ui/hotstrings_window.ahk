@@ -76,12 +76,12 @@ HSW_LoadUsage() {
 }
 HSW_LoadUsage()
 
-; adjustable text size for the list + showcase, remembered across runs in mass_gui.cfg
+; adjustable text size for the list + showcase, remembered across runs in settings.cfg
 ;
 ; MMA_CFG, not `HSI_DIR "\mass_gui.cfg"`. HSI_DIR is content\ — right for finding
 ; the hotstring SOURCE files it indexes, wrong for the config, which lives in
 ; userdata\. Built that way, this window read and wrote a whole second file named
-; mass_gui.cfg inside content\, which it CREATED on the first font-size change:
+; settings.cfg inside content\, which it CREATED on the first font-size change:
 ; the setting appeared to stick (it read back its own file) while being invisible
 ; to every other part of MMA, and sat one folder away from the real config under
 ; the same name.
@@ -92,7 +92,7 @@ gFontSize := LOG_IniInt(MMA_CFG, "Hotstrings", "FontSize", 11)
 ; disk and stays the default; the date orders answer "what did I write lately?",
 ; and the last two answer "what do I actually use?" out of hotstring_usage.ini.
 ;
-; APPENDED, never inserted. The chosen mode is stored in mass_gui.cfg as its
+; APPENDED, never inserted. The chosen mode is stored in settings.cfg as its
 ; INDEX in this array, so putting a new mode in the middle would silently move
 ; everyone who had picked one after it onto a different order.
 gSortModes := ["File order", "Newest first", "Oldest first", "Trigger A-Z",

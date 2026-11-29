@@ -1,7 +1,7 @@
 ; ── MM Gatherer ────────────────────────────────────────────────────────────────
 ;  Press the key in a Discord channel: it scrolls that channel up to its very
 ;  first message, reads every screen with OCR, and saves each message that looks
-;  like a mass to userdata\gathered\<channel>.txt.
+;  like a mass to userdata\data\gathered\<channel>.txt.
 ;
 ;  Included by sequences.ahk, which owns the Discord helpers it leans on
 ;  (DiscordChannelName, ModelFromChannel) and is already in StartupScripts.
@@ -25,7 +25,7 @@
 ;  [Discord] GatherDebug=1 — that file is how the header pattern and the pane box
 ;  get tuned when a run saves nothing.
 
-MMG_DIR := MMA_USERDATA "\gathered"
+MMG_DIR := MMA_GATHERED
 
 ; Seed the [Discord] Gather* keys so they are visible and editable in the cfg.
 if (IniRead(SEQ_CFG, "Discord", "GatherWheel", "") = "") {

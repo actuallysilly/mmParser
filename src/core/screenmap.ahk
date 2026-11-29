@@ -6,7 +6,7 @@
 ;  screenmap.ahk — the AHK half of the Screen Map. READ ONLY.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  The service (src\services\screenmap\screenmap.pyw) watches every Infloww
-;  window and writes userdata\layout\infloww.json: which window is which (main
+;  window and writes userdata\live\layout\infloww.json: which window is which (main
 ;  window or fan window, which model tab is lit, which fan), and where every part
 ;  of it is. Proposal: docs\proposals\layout-layer.html.
 ;

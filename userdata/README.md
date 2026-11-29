@@ -1,53 +1,75 @@
 # userdata — what every file is
 
-Everything MMA saves on this PC. Not in git (except this file and the two `*.default.ini`).
-**Back up:** `profiles/`, `masses.json`, `mass_archive.txt`, `mass_gui.cfg`, `llm.ini`,
-`typelog/`, `shiftlog/`, `corpus/`, `testflow/`, `personas/`. Fan files live outside, in `D:\FanData`.
+Everything MMA saves on this PC. Not in git, except this file, `hotstrings\` and `config\defaults\`.
+Four folders, by who uses them (since 2026-11-29; MMA moved the old flat layout itself on start):
 
-## Yours: settings and content
+| Folder | What | You |
+|---|---|---|
+| `config\` | **Everything you set.** The only folder you ever need to open. | edit, back up |
+| `data\` | What MMA records: masses, typed messages, shift recordings, training data. | **back up** |
+| `hotstrings\` | Your message scripts. | edit, back up |
+| `live\` | MMA's programs talking to each other, rewritten every second. | never open; safe to delete while MMA is closed |
+| `cache\` | Rebuilt when missing. | safe to delete any time |
+
+**Back up:** `config\`, `data\`, `hotstrings\`. Fan files live outside, in `D:\FanData`.
+**Something acting weird:** close MMA, delete `live\` and `cache\`; MMA rebuilds both.
+The Tools window (System ▸ Your files) has buttons that open `config\` and `data\`.
+
+## `config\` — yours to edit
 | | What | Written by |
 |---|---|---|
-| `profiles/<name>/` | **One person's keys**: `hotkeys.ini`, `shortcuts.ini` (typed `__` commands), `hotstring_key_expiry.ini`, `hotstring_usage.ini` (pins + recents). Switch with `__profile`. | Hotkeys window, you |
+| `settings.cfg` | Every setting: models, features on/off, detection, tuning (was `mass_gui.cfg`). | Settings window |
+| `profiles\<name>\` | **One person's keys**: `hotkeys.ini`, `shortcuts.ini` (typed `__` commands), `hotstring_key_expiry.ini`, `hotstring_usage.ini` (pins + recents). Switch with `__profile`. | Hotkeys window, you |
 | `profile.ini` | Which profile is active. | `__profile` |
-| `hotstrings/general.ahk` | **Your shared message hotstrings**, always running (was `content/general.ahk`). | you, Hotstrings manager |
-| `hotstrings/accounts/` | **One message script per account**; `TEMP.ahk` is the scratch file (was `content/accounts/`). | you, New Script |
-| `hotkeys.default.ini`, `shortcuts.default.ini` | What a new profile starts with (shipped). | MMA updates |
-| `mass_gui.cfg` | Every setting: models, features on/off, detection, tuning. | Settings window |
-| `masses.json` | The masses in the main window's tabs. | Save |
-| `mass_archive.txt` | Every mass you archived. | Archive |
 | `hotstring_overloads.ini` | Hotstrings with several wordings (shared by all profiles). | Hotstrings manager |
-| `llm.ini` | The local AI: model, CPU threads, timeouts. | you |
-| `autoword.ini` | Next-word suggestion settings. | you |
-| `personas/` | Persona prompts for the AI. | you |
-| `sounds/` | Your purchase sound. | Settings |
-| `clipboard_history.txt` | Clipboard history (Ctrl+Win+V), last 25 copies. | MMA |
-| `ideas.txt` | Ideas typed with `__idea`, one per line, until they move onto the todo board. | `__idea` |
+| `llm.ini` | The local AI: model, CPU threads, timeouts. | you, Settings |
+| `autoword.ini` | Next-word suggestion settings. | you, Settings |
+| `personas\` | Persona prompts for the AI. | you |
+| `sounds\` | Your purchase sound. | Tools window |
+| `defaults\` | `hotkeys.default.ini`, `shortcuts.default.ini`: what a new profile starts with. | MMA updates (in git) |
 
-## Recordings and training data (keep)
+## `hotstrings\` — your messages
 | | What |
 |---|---|
-| `typelog/` | Every message you SENT, per day (the AI's best training data). |
-| `shiftlog/` | Every chat the chat reader saw, per shift, plus PPV/media pictures. |
-| `corpus/` | Cleaned and analysed typelog data; fine-tuning sets. |
-| `testflow/`, `livetrainer/` | Your ratings and rewrites from TestFlow / Live Trainer. |
-| `autoword/` | Autoword's word model and dictionary, built from typelog (Aug 2026). |
+| `general.ahk` | Your shared message hotstrings, always running. |
+| `accounts\` | One message script per account; `TEMP.ahk` is the scratch file. |
+
+## `data\` — recordings and training data (back up)
+| | What |
+|---|---|
+| `masses.json` | The masses in the main window's tabs. |
+| `mass_archive.txt` | Every mass you archived. |
+| `typelog\` | Every message you SENT, per day (the AI's best training data). |
+| `shiftlog\` | Every chat the chat reader saw, per shift, plus PPV/media pictures. |
+| `corpus\` | Cleaned and analysed typelog data, fine-tuning sets, and `models\` (the trained AI models, ~22 GB; autoword uses one). |
+| `testflow\`, `livetrainer\` | Your ratings and rewrites from TestFlow / Live Trainer. |
+| `autoword\` | Autoword's word model and dictionary, built from typelog. |
+| `ocr\` | OCR reader test material and benchmark results. `lore_keep_pages.flag` makes `__lore` keep every page picture: delete it to stop. |
 | `ppvlib.json` | PPV captions ranked by how well they sold (rebuilt from shiftlog). |
-| `usage/` | What you actually use, per month (`python tools\usage_report.py`). |
-| `activity/` | Keystroke counts for the activity chart. |
-| `ocr/` | OCR reader test material. `ocr/synth/` = ~250,000 generated practice images: **can be regenerated** (`src/services/ocr/synth.py`), the biggest thing here. `lore_keep_pages.flag` makes `__lore` keep every page picture: delete it to stop. |
+| `usage\` | What you actually use, per month (`python tools\usage_report.py`). |
+| `activity\` | Keystroke counts for the activity chart. |
+| `clipboard_history.txt` | Clipboard history (Ctrl+Win+V), last 25 copies. |
+| `ideas.txt` | Ideas typed with `__idea`, until they move onto the todo board. |
+| `chat_sim.json`, `gathered\`, `ppv_picks.jsonl`, `suggest_ratings.jsonl` | Chat simulator, MM Gatherer, PPV picker and suggestion ratings. |
 
-## Live state (rewritten all the time; safe to delete while MMA is closed)
+## `live\` — MMA's programs talking (never open)
 | | What |
 |---|---|
-| `detector_status.ini` | The active model, written by Screen Map, read by the sending keys. |
-| `fansly_status.ini` | The same for Fansly. |
-| `layout/infloww.json` | Screen Map: every Infloww window and its layout. |
+| `detector_status.ini`, `fansly_status.ini` | The active model, written by Screen Map / the Fansly detector, read by the sending keys. |
 | `active_now.ini` | Which account the engine resolved (for Python). |
-| `chat_now.json`, `lore_last.json`, `chat_sim.json` | Last chat read / last `__lore` / chat simulator state. |
-| `cache/` | Browser caches of MMA's web windows. Safe to delete any time. |
+| `layout\infloww.json` | Screen Map: every Infloww window and its layout. |
+| `chat_now.json`, `chat_now.txt` | Last chat read (chat reader) / Screen Map's "read the chat now" answer. |
+| `lore_last.json`, `suggest_last.json` | Last `__lore` / last suggestion. |
 
-## `_retired/`
+## `cache\` — rebuilt on demand
+| | What |
+|---|---|
+| `ocr_synth\` | ~250,000 OCR practice pictures (1.3 GB), regenerated by `src/services/ocr/synth.py`. |
+| everything else | Browser caches of MMA's web windows. |
+
+## `_retired\`
 Things moved aside instead of deleted, with a `WHY.txt` in each dated folder. Safe to delete
 once MMA has run fine for a while.
 
+For code: every path is named once, in `src/core/paths.ahk` (AHK) and `src/services/mmapaths.py` (Python).
 See also: [../docs/README.md](../docs/README.md).

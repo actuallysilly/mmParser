@@ -13,7 +13,7 @@
 ;  files, and re-implementing that in Python would be a second opinion that drifts.
 ;
 ;  So the mass engine, the process that resolves the model for every shared key,
-;  writes its answer to userdata\active_now.ini on the same 700ms beat as the lock
+;  writes its answer to userdata\live\active_now.ini on the same 700ms beat as the lock
 ;  badge. Written only when something changed, and atomically (temp file, then a
 ;  move), so a reader never sees half of it.
 ;

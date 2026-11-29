@@ -578,7 +578,7 @@ def keep_evidence(acct: str, handle: str, strip, msgs) -> None:
         log(f"evidence not saved: {e}")
 
 
-# OCR test material (2026-11-28): with userdata/ocr/lore_keep_pages.flag present,
+# OCR test material (2026-11-28): with userdata/data/ocr/lore_keep_pages.flag present,
 # every page read is also saved as a picture, so the whole chat can be used to
 # compare text readers on real Infloww. Off unless that file exists.
 KEEP_FLAG = UD.OCR / "lore_keep_pages.flag"
@@ -780,7 +780,7 @@ def dev(pages: int) -> int:
 
 def dev2(max_pages: int) -> int:
     """The new capture + read on the first Infloww window with a chat open (works
-    on a main window too). Writes ONLY to userdata/ocr/lore_dev/<when>/: no fan
+    on a main window too). Writes ONLY to userdata/data/ocr/lore_dev/<when>/: no fan
     file, no LLM. Prints what it did and how long each part took."""
     T.A.set_dpi_aware()
     tgt = None

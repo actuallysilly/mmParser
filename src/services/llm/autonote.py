@@ -131,7 +131,7 @@ def all_due() -> list[tuple[str, str]]:
 class AutoNote:
     """Lives in the chat reader; touch() on every filed read.
 
-    [AutoNote] Mode (mass_gui.cfg):
+    [AutoNote] Mode (settings.cfg):
       aftershift (default, Silly 2026-11-27)  nothing is written while you work.
           Once no chat has been recorded for QuietMin minutes (default 30), every
           fan whose chat grew since his last note is noted, newest first. A new

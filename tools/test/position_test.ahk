@@ -11,7 +11,7 @@
 ;  because every wrong-model bug in this feature has been in this arithmetic and
 ;  none of them were reachable by a test needing the live strip.
 ;
-;  Writes to the REAL mass_gui.cfg [Positional] and restores it, since the order
+;  Writes to the REAL settings.cfg [Positional] and restores it, since the order
 ;  round trip through the ini is part of what is under test.
 ;
 ;  Prints to stdout. Exit 0 = all passed.

@@ -54,7 +54,7 @@ If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (
 1. **Make mmParser private** so the work can be pushed (nothing new is on GitHub).
 2. ~~`f1.1` meaning~~ decided: 1st part (done). ~~Triple parse slots~~ decided: current model, tabs 1-2-3 (done).
 4. **Roboto:** OK to download the font and retrain the OCR reader on Infloww's real chat font?
-5. **`userdata/ocr/synth/`** (~250,000 generated images, regenerable): delete, or move off to another drive?
+5. **`userdata/cache/ocr_synth/`** (~250,000 generated images, regenerable): delete, or move off to another drive?
 6. **Stray fan folders** `D:\FanData\Morgan`, `HaIL`: merge into CIN/HAIL (shown to you first)?
 7. **Cloud AI:** may fan chats leave the PC at all?
 8. Design sessions: keyboard navigation workflow; AFK rework.

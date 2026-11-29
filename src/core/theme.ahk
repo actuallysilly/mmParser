@@ -16,7 +16,7 @@
 ;  script; the follow-up picker is drawn by the mass engine; the overlays are their
 ;  own scripts again. Nothing is shared between them at runtime except the cfg
 ;  file, so "the theme" cannot be a variable somebody sets — it has to be a name in
-;  mass_gui.cfg that each process reads for itself.
+;  settings.cfg that each process reads for itself.
 ;
 ;  That is what this file is: the name, and the colours each name stands for. It is
 ;  included by the main window, by settings_window.ahk, and by core/utils.ahk

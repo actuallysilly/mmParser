@@ -578,7 +578,7 @@ DBG_NameRow(p, lit) {
     else {
         section := (p.id = "fansly") ? "FanslyMap" : "ActiveMap"
         why := "model " slot " does NOT claim this text - add it under ["
-             . section "] File" slot " in mass_gui.cfg"
+             . section "] File" slot " in settings.cfg"
     }
     return {short: disp " != " SubStr(DBG_ocrName, 1, 12), color: "bad",
             value: got "  vs  " want, detail: why "   (" DBG_ocrMs " ms)"}
@@ -640,7 +640,7 @@ DBG_ReadFu() {
     if (text = "") {
         DBG_fu := {ok: false, ms: ms, model: n,
                    why: "OCR read NOTHING from the chat pane - check [NextFu]"
-                      . " Region* in mass_gui.cfg (" cfg.x "," cfg.y " "
+                      . " Region* in settings.cfg (" cfg.x "," cfg.y " "
                       . cfg.w "x" cfg.h ")"}
         return
     }
@@ -775,7 +775,7 @@ DBG_Ocr(x, y, w, h, scale) {
 }
 
 ; ── show me where you are looking ─────────────────────────────────────────────
-;  Every region in this program is a FIXED SCREEN RECTANGLE out of mass_gui.cfg,
+;  Every region in this program is a FIXED SCREEN RECTANGLE out of settings.cfg,
 ;  measured on somebody's screen at some point, and none of them announce
 ;  themselves. A region that has drifted off the thing it was measured on does
 ;  not fail — it reads whatever is sitting there and reports honestly about the

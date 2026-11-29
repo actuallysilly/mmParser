@@ -789,7 +789,7 @@ _HK_OnFire(wParam, *) {
 OnMessage(HK_MSG_FIRE, _HK_OnFire)
 
 ; ── schema stamp ──────────────────────────────────────────────────────────────
-;  v1 carried a migration that lifted hotkeys out of mass_gui.cfg's old
+;  v1 carried a migration that lifted hotkeys out of settings.cfg's old
 ;  [Hotkeys] / [NavHotkeys] / [Recorder] sections into hotkeys.ini. 2.0.0 is a
 ;  clean break with no installed base (docs/dev/decisions.md §4.7), so there is nothing
 ;  left to lift and the whole lift-and-delete pass is gone — along with _HK_Lift
@@ -1082,7 +1082,7 @@ HK_HotstringId(trigger) {
 ;    • every message script sweeps before it binds (HotstringKeys_Register);
 ;    • the main window sweeps hourly and broadcasts a reload.
 ;
-;  Default period: [Settings] HotkeyExpiryDays in mass_gui.cfg, 10. 0 = never.
+;  Default period: [Settings] HotkeyExpiryDays in settings.cfg, 10. 0 = never.
 
 HKX_DefaultDays() {
     v := Trim(IniRead(MMA_CFG, "Settings", "HotkeyExpiryDays", "10"))

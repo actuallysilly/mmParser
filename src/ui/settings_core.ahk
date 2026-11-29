@@ -20,13 +20,13 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 
 ; INI8_Read / INI8_Write, for the rows whose home is a Python service's own ini
-; rather than mass_gui.cfg — see SETTINGS_Read below.
+; rather than settings.cfg — see SETTINGS_Read below.
 #Include "../core/ini_utf8.ahk"
 
 ; autoword's own settings file. Its [Model] rows are in the table below.
-global SETTINGS_AUTOWORD_INI := MMA_USERDATA "\autoword.ini"
+global SETTINGS_AUTOWORD_INI := MMA_AUTOWORD_INI
 ; The local-AI services' settings file ([Ollama], [Draft], [Grammar]).
-global SETTINGS_LLM_INI := MMA_USERDATA "\llm.ini"
+global SETTINGS_LLM_INI := MMA_LLM_INI
 
 ; ═════════════════════════════════════════════════════════════════════════════
 ;  THE FIELD TABLE — one description of every plain setting.
@@ -55,7 +55,7 @@ global SETTINGS_LLM_INI := MMA_USERDATA "\llm.ini"
 ;  parity test — wants the saved value.
 ;
 ;  So the caller passes `cur`, a func(id, iniSect, iniKey, def). Omit it and
-;  the table reads mass_gui.cfg. That one parameter is the whole difference
+;  the table reads settings.cfg. That one parameter is the whole difference
 ;  between the two front ends' needs, which is why the rest can be shared.
 ; ═════════════════════════════════════════════════════════════════════════════
 
@@ -75,7 +75,7 @@ SETTINGS_Int(v, fallback, min := 0) {
 ;
 ;    id     what a front end calls it, and the key it stores an edit under
 ;    sect   which page section it appears under
-;    ini    [section, key] in mass_gui.cfg — or "" for a row with no key of its
+;    ini    [section, key] in settings.cfg — or "" for a row with no key of its
 ;           own, which today means only the read-only "note" rows. Every editable
 ;           row is a plain write. There were three virtual rows once: waitTime,
 ;           a literal inside core\utils.ahk that saving rewrote, and the pair
@@ -99,7 +99,7 @@ SETTINGS_Fields(cur := "") {
     ; different questions and running them together as one list is what made the
     ; Win32 tab hard to read.
     _grp := ""
-    ; `file` is where a row lives when that is NOT mass_gui.cfg — "" for nearly
+    ; `file` is where a row lives when that is NOT settings.cfg — "" for nearly
     ; all of them. Set it before a run of rows and clear it after, like _grp.
     _file := ""
     ; `tool` — see the header. Set before a run of rows and clear it after.
@@ -416,7 +416,7 @@ SETTINGS_Fields(cur := "") {
        . " elsewhere in the Classic Settings — this list is the folder.", _ci)
 
     ; ── Autoword ──────────────────────────────────────────────────────────────
-    ;  Its own section. Every row lives in userdata\autoword.ini, which autoword
+    ;  Its own section. Every row lives in userdata\config\autoword.ini, which autoword
     ;  reads once at startup — so the main window restarts autoword whenever that
     ;  file changes (CORE_AutowordModelCheck in ui\main_core.ahk). Switching
     ;  autoword on or off is still Features; this is how it behaves once it is on.
@@ -492,10 +492,10 @@ SETTINGS_Fields(cur := "") {
     _lm := []
     _lmCur := INI8_Read(SETTINGS_AUTOWORD_INI, "Model", "LmPath", "")
     _lmSeen := false
-    loop files MMA_USERDATA "\corpus\models\*", "D" {
+    loop files MMA_CORPUS "\models\*", "D" {
         if !FileExist(A_LoopFileFullPath "\config.json")
             continue
-        _v := "userdata\corpus\models\" A_LoopFileName
+        _v := SubStr(MMA_CORPUS, StrLen(MMA_ROOT) + 2) "\models\" A_LoopFileName
         _lm.Push([_v, A_LoopFileName])
         if (_v = _lmCur)
             _lmSeen := true
@@ -504,7 +504,7 @@ SETTINGS_Fields(cur := "") {
         _lm.Push([_lmCur, _lmCur])
     _add("awLmPath", "Autoword", "Model", "LmPath", "choice", "",
          "Language model",
-         "Which fine-tuned model, from userdata\corpus\models. Used by Language"
+         "Which fine-tuned model, from userdata\data\corpus\models. Used by Language"
        . " model and Shadow; ignored by n-gram.", _lm)
     _add("awLmContext", "Autoword", "Model", "Context", "choice", "typed",
          "What it reads first",
@@ -537,7 +537,7 @@ SETTINGS_Fields(cur := "") {
     _add("awAutoNever", "Autoword", "Suggest", "AutoCompleteNever", "text", "",
          "Never type these",
          "Comma separated, the finished word: does, your, legs."
-       . " userdata\autoword\vocabulary.tsv lists your words, commonest first.")
+       . " userdata\data\autoword\vocabulary.tsv lists your words, commonest first.")
 
     _grp  := "Where"
     _add("awProcesses", "Autoword", "Scope", "Processes", "text", "infloww.exe",
@@ -548,7 +548,7 @@ SETTINGS_Fields(cur := "") {
 
     ; ══ Tools ════════════════════════════════════════════════════════════════
     ;  Settings for the tools that had none in any window — they lived only in
-    ;  mass_gui.cfg or a service's own ini. Drawn by ui\tools_settings.ahk on each
+    ;  settings.cfg or a service's own ini. Drawn by ui\tools_settings.ahk on each
     ;  tool's page. Most services read these once at start, so the Tools window
     ;  says "press Restart" rather than pretending they apply live.
     _tool := "statsOverlay", _grp := "Stats overlay"
@@ -698,7 +698,7 @@ SETTINGS_Fields(cur := "") {
 ; ─── Where a row's value lives ───────────────────────────────────────────────
 ;  Both front ends read and write every row through these two, so a row whose
 ;  home is another file (`file` above) needs nothing special from either of them.
-;  `cfg` is the front end's own handle on mass_gui.cfg.
+;  `cfg` is the front end's own handle on settings.cfg.
 SETTINGS_Read(fld, cfg) {
     if (fld.file != "")
         return INI8_Read(fld.file, fld.iniSect, fld.iniKey, fld.def)

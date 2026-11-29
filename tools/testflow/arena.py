@@ -17,9 +17,9 @@ Play and they take turns; at any point you can:
 Bundles and prices are the chatter's (docs/chatting-agent-spec): with the
 co-chatter, PPVs are sent by you; set "next PPV" and she sets it up first.
 
-State is userdata/testflow/arena.json, separate from TestFlow's state.json, so
+State is userdata/data/testflow/arena.json, separate from TestFlow's state.json, so
 the Arena and TestFlow can run side by side. Every edit, re-roll, cut and
-thumb goes to userdata/testflow/arena.jsonl with the chat before it: an edit
+thumb goes to userdata/data/testflow/arena.jsonl with the chat before it: an edit
 is a better/worse pair, the same as TestFlow's rewrites.
 
 Like TestFlow, nothing here reaches typelog or the corpus, and the window

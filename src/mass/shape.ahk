@@ -157,7 +157,7 @@ MASS_FuParts(m, group) {
     return DefaultFu3Parts()
 }
 
-; The fallback FU3, as one part per line. Stored in mass_gui.cfg with `n for a
+; The fallback FU3, as one part per line. Stored in settings.cfg with `n for a
 ; line break — an ini has no other way to hold one — which is the same escape the
 ; branch fields use, so MASS_SplitParts already knows how to read it.
 ;

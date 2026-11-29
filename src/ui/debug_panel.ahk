@@ -19,7 +19,7 @@
 ;  question "is it even running?" is the one that actually costs time.
 ;
 ;  ─── DIAGNOSTICS: THE THREE SWITCHES ─────────────────────────────────────────
-;  This tab is the SOLE writer of mass_gui.cfg [Debug], the same ownership rule
+;  This tab is the SOLE writer of settings.cfg [Debug], the same ownership rule
 ;  the Features tab follows for its keys — one setting, one control, one place.
 ;
 ;  They are written the INSTANT you click, not on Save. Two reasons. The switches
@@ -74,7 +74,7 @@ class DebugPanel {
         {label: "branch parsing",       file: "tools\test\branch_parse_test.ahk"},
         {label: "json",                 file: "tools\test\json_test.ahk"},
         ; The activity recorder's format. Runs entirely in a temp folder — it
-        ; never touches userdata\activity\ — and it is in this list because the
+        ; never touches userdata\data\activity\ — and it is in this list because the
         ; failure it guards is silent by nature: a counter merged the wrong way
         ; makes the chart wrong, not broken, and nothing anywhere says so.
         {label: "activity record",      file: "tools\test\activity_test.ahk"},
@@ -314,7 +314,7 @@ class DebugPanel {
         bx := x
         for _, b in [["Refresh", "refresh", 90], ["Restart engine", "engine", 120],
                      ["Mark the log", "mark", 110], ["Open folder", "folder", 104],
-                     ["mass_gui.cfg", "cfg", 104], ["hotkeys.ini", "hk", 96]] {
+                     ["settings.cfg", "cfg", 104], ["hotkeys.ini", "hk", 96]] {
             btn := ag.Add("Button", "x" bx " y" y0 " w" b[3] " h28", b[1])
             btn.OnEvent("Click", this.AdvAction.Bind(this, b[2]))
             bx += b[3] + 6
@@ -382,7 +382,7 @@ class DebugPanel {
             else
                 LOGI("debug.switch", key " → " (on ? "on" : "off"))
         } catch as e {
-            MsgBox("Could not write to mass_gui.cfg:`n`n" e.Message
+            MsgBox("Could not write to settings.cfg:`n`n" e.Message
                  . "`n`n" MMA_CFG, "Debug", 0x10)
             return
         }
@@ -422,7 +422,7 @@ class DebugPanel {
                 return
             }
             if MsgBox("Wrote:`n`n" p "`n`nIt contains this machine's environment,"
-                    . " mass_gui.cfg and hotkeys.ini in full, and the last 400 log"
+                    . " settings.cfg and hotkeys.ini in full, and the last 400 log"
                     . " lines. No message text and no masses.`n`nThis is the single"
                     . " file to send when something misbehaves.`n`nOpen it now?",
                       "Diagnostic report", 0x24) = "Yes"

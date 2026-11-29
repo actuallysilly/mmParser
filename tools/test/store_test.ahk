@@ -2,7 +2,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  store_test.ahk — mass/store.ahk against the cases that would lose your masses.
 ;
-;  Runs against a TEMP file, never userdata\masses.json. Exit 1 on any failure.
+;  Runs against a TEMP file, never userdata\data\masses.json. Exit 1 on any failure.
 ;
 ;  The headline case is the third one. The GUI only ever has ONE model on screen,
 ;  so "save" has to be read-modify-write; a document built from the edit boxes

@@ -41,7 +41,7 @@ How, and why that way:
     python video2chat.py VIDEO --probe        the first read, nothing saved
     python video2chat.py VIDEO --scan         only where Infloww is (no OCR, ~1 min per 17)
 
-Raw reads go to userdata/shiftlog/reads/<date>.video-<name>.jsonl. Running the
+Raw reads go to userdata/data/shiftlog/reads/<date>.video-<name>.jsonl. Running the
 same video again replaces that file (and rebuilds the chats from scratch). The
 timeline of what was and was not Infloww goes next to it (.timeline.txt).
 """

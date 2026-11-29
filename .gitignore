@@ -17,8 +17,11 @@ __pycache__/
 # silently stop tracking the default, and nobody would notice until a fresh clone
 # had no keys to seed from. Excluding the CONTENTS is what makes !… reachable.
 userdata/*
-!userdata/hotkeys.default.ini
-!userdata/shortcuts.default.ini
+# The two files MMA ships (what a new profile starts with) live in
+# userdata/config/defaults/ since 2026-11-29. Same /* trick one level down.
+!userdata/config/
+userdata/config/*
+!userdata/config/defaults/
 !userdata/README.md
 # Your message scripts (were content/). Tracked so local git keeps their history;
 # this repo is not pushed any more.

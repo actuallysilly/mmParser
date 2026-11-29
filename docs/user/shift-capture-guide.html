@@ -145,9 +145,9 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
   <div class="arrow">↓ one frame</div>
   <div class="step"><b>READ</b><code>transcript.py</code> finds the message pane and reads every bubble, its footer (time, chatter, price, paid), the fan's name in the header and the fan panel on the right</div>
   <div class="arrow">↓ one "read" = one screenful</div>
-  <div class="step"><b>JOURNAL</b><code>shiftlog.record()</code> appends it as one line to <code>userdata/shiftlog/reads/&lt;date&gt;.jsonl</code>. This raw journal is the source of truth.</div>
+  <div class="step"><b>JOURNAL</b><code>shiftlog.record()</code> appends it as one line to <code>userdata/data/shiftlog/reads/&lt;date&gt;.jsonl</code>. This raw journal is the source of truth.</div>
   <div class="arrow">↓ merge</div>
-  <div class="step"><b>CHATS</b>The read is stitched into that fan's file, <code>userdata/shiftlog/chats/&lt;account&gt;/&lt;fan&gt;.json</code>. These files are derived: delete them and <code>rebuild()</code> replays the journal to make them again.</div>
+  <div class="step"><b>CHATS</b>The read is stitched into that fan's file, <code>userdata/data/shiftlog/chats/&lt;account&gt;/&lt;fan&gt;.json</code>. These files are derived: delete them and <code>rebuild()</code> replays the journal to make them again.</div>
   <div class="arrow">↓</div>
   <div class="step"><b>VIEW / TRAIN</b>The Shift Viewer shows the chats. Later, training datasets get built from them.</div>
 </div>
@@ -169,7 +169,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="live">
 <h2><span class="n">03</span>Live: the chat reader loop</h2>
-<p><code>src/services/llm/chatreader.pyw</code> runs in the background (MMA starts it; Settings ▸ Features ▸ "Chat reader"). It also feeds reply suggestions through <code>userdata/chat_now.json</code>; the shift recorder is a passenger on the same loop.</p>
+<p><code>src/services/llm/chatreader.pyw</code> runs in the background (MMA starts it; Settings ▸ Features ▸ "Chat reader"). It also feeds reply suggestions through <code>userdata/live/chat_now.json</code>; the shift recorder is a passenger on the same loop.</p>
 <h3>Every 0.7 seconds (<code>POLL_S</code>)</h3>
 <ol>
   <li>Capture the Infloww window with PrintWindow.</li>
@@ -186,7 +186,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 </ul>
 <h3>Switches (Settings ▸ Features)</h3>
 <div class="scroll"><table>
-<tr><th>Feature</th><th>Key in <code>mass_gui.cfg</code></th><th>What it turns on</th></tr>
+<tr><th>Feature</th><th>Key in <code>settings.cfg</code></th><th>What it turns on</th></tr>
 <tr><td>Shift log</td><td><code>ShiftLog</code></td><td>Journal every read (off = suggestions only)</td></tr>
 <tr><td>Shift times</td><td><code>ShiftTimes</code></td><td>Read the footer under each bubble (time, chatter, price, paid, liked). Turn it off if footer OCR misbehaves.</td></tr>
 <tr><td>Shift panel</td><td><code>ShiftPanel</code></td><td>Read the fan panel (spend, status, notes…)</td></tr>
@@ -223,7 +223,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="journal">
 <h2><span class="n">05</span>The journal</h2>
-<p>Every read becomes one JSON line in <code>userdata/shiftlog/reads/</code>:</p>
+<p>Every read becomes one JSON line in <code>userdata/data/shiftlog/reads/</code>:</p>
 <pre><code>{"at": 1792627441.79,                         ← when (unix time)
  "title": "Infloww Messages - 333",           ← which account
  "fan": "…",                                  ← name from the header
@@ -336,7 +336,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <ol>
   <li>After the turns are read, <code>keep_media()</code> looks at each of your text-less turns (media) that is <b>fully</b> on screen (not cut by the pane's top or bottom) and at least 60 px on each side.</li>
   <li>It crops that bubble from the <b>same frame</b> the turns came from. For a PPV that's the first image of the bundle, with Infloww's "1/6" counter on it.</li>
-  <li>It computes a 16×16 average hash. If this fan's folder already has a picture within 24 of 256 bits (<code>MEDIA_SAME</code>), it's the same picture read again: the file is reused, and replaced only if the new crop is bigger. Otherwise it saves <code>userdata/shiftlog/media/&lt;account&gt;/&lt;fan&gt;/&lt;hash&gt;.jpg</code> (JPEG quality 88).</li>
+  <li>It computes a 16×16 average hash. If this fan's folder already has a picture within 24 of 256 bits (<code>MEDIA_SAME</code>), it's the same picture read again: the file is reused, and replaced only if the new crop is bigger. Otherwise it saves <code>userdata/data/shiftlog/media/&lt;account&gt;/&lt;fan&gt;/&lt;hash&gt;.jpg</code> (JPEG quality 88).</li>
   <li>The turn gets <code>media_img</code> (the path) before it's journaled. The link lives in the raw journal, so rebuilds keep it, and merging fills it into the chat's message.</li>
 </ol>
 <p>The Shift Viewer shows the picture in place of the grey "photo / video" box. It asks for each picture once over its bridge (<code>Api.media</code>, path-checked, never the static server) and caches it.</p>
@@ -545,10 +545,10 @@ tools\shiftview\ShiftViewer.vbs</code></pre>
 <tr><td><code>tools/shiftview/</code></td><td>The Shift Viewer (window, page, launcher)</td></tr>
 <tr><td><code>tools/inflowwclone/</code></td><td>Shared Infloww renderer, Inter font</td></tr>
 <tr><td><code>tools/testflow/</code></td><td>Test bench and AI-training lab on the clone</td></tr>
-<tr><td><code>userdata/shiftlog/reads/*.jsonl</code></td><td>The journal (source of truth); <code>*.timeline.txt</code> next to video reads</td></tr>
-<tr><td><code>userdata/shiftlog/chats/&lt;account&gt;/*.json</code></td><td>Stitched chats (derived; rebuildable)</td></tr>
-<tr><td><code>userdata/shiftlog/media/&lt;account&gt;/&lt;fan&gt;/*.jpg</code></td><td>Pictures of the media you sent (linked from the journal)</td></tr>
-<tr><td><code>userdata/mass_gui.cfg</code></td><td>The ShiftLog / ShiftTimes / ShiftPanel switches</td></tr>
+<tr><td><code>userdata/data/shiftlog/reads/*.jsonl</code></td><td>The journal (source of truth); <code>*.timeline.txt</code> next to video reads</td></tr>
+<tr><td><code>userdata/data/shiftlog/chats/&lt;account&gt;/*.json</code></td><td>Stitched chats (derived; rebuildable)</td></tr>
+<tr><td><code>userdata/data/shiftlog/media/&lt;account&gt;/&lt;fan&gt;/*.jpg</code></td><td>Pictures of the media you sent (linked from the journal)</td></tr>
+<tr><td><code>userdata/config/settings.cfg</code></td><td>The ShiftLog / ShiftTimes / ShiftPanel switches</td></tr>
 <tr><td><code>%APPDATA%/obs-studio/basic/scenes/Shifts.json</code></td><td>OBS shift-recording scene</td></tr>
 </table></div>
 </section>

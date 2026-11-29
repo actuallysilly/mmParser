@@ -3,7 +3,7 @@ ocr/train.py — train the Infloww reader on synth.py's practice pictures.
 
 Runs in the autoword venv (it holds the CUDA build of torch):
     src/services/autoword/.venv/Scripts/python.exe src/services/ocr/train.py \
-        --data userdata/ocr/synth/train --val userdata/ocr/synth/val --out src/services/ocr/model
+        --data userdata/cache/ocr_synth/train --val userdata/cache/ocr_synth/val --out src/services/ocr/model
 
 Writes model/infloww_rec.onnx + model/charset.json. reader.py runs that ONNX file
 with onnxruntime on the CPU, so MMA itself never needs torch.

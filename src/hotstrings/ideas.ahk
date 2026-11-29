@@ -4,7 +4,7 @@
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Silly, 2026-11-29: ideas arrive during shifts, get written into a .md by hand
 ;  or forgotten. Type __idea anywhere (or bind gui.idea): a one-line box at the
-;  mouse, Enter saves, Esc forgets. Each idea is one line in userdata\ideas.txt:
+;  mouse, Enter saves, Esc forgets. Each idea is one line in userdata\data\ideas.txt:
 ;
 ;      2026-11-29 15:42<TAB>Silly<TAB>the idea, as typed
 ;
@@ -14,7 +14,7 @@
 ;  Lives in the main window's process; CORE_Arm calls IDEA_Arm.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-global MMA_IDEAS := MMA_USERDATA "\ideas.txt"
+; MMA_IDEAS (userdata\data\ideas.txt) is named in core\paths.ahk.
 
 IDEA_Arm() {
     try Hotstring(":*X:__idea", (*) => IDEA_Ask())

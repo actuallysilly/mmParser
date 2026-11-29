@@ -336,9 +336,12 @@ if ($wantPython) {
 
 # ── 3. configure MMA to match ────────────────────────────────────────────────
 Step 'Configuring MMA'
-$cfg = Join-Path $root 'userdata\mass_gui.cfg'
+# userdata\config\settings.cfg since 2026-11-29; MMA moves an old mass_gui.cfg on start.
+$cfg = Join-Path $root 'userdata\config\settings.cfg'
+$oldCfg = Join-Path $root 'userdata\mass_gui.cfg'
+if (-not (Test-Path $cfg) -and (Test-Path $oldCfg)) { $cfg = $oldCfg }
 if (-not (Test-Path $cfg)) {
-    Warn 'userdata\mass_gui.cfg not found — MMA will create it with defaults on first run.'
+    Warn 'userdata\config\settings.cfg not found — MMA will create it with defaults on first run.'
     if (-not $pythonReady) {
         Warn 'Without Python, turn OFF "Automation listener" in Settings on first launch.'
     }

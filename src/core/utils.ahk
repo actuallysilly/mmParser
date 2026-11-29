@@ -27,7 +27,7 @@
 SetKeyDelay(-1, -1)
 
 ; ── the pause after every send ────────────────────────────────────────────────
-;  [Settings] WaitTime in mass_gui.cfg, like every other setting in MMA.
+;  [Settings] WaitTime in settings.cfg, like every other setting in MMA.
 ;
 ;  It was a LITERAL in this file until now, and it was the only setting stored as
 ;  source code. That is not a small distinction: saving it meant Settings had to
@@ -296,7 +296,7 @@ SendAltVariant(group, parts, editable := false) {
 ;  the composer, not over it), and it is the trade that keeps the send path free of
 ;  the one keystroke that cannot be trusted.
 
-; Staging separators live in mass_gui.cfg [Settings], not here:
+; Staging separators live in settings.cfg [Settings], not here:
 ;   AltStageVariantSep   between variants               default \n\n (a blank line)
 ;   AltStagePartSep      between parts of one variant   default \s\s|\s\s
 ;   AltStageMarker       marks the staged variant       default a filled triangle
@@ -1004,7 +1004,7 @@ sndFu(group, parts*) {
 ; one goes out and sends it:
 ;     "random" → pick one at random, no prompt
 ;     "ask"    → a small chooser pops up (click a row, or press 1-9; Esc cancels)
-; Mode lives in mass_gui.cfg [Hotstrings] OverloadMode (default "ask"), editable
+; Mode lives in settings.cfg [Hotstrings] OverloadMode (default "ask"), editable
 ; from the Hotstrings manager. A "variant" is an array of steps, each {fn, text}
 ; — the same shape the manager reads from source (fn "snd" = sends + Enter,
 ; "SendText" = pastes only). See the hotstring-manager notes.

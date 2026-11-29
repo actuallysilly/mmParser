@@ -64,7 +64,7 @@
 ;  Screen Map is off (Settings ▸ Features).
 ;
 ;  ─── CONFIG ─────────────────────────────────────────────────────────────────
-;  [ClickWall] in mass_gui.cfg. Region is the only one that matters, and it has a
+;  [ClickWall] in settings.cfg. Region is the only one that matters, and it has a
 ;  three-step fallback so a fresh install needs no calibration at all — see
 ;  CW_Region. Everything else is a tuning number with a working default.
 ; ═══════════════════════════════════════════════════════════════════════════════
@@ -95,7 +95,7 @@ if (IniRead(MMA_CFG, "ClickWall", "HoldMaxMs", "") = "") {
                   , "PatchW","140", "PatchH","20"
                   , "PatchTol","28", "PatchMinPct","88")
         try IniWrite(v, MMA_CFG, "ClickWall", k)
-    LOGI("clickwall", "seeded [ClickWall] defaults into mass_gui.cfg — Region is"
+    LOGI("clickwall", "seeded [ClickWall] defaults into settings.cfg — Region is"
                     . " empty, which means the wall derives one from [NextFu]:"
                     . " everything left of the conversation pane, over the same"
                     . " rows. Set it only to overrule that.")
@@ -334,7 +334,7 @@ CW_Arm(*) {
             CW_NO_REGION_SAID := true
             LOG_Bail("clickwall", "the click wall is on but there is no region to"
                                 . " wall — set [ClickWall] Region to 'x,y,w,h' in"
-                                . " mass_gui.cfg, or calibrate the reply-timer"
+                                . " settings.cfg, or calibrate the reply-timer"
                                 . " list, which the wall reuses. Clicks are NOT"
                                 . " being held.")
         }

@@ -8,7 +8,7 @@ needed and it writes the words:
 
     MODE     co      the co-chatter (prompts/cochatter.md): it reads the moment
                      itself and drafts her next burst of 1-3 short texts, in the
-                     voice of the account in front (userdata/personas), with
+                     voice of the account in front (userdata/config/personas), with
                      real moments from her shift log as examples. A "NOTE:" line
                      is for the chatter; a lone "HANDOFF:" means "yours, send
                      nothing". CONTENT is the next PPV, if one is picked.
@@ -20,7 +20,7 @@ needed and it writes the words:
 
 plus what it works out itself:
 
-    CHAT          from the chat reader (userdata\\chat_now.json)
+    CHAT          from the chat reader (userdata\\live\\chat_now.json)
     FAN KEYWORDS  from his last message — she always mirrors his words
     EXAMPLES      a few of her own archived masses that fit the moment
 
@@ -165,7 +165,7 @@ _LABEL = re.compile(r"^\s*(her|she|model|creator|alice)\s*:\s*", re.I | re.M)
 
 # ── MODE co: the co-chatter (prompts/cochatter.md) ─────────────────────────────
 # One prompt for every moment, built 2026-10-27 from the two-sided shift log
-# (userdata/corpus/Chat_Analysis.md). It drafts; the chatter edits and sends.
+# (userdata/data/corpus/Chat_Analysis.md). It drafts; the chatter edits and sends.
 # Its rules differ from the old modes on purpose, because her real chats do:
 # bursts of short texts instead of a 20-40 word block, "good boy" allowed (101x
 # in her chats, always when he obeys), no fan-keyword quota (she reuses his
@@ -234,7 +234,7 @@ def system_prompt(examples: list[str], mode: str = "filler", persona: str = "") 
 
 # ---------------------------------------------------------------- examples --
 def load_archive() -> tuple[list[str], list[str]]:
-    """(story paragraphs, ppv captions) from userdata\\mass_archive.txt.
+    """(story paragraphs, ppv captions) from userdata\\data\\mass_archive.txt.
 
     The masses are the right SHAPE of example: 1-3 sentences of story writing,
     which is what she wants from the AI. Her typelog lines are short fragments,
@@ -364,7 +364,7 @@ DEFAULT_PERSONA = "basic"     # the card for any account without its own (Sophie
 
 
 def persona_cards() -> list[dict]:
-    """Every card in userdata/personas: {key, name, codes, based, body}.
+    """Every card in userdata/config/personas: {key, name, codes, based, body}.
 
     The first line is the card's header, never shown to the model:
         Alice. Typelog accounts AW / ALIW.
@@ -391,7 +391,7 @@ def persona_cards() -> list[dict]:
 
 
 def load_persona(account: str) -> tuple[str, bool | None]:
-    """(voice card, capitalised?) for this account, from userdata/personas.
+    """(voice card, capitalised?) for this account, from userdata/config/personas.
 
     Matched by account code (AW) or card name (latina); an account with no
     card gets DEFAULT_PERSONA, because most chatting should read like Sophie

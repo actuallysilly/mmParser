@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fanid                                      # noqa: E402
 
 def _known_models() -> set[str]:
-    """Your model names (mass_gui.cfg, via Screen Map), as acct_key()s. Empty
+    """Your model names (settings.cfg, via Screen Map), as acct_key()s. Empty
     when they can't be read: then nothing extra is enforced."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "screenmap"))
@@ -227,7 +227,7 @@ def selftest() -> int:
     fanid.account = real
     check("misread heading ignored", rec2.acct, "CIN")
     # A fan's own tab ("Morgan(Springy") in the OCR'd tab list must still not
-    # become an account: it is not one of the models in mass_gui.cfg.
+    # become an account: it is not one of the models in settings.cfg.
     if _known_models():
         rec2.acct_thumb, rec2.tabs_thumb = None, -99.0
         real_tabs = fanid.account_tabs

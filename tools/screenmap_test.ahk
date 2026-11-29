@@ -2,7 +2,7 @@
 #SingleInstance Off
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  screenmap_test.ahk — offline checks for core\screenmap.ahk (the AHK reader).
-;  Runs against a FIXTURE map in %TEMP%, never userdata\layout\infloww.json, and
+;  Runs against a FIXTURE map in %TEMP%, never userdata\live\layout\infloww.json, and
 ;  never sends a key or clicks. Every refusal is non-interactive (no tooltip).
 ;
 ;      AutoHotkey64.exe /ErrorStdOut tools\screenmap_test.ahk

@@ -1,7 +1,7 @@
 """
 ocr/bench.py — the test bench: every engine reads the same pictures, scored the same.
 
-    python bench.py --set userdata/ocr/synth/val --set userdata/ocr/real [--video] [--json OUT]
+    python bench.py --set userdata/cache/ocr_synth/val --set userdata/data/ocr/real [--video] [--json OUT]
 
 Scores per engine and per kind of text:
     exact     every character right (after the same normalisation as the labels)

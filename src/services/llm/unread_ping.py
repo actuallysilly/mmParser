@@ -25,9 +25,9 @@ classifier read "99+" upside down as "+66". So the badge's white ink is cropped
 tight, scaled to 28px, put on white, and handed to the RECOGNISER alone: "5",
 "5", "5", "99+" on all four badges in the reference frame, ~2ms each.
 
-Sound: userdata\\sounds\\unread.wav if it exists, else Windows Notify Messaging.
+Sound: userdata\\config\\sounds\\unread.wav if it exists, else Windows Notify Messaging.
 Switch: Settings ▸ Features ▸ "Unread ping" (UnreadPing); X and N are in the
-Tools window, [UnreadPing] At / EveryMin in mass_gui.cfg.
+Tools window, [UnreadPing] At / EveryMin in settings.cfg.
 """
 from __future__ import annotations
 

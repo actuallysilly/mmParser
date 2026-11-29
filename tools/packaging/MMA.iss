@@ -616,8 +616,8 @@ begin
   // hotkeys.ini and mass_gui.cfg, and no rule that walks the folder can ever be
   // one typo away from overwriting those.
   Exec(ExpandConstant('{sys}\robocopy.exe'),
-    '"' + Tmp + '\userdata" "' + ExpandConstant('{app}\userdata') + '" ' +
-    'hotkeys.default.ini /NFL /NDL /NJH /NJS /NP',
+    '"' + Tmp + '\userdata\config\defaults" "' + ExpandConstant('{app}\userdata\config\defaults') + '" ' +
+    'hotkeys.default.ini shortcuts.default.ini /NFL /NDL /NJH /NJS /NP',
     '', SW_HIDE, ewWaitUntilTerminated, R);
 end;
 
@@ -625,7 +625,11 @@ procedure ApplyChoices;
 var
   Cfg: String;
 begin
-  Cfg := ExpandConstant('{app}\userdata\mass_gui.cfg');
+  // userdata\config\settings.cfg since 2026-11-29; an install MMA has not
+  // started since then still has the old name, and MMA moves it on its next start.
+  Cfg := ExpandConstant('{app}\userdata\config\settings.cfg');
+  if (not FileExists(Cfg)) and FileExists(ExpandConstant('{app}\userdata\mass_gui.cfg')) then
+    Cfg := ExpandConstant('{app}\userdata\mass_gui.cfg');
 
   // mass_gui.cfg is deliberately NOT copied from the repo: the tracked copy
   // carries the maintainer's own model names and window position. A fresh

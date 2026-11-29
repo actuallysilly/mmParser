@@ -171,7 +171,7 @@ NFU_ReadChatSM() {
         DllCall("CloseHandle", "Ptr", req)
         return 0
     }
-    file := MMA_USERDATA "\cache\chat_now.txt"
+    file := MMA_CHAT_NOW_TXT
     try FileDelete(file)
     DllCall("ResetEvent", "Ptr", done)
     DllCall("SetEvent", "Ptr", req)
@@ -298,10 +298,10 @@ DoNextFu() {
         LOGE("nextfu", "OCR read NOTHING from the chat pane — cannot tell which"
                      . " follow-up comes next, so nothing was sent",
                      "region " cfg.x "," cfg.y " " cfg.w "x" cfg.h
-                   . " — check [NextFu] Region* in mass_gui.cfg, or run"
+                   . " — check [NextFu] Region* in settings.cfg, or run"
                    . " tools\\nextfu_probe.ahk")
         _NextFuFail("Could not read the conversation."
-                  . "`nCheck [NextFu] Region* in mass_gui.cfg, or run"
+                  . "`nCheck [NextFu] Region* in settings.cfg, or run"
                   . " tools\nextfu_probe.ahk to see what it reads.")
         return
     }

@@ -24,7 +24,7 @@
 ;  not visible) clears the status, which disables gating so every model
 ;  responds again (safe fallback).
 ;
-;  All tunables live in mass_gui.cfg [Detector]; edit there, no code changes.
+;  All tunables live in settings.cfg [Detector]; edit there, no code changes.
 ;  Started/stopped by the "Auto-detect active model" toggle in mass_gui
 ;  Settings (or run directly while tuning). No hotkeys, no window.
 ; ============================================================================

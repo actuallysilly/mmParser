@@ -171,7 +171,7 @@ Probe() {
     }
     Say("")
     Say("If 'what it read' is not this conversation, fix [NextFu] Region* in")
-    Say("mass_gui.cfg. If it IS the conversation but a follow-up you can see was")
+    Say("settings.cfg. If it IS the conversation but a follow-up you can see was")
     Say("'not found', OCR mangled it — paste the line above next to the mass text")
     Say("and compare; NeedleLen may need lowering.")
 

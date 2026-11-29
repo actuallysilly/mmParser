@@ -328,7 +328,7 @@ _FanslyStatusUncached() {
             LOGW("fansly.resolve", "rail row " lit.index " is selected but no model"
                                  . " slot claims it. Press a mass.select key on"
                                  . " this card, or set [FanslyPos] Pos" lit.index
-                                 . " in mass_gui.cfg.")
+                                 . " in settings.cfg.")
             return _FanRes(0, "", "unlearned", mode,
                            "no model is mapped to rail row " lit.index " — press"
                          . " that model's key on this card", lit.index, cards,
@@ -369,7 +369,7 @@ _FanslyStatusUncached() {
                        lit.index, cards, cfg.rows)
     }
     LOGW("fansly.resolve", "name mode: OCR read '" text "' and no model claims it."
-                         . " Add it under [FanslyMap] File<n> in mass_gui.cfg.")
+                         . " Add it under [FanslyMap] File<n> in settings.cfg.")
     return _FanRes(0, text, "unknown", mode, "no model claims the name '" text "'",
                    lit.index, cards, cfg.rows)
 }

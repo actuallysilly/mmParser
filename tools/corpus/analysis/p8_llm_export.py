@@ -2,7 +2,7 @@
 
     python p8_llm_export.py [--size 400]
 
-Writes userdata/corpus/llm_repair/batch_NNN.in.tsv, one `id <tab> raw` per line,
+Writes userdata/data/corpus/llm_repair/batch_NNN.in.tsv, one `id <tab> raw` per line,
 where id is `day:idx` and raw is the MERGED line (not the rules' output: the
 rules sometimes cut at the wrong restart, and the repairer should see what was
 actually typed). Corrections go in batch_NNN.out.tsv as `id <tab> text`, with

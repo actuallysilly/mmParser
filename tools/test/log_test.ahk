@@ -7,7 +7,7 @@
 ;  like every other file in tools\.
 ;
 ;  ── IT WRITES TO A TEMP CFG, NOT YOURS ───────────────────────────────────────
-;  Every switch here is read out of mass_gui.cfg [Debug], so testing them means
+;  Every switch here is read out of settings.cfg [Debug], so testing them means
 ;  writing them — and tools\ has form for this: the test files in this folder
 ;  write real settings into real userdata\ and have broken model detection by
 ;  doing it. So this snapshots the three keys, restores them in a finally, and
@@ -160,7 +160,7 @@ try {
     if (rp != "") {
         rtext := FileRead(rp, "UTF-8")
         Check("the report carries the environment", InStr(rtext, "autohotkey") > 0)
-        Check("the report carries mass_gui.cfg",    InStr(rtext, "mass_gui.cfg") > 0)
+        Check("the report carries settings.cfg",    InStr(rtext, "settings.cfg") > 0)
         Check("the report carries hotkeys.ini",     InStr(rtext, "hotkeys.ini") > 0)
         Check("the report carries the log tail",    InStr(rtext, "log lines") > 0)
     }

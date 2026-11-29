@@ -1,7 +1,7 @@
 """
 autoword — the language-model predictor: the n-gram proposes, the LM ranks.
 
-Measured on 9 held-out days (tools/corpus/analysis, userdata/corpus/Claude_Analysis.md
+Measured on 9 held-out days (tools/corpus/analysis, userdata/data/corpus/Claude_Analysis.md
 §6), with one letter typed: the right word is in the top 3 for 65% of words with
 the n-gram alone and 74% with a fine-tuned Qwen2.5-0.5B mixed in, given the
 previous message as context. The gain is content words; the n-gram already gets

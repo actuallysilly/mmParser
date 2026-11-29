@@ -14,6 +14,12 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 
 #Include "src\core\paths.ahk"
+#Include "src\core\layout_migrate.ahk"
+
+; userdata\ into config\, data\, live\, cache\ (2026-11-29). Before anything else
+; starts, so no window or service has a file open. Does nothing once done.
+if LAYOUT_Migrate()
+    MMA_CFG := MMA_At(MMA_CONFIG "\settings.cfg", "mass_gui.cfg")
 
 if !FileExist(MMA_SRC_GUI) {
     MsgBox "Cannot find the main window at:`n`n" MMA_SRC_GUI

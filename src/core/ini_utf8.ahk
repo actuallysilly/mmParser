@@ -2,14 +2,14 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  ini_utf8.ahk — read and set one key in a UTF-8 ini that is not ours.
 ; ───────────────────────────────────────────────────────────────────────────────
-;  For the ini files the Python services own (userdata\autoword.ini first). They
+;  For the ini files the Python services own (userdata\config\autoword.ini first). They
 ;  are UTF-8, mostly without a BOM, and full of non-ASCII comments. IniWrite goes
 ;  through the Windows profile API, which rewrites a BOM-less file through the
 ;  ANSI code page — a character whose UTF-8 bytes include 0x81/0x8D/0x8F/0x90/
 ;  0x9D does not survive that. These edit the one value line in the text and
 ;  leave every other byte, the BOM-or-not and the line endings as they were.
 ;
-;  mass_gui.cfg and the other AHK-owned files keep using IniRead/IniWrite.
+;  settings.cfg and the other AHK-owned files keep using IniRead/IniWrite.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
 ; The value of `key` in `[section]`, or `def`. Comment lines are skipped.

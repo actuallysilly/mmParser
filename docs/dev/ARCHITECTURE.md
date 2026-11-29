@@ -77,7 +77,7 @@ died, while `startupScripts` is on.
 | [screen/fansly_detector.ahk](../../src/screen/fansly_detector.ahk) | off | The same job on the Fansly **vertical rail**. Its own switch and its own status file — two services writing one file is two services racing over `active_model`, and the loser wins about half the time. |
 | [screen/stats_overlay.ahk](../../src/screen/stats_overlay.ahk) | off | OCRs Sales / PPVs / Fans off the Infloww **Home** window via PrintWindow — so, unfocused — and colour-grades the ratio. |
 | [screen/reply_box.ahk](../../src/screen/reply_box.ahk) | off | Boxes conversations that are unread and have waited past a threshold. Needs **two** calibrations. Arithmetic in [core/reply_tiers.ahk](../../src/core/reply_tiers.ahk), dot-finding in [screen/reply_scan.ahk](../../src/screen/reply_scan.ahk). |
-| [activity/tracker.ahk](../../src/activity/tracker.ahk) | off | Counts keys, clicks and active seconds into `userdata\activity\`. It counts, and is **built so that it cannot record what** — see [activity/record.ahk](../../src/activity/record.ahk). |
+| [activity/tracker.ahk](../../src/activity/tracker.ahk) | off | Counts keys, clicks and active seconds into `userdata\data\activity\`. It counts, and is **built so that it cannot record what** — see [activity/record.ahk](../../src/activity/record.ahk). |
 | [services/automation/automation.py](../../src/services/automation/automation.py) | on | Serves the `[automation]` keys by locating Infloww UI elements from a measured geometry map. |
 | [services/typelog/typelog.pyw](../../src/services/typelog/typelog.pyw) | off | Records the text you type while Infloww is in front, to mine for hotstrings. The mirror image of the activity tracker: that one is built so it cannot keep what you typed, this one exists to keep it. |
 | [services/autoword/autoword.pyw](../../src/services/autoword/autoword.pyw) | off | Next-word suggestions trained on the typelog corpus, plus Ctrl+Tab to reword. Ships in `Render=off` — predicting, drawing nothing. |
@@ -131,21 +131,30 @@ Two couplings worth memorising:
 
 ## 5. Data — the files that are the state
 
-`userdata\` is gitignored except for `hotkeys.default.ini`. Note the `/*` in
+`userdata\` is in four groups (2026-11-29): `config\` (what you set), `data\` (what MMA
+records), `live\` (programs talking, rewritten every second) and `cache\` (rebuilt on demand),
+plus `hotstrings\` (the message scripts). Every path is named once: AHK in
+[core/paths.ahk](../../src/core/paths.ahk), Python in
+[services/mmapaths.py](../../src/services/mmapaths.py). MMA.ahk moves anything still in the old
+flat layout on start ([core/layout_migrate.ahk](../../src/core/layout_migrate.ahk)); until then
+`MMA_At()` / `_at()` fall back to the old place file by file. The map for humans is
+[userdata/README.md](../../userdata/README.md).
+
+It is gitignored except `README.md`, `hotstrings\` and `config\defaults\`. Note the `/*` in
 [.gitignore](../../.gitignore): git never descends into an excluded *directory*, so `userdata/`
-plus a negation would silently stop tracking the default, and nobody would notice until a
+plus a negation would silently stop tracking the defaults, and nobody would notice until a
 fresh clone had no keys to seed from.
 
 | file | owner | what it holds |
 |---|---|---|
-| `masses.json` | GUI writes, engine reads | **The mass library.** The field list is `MASS_Fields()` in [mass/store.ahk](../../src/mass/store.ahk) — add a field there and the loader, writer, blank-record builder and migration all follow. |
-| `mass_gui.cfg` | Settings | every `[Settings]` key, including each feature's `cfgKey`. Never tracked: it carries model names, calibrated rects and message bodies. |
-| `hotkeys.ini` | the hotkey editor | every binding. `hotkeys.default.ini` **ships**, and `HK_MergeDefaults` folds in new keys without touching one that already has a value. |
-| `detector_status.ini` / `fansly_status.ini` | the two detectors | the active model, per platform. Separate files on purpose. |
-| `mass_archive.txt` · `branch_trees.json` · `hotstring_overloads.ini` | GUI | the archive, the branch builder's trees, hotstring overloads. |
-| `chat_sim.json` | the chat simulator | the fan's half of the simulated conversation, per model+slot, plus where the window was last looking ([mass/sim_notes.ahk](../../src/mass/sim_notes.ahk)). Deliberately NOT in `masses.json`: everything in that file goes out to somebody. |
-| `hotstring_usage.ini` | **every message script**, on each send | which hotstrings you use and which you pinned — the quick menu's whole memory ([hotstrings/usage.ahk](../../src/hotstrings/usage.ahk)). The one file in here written at keystroke rate, and the reason it is not another section of `hotstring_overloads.ini`. |
-| `activity\` · `typelog\` · `autoword\` | their services | per-process per-day counters; recorded text; the trained model. |
+| `data\masses.json` | GUI writes, engine reads | **The mass library.** The field list is `MASS_Fields()` in [mass/store.ahk](../../src/mass/store.ahk) — add a field there and the loader, writer, blank-record builder and migration all follow. |
+| `config\settings.cfg` | Settings | every `[Settings]` key, including each feature's `cfgKey`. Never tracked: it carries model names, calibrated rects and message bodies. Was `mass_gui.cfg`. |
+| `config\profiles\<name>\hotkeys.ini` | the hotkey editor | every binding. `config\defaults\hotkeys.default.ini` **ships**, and `HK_MergeDefaults` folds in new keys without touching one that already has a value. |
+| `live\detector_status.ini` / `liveansly_status.ini` | the two detectors | the active model, per platform. Separate files on purpose. |
+| `data\mass_archive.txt` · `config\hotstring_overloads.ini` | GUI | the archive, hotstring overloads. |
+| `data\chat_sim.json` | the chat simulator | the fan's half of the simulated conversation, per model+slot, plus where the window was last looking ([mass/sim_notes.ahk](../../src/mass/sim_notes.ahk)). Deliberately NOT in `masses.json`: everything in that file goes out to somebody. |
+| `config\profiles\<name>\hotstring_usage.ini` | **every message script**, on each send | which hotstrings you use and which you pinned — the quick menu's whole memory ([hotstrings/usage.ahk](../../src/hotstrings/usage.ahk)). The one file written at keystroke rate, and the reason it is not another section of `hotstring_overloads.ini`. |
+| `datactivity\` · `data	ypelog\` · `datautoword\` | their services | per-process per-day counters; recorded text; the trained model. |
 
 `debuglogs\` is separate from `userdata\`, and that separation is load-bearing:
 diagnostics are **throwaway**, and mixing them in put them next to `masses.json` and

@@ -147,7 +147,7 @@ SWV_Load() {
         if (fld.iniSect = "")
             continue
         ; SETTINGS_Read, not IniRead: a row may live in another file (the
-        ; autoword rows are in userdata\autoword.ini).
+        ; autoword rows are in userdata\config\autoword.ini).
         SWV_Val[fld.id] := SETTINGS_Read(fld, CFG)
     }
 

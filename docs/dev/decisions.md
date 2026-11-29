@@ -88,7 +88,7 @@ MMA/
 │   │   ├── engine.ahk             ← entry point. ONE process for all models (§5)
 │   │   ├── runtime.ahk            what a mass does: follow-ups, alts, branches
 │   │   ├── parser.ahk             the !mm / f1 / --Branch paste format → data
-│   │   ├── store.ahk              read/write userdata/masses.json
+│   │   ├── store.ahk              read/write userdata/data/masses.json
 │   │   └── archive.ahk            mass_archive.txt + its viewer
 │   │
 │   ├── chat/                   ─ Infloww navigation; nav.* and chat.*
@@ -139,7 +139,7 @@ MMA/
 ├── userdata/                   every setting, every message, every log, in one place.
 │   ├── hotkeys.default.ini        ← THE ONE TRACKED FILE. what ships; seeds hotkeys.ini
 │   ├── hotkeys.ini                your keys
-│   ├── mass_gui.cfg               your settings + calibrated OCR rects
+│   ├── settings.cfg               your settings + calibrated OCR rects
 │   ├── masses.json                your masses — GUI-owned (§5, was 1/2/3_mass.ahk)
 │   ├── hotstring_overloads.ini    your overload variants
 │   ├── mass_archive.txt           every mass you have parsed
@@ -172,7 +172,7 @@ MMA/
 - **Blast radius is visible.** Everything under `content/` and `userdata/` is safe to
   edit and safe to lose; everything under `src/` is not.
 - **Settings stop being scattered.** Six gitignore rules across the root collapse into
-  one folder rule — and it closes the `mass_gui.cfg` leak in §1.3.
+  one folder rule — and it closes the `settings.cfg` leak in §1.3.
 - **Entry points are marked**, which is the one thing a folder tree can't express on its
   own (they are mixed in with libraries by necessity, since AHK runs files, not modules).
 
@@ -190,11 +190,11 @@ rule silently fails**:
 ```gitignore
 # WRONG — git never descends into an excluded directory, so the negation is dead
 userdata/
-!userdata/hotkeys.default.ini
+!userdata/config/defaults/hotkeys.default.ini
 
 # RIGHT — exclude the contents, not the directory
 userdata/*
-!userdata/hotkeys.default.ini
+!userdata/config/defaults/hotkeys.default.ini
 ```
 
 This is worth getting right the first time: the failure mode is that
@@ -316,7 +316,7 @@ stale, and none of them could have been right.
 
 All of it is done.
 
-1. ~~Delete junk; fix `.gitignore`; untrack `mass_gui.cfg`.~~
+1. ~~Delete junk; fix `.gitignore`; untrack `settings.cfg`.~~
 2. ~~Anchors → `MMA_ROOT`; enumerate the hotstring sources.~~
 3. ~~`MMA_ScriptPath`. No migration shim needed (4.7).~~
 4. ~~Move `content/`, `userdata/`, `src/`, `tools/`, `docs/`; update README and the
@@ -657,7 +657,7 @@ nasty: a save that produces subtly wrong source produces a file that **won't loa
 key. Data files do not have syntax errors that silently kill a process.
 
 ```
-userdata/masses.json          ← models[].masses[].{mass,fu1,fu1_5,…,alts,branches,ppv}
+userdata/data/masses.json          ← models[].masses[].{mass,fu1,fu1_5,…,alts,branches,ppv}
 ```
 
 Three further wins:
@@ -679,7 +679,7 @@ by hand, which is the same trap in a new costume.
 
 - `content/models/` **disappears.** `content/` is then a clean rule: *hand-written AHK
   only* — `general.ahk` and `accounts/`. Nothing in it is generated.
-- `userdata/masses.json` sits next to `mass_archive.txt`, which is already "every mass you
+- `userdata/data/masses.json` sits next to `mass_archive.txt`, which is already "every mass you
   have parsed". Live masses beside archived masses is the obvious home.
 - `src/mass/engine.ahk` becomes the entry point (was `1_mass.ahk` + `mass_runtime.ahk`).
 - **The nav keys need a home.** `1_mass.ahk` owns `nav.*`, `chat.*` and the utility keys
@@ -759,7 +759,7 @@ happened*), and all exactly what *"why did it silently do nothing?"* is asking a
 
 ### 7.3 The three switches
 
-`mass_gui.cfg [Debug]`, owned by **Settings ▸ Debug** and written nowhere else — the
+`settings.cfg [Debug]`, owned by **Settings ▸ Debug** and written nowhere else — the
 same one-control-one-place rule the Features tab follows (§1.3).
 
 | Key | Default | What it does |
@@ -802,7 +802,7 @@ because a failure is never noise.
 ### 7.5 The diagnostic report
 
 **Settings ▸ Debug ▸ Diagnostic report** writes one file to hand over:
-environment, `mass_gui.cfg` and `hotkeys.ini` in full, `userdata\` file names and sizes,
+environment, `settings.cfg` and `hotkeys.ini` in full, `userdata\` file names and sizes,
 and the last 400 log lines. Masses and message text are deliberately **excluded** — the
 report gets sent to somebody, and those are the user's work, not diagnostic data.
 

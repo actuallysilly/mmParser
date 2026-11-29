@@ -73,7 +73,7 @@ read-only and point back at it, so no key has a checkbox in two places.
 ```
 MMA.ahk        the one thing you double-click
 src/           code. not yours to edit.
-userdata/      every setting and message; your keys in userdata/profiles/<you>/.
+userdata/      every setting and message; your keys in userdata/config/profiles/<you>/.
                your hotstrings: userdata/hotstrings/general.ahk + userdata/hotstrings/accounts/*.ahk
 tools/         dev rigs, the installer, the test scripts
 docs/          start at docs/README.md: roadmap, features, guides, dev docs

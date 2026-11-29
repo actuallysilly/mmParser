@@ -455,7 +455,7 @@ def selftest() -> int:
     root = Path(__file__).resolve().parents[3]
     pages = sorted((UD.OCR / "lore_pages").glob("*/page_000.png"))
     if not pages:
-        print("no saved page to test on (userdata/ocr/lore_pages)")
+        print("no saved page to test on (userdata/data/ocr/lore_pages)")
         return 0
     full = np.asarray(Image.open(pages[0]).convert("RGB"))
     pane = full[185:1150, 551:3055]

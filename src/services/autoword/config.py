@@ -1,7 +1,7 @@
 """
 autoword — configuration.
 
-Every knob lives in userdata\\autoword.ini, never in code. The file is written
+Every knob lives in userdata\\config\\autoword.ini, never in code. The file is written
 with commented defaults the first time the service starts, so the ini itself is
 the documentation and nothing has to be edited here to retune the feature.
 
@@ -134,7 +134,7 @@ AutoCompleteOnlyFragments = true
 
 ; and never these, whatever the rules above decide. Comma separated, and it is
 ; the finished word that goes here, not what you typed: `does, your, legs`.
-; userdata\\autoword\\vocabulary.tsv lists every word you use, commonest first —
+; userdata\\data\\autoword\\vocabulary.tsv lists every word you use, commonest first —
 ; that is the file to skim when this list needs adding to.
 AutoCompleteNever =
 
@@ -165,7 +165,7 @@ Key = ctrl+tab
 ; glance rather than what you can reach.
 ListSize = 5
 
-; the words themselves live in userdata\\autoword\\reword.txt — one group per
+; the words themselves live in userdata\\data\\autoword\\reword.txt — one group per
 ; line, comma separated, symmetric, written with a starter set the first time
 ; the service runs. Edit it freely; it is re-read on start.
 
@@ -185,7 +185,7 @@ RetrainOnStart = true
 ; extra corpus files (one sentence per line) to train on, comma separated
 ExtraCorpora =
 ; what the n-gram learns from:
-;   repaired  userdata\\corpus\\repaired (the merged, repaired old logs) plus the
+;   repaired  userdata\\data\\corpus\\repaired (the merged, repaired old logs) plus the
 ;             new typelog's sent messages - the default
 ;   legacy    the old raw keystroke dumps, repaired on the fly. They are full of
 ;             deleted drafts; kept only to compare against
@@ -199,13 +199,13 @@ Corpus = repaired
 ;           logs both hit rates to debuglogs\\autoword_lm_shadow.log
 Predictor = ngram
 ; the fine-tuned model folder, relative to the MMA folder or absolute
-LmPath = userdata\\corpus\\models\\qwen05-ft
+LmPath = userdata\\data\\corpus\\models\\qwen05-ft
 ; how much the n-gram counts in the mix: LM + weight * log(n-gram)
 LmWeight = 0.5
 ; what the language model reads before the message you are typing:
 ;   typed   your previous sent message, as you typed it
 ;   chat    the open chat's last few bubbles, fan and model, as the chat reader
-;           OCR'd them (userdata\\chat_now.json). Needs Settings > Features >
+;           OCR'd them (userdata\\live\\chat_now.json). Needs Settings > Features >
 ;           "Chat reader" on; falls back to typed whenever its read is missing
 ;           or for another window. Only lm and shadow use it.
 Context = typed
@@ -265,7 +265,7 @@ class Config:
     extra_corpora: list[str] = field(default_factory=list)
     corpus: str = "repaired"
     predictor: str = "ngram"
-    lm_path: str = r"userdata\corpus\models\qwen05-ft"
+    lm_path: str = r"userdata\data\corpus\models\qwen05-ft"
     lm_weight: float = 0.5
     lm_context: str = "typed"
 
@@ -350,7 +350,7 @@ def load(path: Path = INI) -> Config:
         extra_corpora=_csv(get("Model", "ExtraCorpora", "")),
         corpus=get("Model", "Corpus", "repaired").strip().lower(),
         predictor=get("Model", "Predictor", "ngram").strip().lower(),
-        lm_path=get("Model", "LmPath", r"userdata\corpus\models\qwen05-ft").strip(),
+        lm_path=get("Model", "LmPath", r"userdata\data\corpus\models\qwen05-ft").strip(),
         lm_weight=num("Model", "LmWeight", 0.5, float),
         lm_context=get("Model", "Context", "typed").strip().lower(),
         strip_offset_x=num("Strip", "OffsetX", 40),

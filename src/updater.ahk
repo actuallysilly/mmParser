@@ -7,7 +7,7 @@ CFG_FILE   := MMA_CFG
 UPDATE_URL := IniRead(CFG_FILE, "Update", "URL", "https://raw.githubusercontent.com/actuallysilly/mmParser/main")
 
 if UPDATE_URL = "" {
-    MsgBox "No update URL in mass_gui.cfg.",, 0x10
+    MsgBox "No update URL in settings.cfg.",, 0x10
     ExitApp
 }
 
@@ -64,7 +64,7 @@ try {
 ; copies in the repo are the maintainer's, and there is no file under it that a
 ; release needs to push. Anyone installing fresh clones or runs install.bat —
 ; this path only ever runs against an install that already exists.
-skipExact  := Map("userdata/mass_gui.cfg", 1,
+skipExact  := Map("userdata/mass_gui.cfg", 1, "userdata/config/settings.cfg", 1,
                   "userdata/hotkeys.ini",  1,
                   "userdata/masses.json",  1)
 ; userdata/hotstrings/ is where content/ moved (2026-11-29): the same hand-written
@@ -88,6 +88,11 @@ while RegExMatch(treeJson, '"path":"([^"]+)","mode":"[^"]+","type":"blob"', &m, 
             }
         }
     }
+    ; userdata\ is the user's, whole (2026-11-29 layout): only what MMA SHIPS in it
+    ; is updated, the two defaults and the map of the folder.
+    if (!excluded && SubStr(path, 1, 9) = "userdata/"
+        && SubStr(path, 1, 25) != "userdata/config/defaults/" && path != "userdata/README.md")
+        excluded := true
     if !excluded
         updatePaths.Push(path)
 }
@@ -96,7 +101,7 @@ while RegExMatch(treeJson, '"path":"([^"]+)","mode":"[^"]+","type":"blob"', &m, 
 ; keeping a record of — a "MMA broke after I updated" report is answerable only if
 ; something wrote down which files changed and which of them did not land.
 LOGI("update", "updating " updatePaths.Length " file(s); user files skipped:"
-             . " mass_gui.cfg, hotkeys.ini, masses.json, and all of content\\")
+             . " everything in userdata\ but the shipped defaults")
 
 failed := []
 for i, path in updatePaths {

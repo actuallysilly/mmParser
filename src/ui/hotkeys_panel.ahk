@@ -22,7 +22,7 @@
 ;  This was a whole separate PROCESS: its own Gui, its own #SingleInstance, its own
 ;  Save and Close. That is one more window to find, arrange and close for a thing
 ;  that is plainly a setting — and it made "settings" mean three windows that each
-;  wrote mass_gui.cfg and hotkeys.ini with no idea the others existed.
+;  wrote settings.cfg and hotkeys.ini with no idea the others existed.
 ;
 ;  Everything here is instance state on the class rather than script globals, which
 ;  is what makes embedding possible at all: the old file kept `g`, `lv`, `dirty`

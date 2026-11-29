@@ -25,7 +25,7 @@ DPI_ScriptWide()
 ;
 ;  So MMA does the subtraction and paints the answer: rows past a threshold get a
 ;  thick border in that threshold's colour. Thresholds and colours are yours —
-;  Settings ▸ General ▸ Reply timers, or [ReplyBox] in mass_gui.cfg.
+;  Settings ▸ General ▸ Reply timers, or [ReplyBox] in settings.cfg.
 ;
 ;      under 3 min   nothing        4-6 min   red
 ;      3-4 min       yellow         6-10 min  pink        10 min+   white
@@ -119,7 +119,7 @@ if (IniRead(CFG, "ReplyBox", "RowH", "") = "") {
                   , "Tier1","3,FFD24A", "Tier2","4,FF4A4A"
                   , "Tier3","6,FF7AD9", "Tier4","10,FFFFFF")
         try IniWrite(v, CFG, "ReplyBox", k)
-    LOGI("replybox", "seeded [ReplyBox] defaults into mass_gui.cfg — the list"
+    LOGI("replybox", "seeded [ReplyBox] defaults into settings.cfg — the list"
                    . " region is still empty, so nothing is painted until you"
                    . " calibrate it under Settings > General > Reply timers")
 }

@@ -11,7 +11,7 @@
 ;  load, exits 0, and says nothing — the same silent death as the `base`-is-
 ;  reserved bug. Data files do not have syntax errors that kill a process.
 ;
-;  So the library is now userdata\masses.json, and this module is the only thing
+;  So the library is now userdata\data\masses.json, and this module is the only thing
 ;  that reads or writes it. See docs/dev/decisions.md §5.
 ;
 ;  ── Shape ────────────────────────────────────────────────────────────────────

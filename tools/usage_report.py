@@ -1,5 +1,5 @@
 """
-tools/usage_report.py — what you actually used, from userdata/usage/*.tsv.
+tools/usage_report.py — what you actually used, from userdata/data/usage/*.tsv.
 
     python tools/usage_report.py              last 14 days
     python tools/usage_report.py --days 30

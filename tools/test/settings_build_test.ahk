@@ -23,7 +23,7 @@
 
 ; A third argument previews a theme — `settings_build_test.ahk hold 8 dark`.
 ;
-; Through the environment, NOT by writing Theme into mass_gui.cfg: a tool that
+; Through the environment, NOT by writing Theme into settings.cfg: a tool that
 ; leaves your settings changed is a tool that has broken something, and this one
 ; is run casually. Set before the first THEME_ call, which is why it is up here
 ; with the includes rather than down with the rest of the argument handling.

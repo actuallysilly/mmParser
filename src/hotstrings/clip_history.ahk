@@ -9,7 +9,7 @@
 ;  it is full (a queue), never records MMA's own pastes. Windows' own history is
 ;  switched off on this PC because it is not private, so:
 ;
-;  - text only, kept in userdata\clipboard_history.txt on THIS PC, nothing else
+;  - text only, kept in userdata\data\clipboard_history.txt on THIS PC, nothing else
 ;  - copies a password manager marks "do not record" are skipped (the standard
 ;    ExcludeClipboardContentFromMonitorProcessing / CanIncludeInClipboardHistory
 ;    / Clipboard Viewer Ignore formats)
@@ -22,10 +22,10 @@
 ;    pressed those on purpose.)
 ;
 ;  Lives in the main window's process (CORE_Arm calls CLIP_Arm), the one MMA
-;  process that is always up. Size: mass_gui.cfg [Clipboard] Size (default 25).
+;  process that is always up. Size: settings.cfg [Clipboard] Size (default 25).
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-global CLIP_FILE := MMA_USERDATA "\clipboard_history.txt"
+global CLIP_FILE := MMA_CLIPS
 global CLIP_ITEMS := []                  ; newest first
 global CLIP_MAX_CHARS := 20000           ; a copy bigger than this is a document, not a clip
 global CLIP_PREVIEW := 64

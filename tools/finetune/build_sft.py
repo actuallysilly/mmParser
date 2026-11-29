@@ -13,12 +13,12 @@ time (suggest.py mode co):
 Kept only when the burst is Silly's own (SIGNERS), follows a fan message, has no
 gap in the read before or inside it, is not a PPV, is 1-4 texts of at most 30
 words, and contains no fan name, money word, meet-up, email, blocklisted
-string (userdata/corpus/scrub.txt) or OCR junk. Pasted scripts mostly fall out
+string (userdata/data/corpus/scrub.txt) or OCR junk. Pasted scripts mostly fall out
 on the length rule, so it learns her freestyle.
 
 Chats are split train/eval by a hash of the chat file, so no chat is in both.
 
-    python tools/finetune/build_sft.py           -> userdata/corpus/sft/co_v1/
+    python tools/finetune/build_sft.py           -> userdata/data/corpus/sft/co_v1/
 """
 from __future__ import annotations
 

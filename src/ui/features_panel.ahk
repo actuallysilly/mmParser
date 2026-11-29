@@ -5,7 +5,7 @@
 ;  features_panel.ahk — the Easy/Advanced switch and every feature's on/off box.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Was its own window ("Mode & features"), reached by a button inside Settings.
-;  Two windows, both writing mass_gui.cfg, and six cfg keys that BOTH of them
+;  Two windows, both writing settings.cfg, and six cfg keys that BOTH of them
 ;  offered a checkbox for — MouseControl, FastParseAutosave, AutomationListener,
 ;  Pinger, AutoDetectModel, StatsOverlay. Whichever you saved last won, so turning
 ;  the pinger on in one window and pressing Save in the other turned it back off.

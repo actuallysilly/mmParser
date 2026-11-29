@@ -174,7 +174,7 @@ _PpvPick(n) {
     ; the ranking is any good (did the top one get picked, did it sell).
     try FileAppend(JSON.Stringify(Map("at", A_Now, "fan", _ppvFan, "n", n, "id", r["id"],
                                       "price", r["price"], "text", r["text"])) "`n",
-                   MMA_USERDATA "\ppv_picks.jsonl", "UTF-8-RAW")
+                   MMA_PPV_PICKS, "UTF-8-RAW")
     A_Clipboard := StrReplace(StrReplace(r["text"], "`r`n", "`n"), "`n", "`r`n")
     _PpvPickClose()
     ToolTip("PPV caption copied (usually $" _PpvMoney(r["price"]) ") — Ctrl+V to paste")

@@ -19,7 +19,7 @@
 ;
 ;  ─── IT WRITES TWO SETTINGS KEYS ─────────────────────────────────────
 ;  It has to: FuSingle and DefaultFu3 ARE the behaviour under test, and shape.ahk
-;  reads them from mass_gui.cfg by design (per call, so an edit applies without a
+;  reads them from settings.cfg by design (per call, so an edit applies without a
 ;  restart). Both are snapshotted and put back in Finish(), which every exit path
 ;  goes through — including the error handler.
 ;

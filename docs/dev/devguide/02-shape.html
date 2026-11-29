@@ -247,7 +247,7 @@ the fastest way to tell them apart.</p>
 <thead><tr><th>File</th><th>Written by</th><th>Read by</th><th>Holds</th></tr></thead>
 <tbody>
 <tr><td><code>masses.json</code></td><td>GUI</td><td>engine</td><td><strong>The mass library.</strong> Every message you have written.</td></tr>
-<tr><td><code>mass_gui.cfg</code></td><td>Settings, and several others</td><td>everyone</td><td>Every setting, every feature's on/off key, calibrated rectangles, model names, the last-sent note, the lock.</td></tr>
+<tr><td><code>settings.cfg</code></td><td>Settings, and several others</td><td>everyone</td><td>Every setting, every feature's on/off key, calibrated rectangles, model names, the last-sent note, the lock.</td></tr>
 <tr><td><code>hotkeys.ini</code></td><td>the hotkey editor</td><td>every process that binds a key</td><td>Every binding in MMA.</td></tr>
 <tr><td><code>hotkeys.default.ini</code></td><td>ships with the repo</td><td><code>HK_MergeDefaults</code></td><td>Seeds a fresh install; new keys are folded in additively on update.</td></tr>
 <tr><td><code>detector_status.ini</code></td><td>model_detector</td><td>active_model.ahk</td><td>The active model name, tab index, pill x.</td></tr>
@@ -432,7 +432,7 @@ checkbox.</strong></p>
         │ reads                                                     │ writes
         ▼                                                           ▼
   ╔═══════════════╗   ╔════════════════╗   ╔═══════════════╗  ╔═══════════════════╗
-  ║  masses.json  ║   ║  hotkeys.ini   ║   ║ mass_gui.cfg  ║  ║ detector_status   ║
+  ║  masses.json  ║   ║  hotkeys.ini   ║   ║ settings.cfg  ║  ║ detector_status   ║
   ╚═══════▲═══════╝   ╚════════════════╝   ╚═══════════════╝  ╚═══════════════════╝
           │ writes, then posts MMA_MSG_MASSES_CHANGED
       (the shell)

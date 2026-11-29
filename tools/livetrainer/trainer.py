@@ -1,7 +1,7 @@
 """
 Live Trainer — the logic. No window in here, so all of it can be tested offline.
 
-The chat reader (src/services/llm/chatreader.pyw) keeps userdata/chat_now.json
+The chat reader (src/services/llm/chatreader.pyw) keeps userdata/live/chat_now.json
 OCR'd: the turns on screen and, from the same frame, the fan's name. This
 follows that file and keeps, per account + fan, the WHOLE conversation seen so
 far, not just the screenful:
@@ -21,12 +21,12 @@ Then the loop, which is the point of the app:
                    `actual`: the answer a chatter actually gave.
     you grade   -> 1-10 + an optional note on the draft.
 
-Every change to a draft writes its full record to userdata/livetrainer/
+Every change to a draft writes its full record to userdata/data/livetrainer/
 ratings.jsonl (latest line per id wins): the whole chat before it, the context
 it was made from, the grade and your actual reply. A graded draft with an actual
 reply is a ready-made preference pair.
 
-History lives in userdata/livetrainer/<account>/<fan>.json.
+History lives in userdata/data/livetrainer/<account>/<fan>.json.
 """
 from __future__ import annotations
 

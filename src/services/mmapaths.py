@@ -2,19 +2,19 @@
 mmapaths.py — every userdata path the Python side uses, named once.
 
 Before this file, 35 Python files each wrote their own
-`MMA_ROOT / "userdata" / "chat_now.json"`. Moving one file meant finding every
-copy. Now a file asks for `UD.CHAT_NOW`, and a move is one line here (plus the
-AHK side, src/core/paths.ahk).
+`MMA_ROOT / "userdata" / "chat_now.json"`. Now a file asks for `UD.CHAT_NOW`,
+and a move is one line here (plus the AHK side, src/core/paths.ahk).
 
-Nothing has moved yet (2026-11-29, step 1 of docs/proposals/userdata-layout).
-The comment on each group says where it is going:
+userdata\\ in four groups (2026-11-29):
 
-    config\\   settings you set           (mass_gui.cfg becomes settings.cfg)
-    live\\     rewritten all the time     (safe to delete while MMA is closed)
+    config\\   what you set               (mass_gui.cfg is now settings.cfg)
+    data\\     what MMA records           (back this up)
+    live\\     MMA's programs talking     (safe to delete while MMA is closed)
     cache\\    rebuilt on demand          (safe to delete any time)
-    data\\     recordings, training data  (back up)
 
-Use it like this:
+MMA.ahk moves anything still in the old flat place on start
+(src/core/layout_migrate.ahk). Until it has, each name falls back to the old
+place when only that one exists, so nothing is looked for where it is not yet.
 
     sys.path.insert(0, str(<MMA root> / "src" / "services"))
     import mmapaths as UD
@@ -26,44 +26,64 @@ from pathlib import Path
 
 MMA_ROOT = Path(__file__).resolve().parents[2]
 USERDATA = MMA_ROOT / "userdata"
+CONFIG = USERDATA / "config"
+DATA = USERDATA / "data"
+LIVE = USERDATA / "live"
+CACHE = USERDATA / "cache"
+for _d in (CONFIG, DATA, LIVE, CACHE):
+    try:
+        _d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+
+
+def _at(new: Path, old: str) -> Path:
+    """The new place, unless only the old one exists (before the move ran)."""
+    o = USERDATA / old
+    return new if new.exists() or not o.exists() else o
+
 
 # ── config: what you set ─────────────────────────────────────────────────────
-SETTINGS = USERDATA / "mass_gui.cfg"            # every setting (Settings window)
-LLM_INI = USERDATA / "llm.ini"
-AUTOWORD_INI = USERDATA / "autoword.ini"
-PROFILE_INI = USERDATA / "profile.ini"
-PROFILES = USERDATA / "profiles"
-PERSONAS = USERDATA / "personas"
-SOUNDS = USERDATA / "sounds"
+SETTINGS = _at(CONFIG / "settings.cfg", "mass_gui.cfg")     # every setting
+LLM_INI = _at(CONFIG / "llm.ini", "llm.ini")
+AUTOWORD_INI = _at(CONFIG / "autoword.ini", "autoword.ini")
+OVERLOADS = _at(CONFIG / "hotstring_overloads.ini", "hotstring_overloads.ini")
+PROFILE_INI = _at(CONFIG / "profile.ini", "profile.ini")
+PROFILES = _at(CONFIG / "profiles", "profiles")
+PERSONAS = _at(CONFIG / "personas", "personas")
+SOUNDS = _at(CONFIG / "sounds", "sounds")
+DEFAULTS = CONFIG / "defaults"                              # shipped, in git
 
 # ── live: rewritten all the time ─────────────────────────────────────────────
-CHAT_NOW = USERDATA / "chat_now.json"           # the chat reader's last read
-ACTIVE_NOW = USERDATA / "active_now.ini"        # the account the engine resolved
-DETECTOR = USERDATA / "detector_status.ini"     # Screen Map -> sending keys
-LAYOUT = USERDATA / "layout"
-LAYOUT_MAP = LAYOUT / "infloww.json"            # Screen Map: every Infloww window
-LORE_LAST = USERDATA / "lore_last.json"
-SUGGEST_LAST = USERDATA / "suggest_last.json"
-
-# ── cache: rebuilt on demand ─────────────────────────────────────────────────
-CACHE = USERDATA / "cache"
-CHAT_NOW_TXT = CACHE / "chat_now.txt"           # Screen Map "read chat now" answer
+CHAT_NOW = _at(LIVE / "chat_now.json", "chat_now.json")     # chat reader's last read
+ACTIVE_NOW = _at(LIVE / "active_now.ini", "active_now.ini")
+DETECTOR = _at(LIVE / "detector_status.ini", "detector_status.ini")
+LAYOUT = _at(LIVE / "layout", "layout")
+LAYOUT_MAP = LAYOUT / "infloww.json"                        # Screen Map
+LORE_LAST = _at(LIVE / "lore_last.json", "lore_last.json")
+SUGGEST_LAST = _at(LIVE / "suggest_last.json", "suggest_last.json")
+CHAT_NOW_TXT = _at(LIVE / "chat_now.txt", "cache/chat_now.txt")  # "read chat now"
 
 # ── data: recordings and training data (back up) ─────────────────────────────
-MASS_ARCHIVE = USERDATA / "mass_archive.txt"
-SHIFTLOG = USERDATA / "shiftlog"
+MASSES = _at(DATA / "masses.json", "masses.json")
+MASS_ARCHIVE = _at(DATA / "mass_archive.txt", "mass_archive.txt")
+SHIFTLOG = _at(DATA / "shiftlog", "shiftlog")
 SHIFTLOG_CHATS = SHIFTLOG / "chats"
-TYPELOG = USERDATA / "typelog"
+TYPELOG = _at(DATA / "typelog", "typelog")
 TYPELOG_MESSAGES = TYPELOG / "messages"
-CORPUS = USERDATA / "corpus"
-AUTOWORD = USERDATA / "autoword"
-TESTFLOW = USERDATA / "testflow"
-LIVETRAINER = USERDATA / "livetrainer"
-OCR = USERDATA / "ocr"
-USAGE = USERDATA / "usage"
-PPVLIB = USERDATA / "ppvlib.json"
-SUGGEST_RATINGS = USERDATA / "suggest_ratings.jsonl"
-SALES_TALLY = USERDATA / "sales_tally.txt"
+CORPUS = _at(DATA / "corpus", "corpus")
+AUTOWORD = _at(DATA / "autoword", "autoword")
+TESTFLOW = _at(DATA / "testflow", "testflow")
+LIVETRAINER = _at(DATA / "livetrainer", "livetrainer")
+OCR = _at(DATA / "ocr", "ocr")
+USAGE = _at(DATA / "usage", "usage")
+ACTIVITY = _at(DATA / "activity", "activity")
+PPVLIB = _at(DATA / "ppvlib.json", "ppvlib.json")
+SUGGEST_RATINGS = _at(DATA / "suggest_ratings.jsonl", "suggest_ratings.jsonl")
+SALES_TALLY = _at(DATA / "sales_tally.txt", "sales_tally.txt")
+
+# ── cache: rebuilt on demand ─────────────────────────────────────────────────
+OCR_SYNTH = _at(CACHE / "ocr_synth", "ocr/synth")           # ~250k practice pictures
 
 
 if __name__ == "__main__":

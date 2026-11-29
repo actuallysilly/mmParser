@@ -306,7 +306,7 @@ PromptSaveTarget(detectedName := "") {
     if !modelItems.Length {
         LOGE("gui.import", "modelCount is " modelCount ", so the import prompt had no"
                          . " models to offer — showing model 1 so the mass can still"
-                         . " be routed", "[Settings] ModelCount in mass_gui.cfg")
+                         . " be routed", "[Settings] ModelCount in settings.cfg")
         modelItems.Push("1: " ModelNameForSlot(1))
     }
 
@@ -444,7 +444,7 @@ OpenHotstrings(*) {
     try Run(A_AhkPath ' "' path '"')
 }
 
-; mass_gui.cfg is an ini, and an ini value is one line. A multi-line setting is
+; settings.cfg is an ini, and an ini value is one line. A multi-line setting is
 ; stored with a literal `n per break — the escape the alt fields already use, and
 ; the one MASS_SplitParts reads, so the model scripts need no new decoder.
 _EncodeMultiline(s) {
@@ -482,7 +482,7 @@ CheckUpdate(silent := false, *) {
 
     if UPDATE_URL = "" {
         if !silent
-            MsgBox "No update URL configured.`nSet [Update] URL= in mass_gui.cfg.",, 0x10
+            MsgBox "No update URL configured.`nSet [Update] URL= in settings.cfg.",, 0x10
         return
     }
 
@@ -1323,7 +1323,7 @@ CORE_SettingsChangedFromMsg(wParam, lParam, msg, hwnd) {
 }
 
 ; ── Autoword's settings ──────────────────────────────────────────────────────
-;  Settings ▸ Autoword writes userdata\autoword.ini, and autoword reads that
+;  Settings ▸ Autoword writes userdata\config\autoword.ini, and autoword reads that
 ;  once, at startup. So after either Settings window saves, this compares the
 ;  file with what it was and, when it moved and autoword is running, restarts
 ;  it through the Tools window's restart — the one that waits for the old
@@ -1342,7 +1342,7 @@ CORE_SettingsChangedFromMsg(wParam, lParam, msg, hwnd) {
 global CORE_AW_SIG := CORE_AutowordModelSig()
 
 CORE_AutowordModelSig() {
-    try return FileRead(MMA_USERDATA "\autoword.ini", "UTF-8")
+    try return FileRead(MMA_AUTOWORD_INI, "UTF-8")
     return ""
 }
 

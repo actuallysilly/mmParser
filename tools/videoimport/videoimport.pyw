@@ -6,7 +6,7 @@ A small window over src/services/llm/video2chat.py, which does the work:
     Video     the recording (OBS, a recorded Discord stream, anything showing Infloww)
     Account   the creator it belongs to (blank = the file's name)
     Save / One-time view
-        Save           into the real shift log (userdata/shiftlog), exactly as
+        Save           into the real shift log (userdata/data/shiftlog), exactly as
                        `video2chat.py VIDEO` does; open it in the Fan Viewer with
                        Source: shift log.
         One-time view  into a temp folder; a Fan Viewer opens on just that video

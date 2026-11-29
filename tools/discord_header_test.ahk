@@ -14,7 +14,7 @@
 ;  So the band below only matters for that fallback. If "title" already shows the
 ;  channel, routing works and there is nothing to tune. Otherwise: open the
 ;  channel you import from, press Re-read, and nudge X/Y/W/H until "header"
-;  shows the slug, then Save — sequences.ahk reads mass_gui.cfg [Discord] on its
+;  shows the slug, then Save — sequences.ahk reads settings.cfg [Discord] on its
 ;  next run.
 ;
 ;  Reads the window directly (PrintWindow), so Discord does NOT have to be in
@@ -116,6 +116,6 @@ SaveBand(*) {
     b := Band()
     for k, v in Map("HeaderX", b.x, "HeaderY", b.y, "HeaderW", b.w, "HeaderH", b.h)
         IniWrite(v, CFG, "Discord", k)
-    outEd.Value := "Saved to mass_gui.cfg [Discord].`r`n`r`n"
+    outEd.Value := "Saved to settings.cfg [Discord].`r`n`r`n"
                  . "Restart sequences.ahk (or MMA) to use it."
 }
