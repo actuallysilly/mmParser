@@ -336,6 +336,7 @@ HK_Def("mass.active.nextFu", "Auto detect next follow up (single button mode) â€
 ;  that leaves the detector in charge would be lying about what it does.
 HK_Section("mass.select", "Mass â€” pick the active model")
 HK_Def("mass.select.next", "Next model (cycle)",  , "engine.ahk")
+HK_Def("mass.select.editNext", "Next follow-up: type it, don't send (once)", , "engine.ahk")
 HK_Def("mass.select.m1",   "Active model = 1",    , "engine.ahk")
 HK_Def("mass.select.m2",   "Active model = 2",    , "engine.ahk")
 HK_Def("mass.select.m3",   "Active model = 3",    , "engine.ahk")

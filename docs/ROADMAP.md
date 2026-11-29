@@ -43,7 +43,7 @@ Status words: **done** · **built, not proven live** · **next** · **later** ·
 | Profiles (`__profile`) | built, migration tested | `__profile` lists "Silly"; New profile… for your friend |
 | Parser: `---` separator | done, tested on the real mass | paste a mass ending in `---` |
 | `__lore` past big PPVs (playing preview / chat jump) | built, simulated; not re-run live | `__lore` on a fan with a video PPV |
-| Clipboard history, OCR to clipboard, Debug Suite | built | Ctrl+Win+V · Ctrl+Shift+Win+R · Ctrl+Shift+Win+B |
+| Clipboard history, OCR to clipboard, Debug Suite | built | Ctrl+Win+V · Ctrl+Shift+Win+R · Ctrl+Shift+Win+K (moved off +B 2026-11-29: Windows owns it) |
 
 If the shared keys do nothing: Settings ▸ Features ▸ untick **Screen Map** (the old detector returns).
 

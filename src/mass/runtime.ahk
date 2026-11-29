@@ -228,6 +228,13 @@ _DoFuGroup(group, editable, openTab) {
     ; Each extra is both a user setting and a feature; Easy mode drops both back
     ; to "paste the follow-up and press Enter", which is all v1.4.0 did.
     editable := editable && FEAT("editableFu")
+    global MASS_EDIT_NEXT
+    if MASS_EDIT_NEXT {                ; the one-shot key (ToggleEditNext): this one only
+        MASS_EDIT_NEXT := false
+        SetTimer(_EditNextExpire, 0)
+        editable := true
+        LOGI("mass.editNext", "used on follow-up " group)
+    }
     openTab  := openTab  && FEAT("openTab")
     ; The state every follow-up decision is made from, in one line, before any of
     ; it is acted on. Which model, which mass slot, and the modifiers — the things
@@ -582,6 +589,36 @@ MassBindSelect() {
     ; that does nothing most of the time, and the thing you want when a lock is on
     ; is never "lock again" — see ToggleMassLock.
     HK_Bind("mass.select.lock", ToggleMassLock)
+    HK_Bind("mass.select.editNext", ToggleEditNext)
+}
+
+; ── the next follow-up, editable, once (Silly, 2026-11-29: "a hotkey") ──────────
+;  The Settings boxes make EVERY f1/f2/f3 editable until unticked. This is the
+;  mid-shift version: press it, and only the next follow-up is typed without
+;  Enter so you can tweak it; after that, sending is normal again. Press again
+;  to cancel. Forgets itself after EDIT_NEXT_MS so it can never surprise you an
+;  hour later. Works even with "Editable follow-ups" switched off in Features:
+;  pressing the key IS the request.
+global MASS_EDIT_NEXT := false
+global EDIT_NEXT_MS := 120000
+
+ToggleEditNext(*) {
+    global MASS_EDIT_NEXT, EDIT_NEXT_MS
+    MASS_EDIT_NEXT := !MASS_EDIT_NEXT
+    SetTimer(_EditNextExpire, MASS_EDIT_NEXT ? -EDIT_NEXT_MS : 0)
+    LOGI("mass.editNext", MASS_EDIT_NEXT ? "armed: the next follow-up is typed, not sent"
+                                         : "cancelled")
+    _MassToast(MASS_EDIT_NEXT ? "Next follow-up: typed, NOT sent (you edit it).`nPress again to cancel."
+                              : "Cancelled: follow-ups send normally")
+}
+
+_EditNextExpire() {
+    global MASS_EDIT_NEXT
+    if !MASS_EDIT_NEXT
+        return
+    MASS_EDIT_NEXT := false
+    LOGI("mass.editNext", "expired unused after 2 minutes")
+    _MassToast("Editable next follow-up: expired (unused)")
 }
 
 SelectModel(n) {

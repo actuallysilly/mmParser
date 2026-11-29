@@ -28,7 +28,7 @@ Check(name, ok, detail := "") {
 }
 
 for k in ["^#l", "+#l", "^#d", "^#1", "^+#1", "#e", "#v", "^+#b", "^!Del",
-          "^+Escape", "!Tab", "^#Enter", "^#v", "+#s", "PrintScreen"]
+          "^+Escape", "!Tab", "^#Enter", "^#q", "+#s", "PrintScreen"]
     Check("refused " k, HKP_SystemOwner(k) != "", HKP_SystemOwner(k))
 
 for k in ["^#r", "^+#d", "^#F1", "^#F5", "^#i", "F13", "XButton1", "^+o", "^+#t", "^+#k", "^#F8", "^!F10"]

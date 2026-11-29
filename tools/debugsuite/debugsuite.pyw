@@ -10,7 +10,7 @@ Debug Suite — one window for MMA's debugging (Silly, 2026-11-28).
     Tests & usage   the self-tests that do not touch your settings, one click
                     each; the usage report
 
-Open it with Ctrl+Shift+Win+B or by typing __debug. Local only: a server on
+Open it with Ctrl+Shift+Win+K or by typing __debug (not +B: Windows restarts the graphics driver on that one). Local only: a server on
 127.0.0.1 and a window, nothing leaves the PC. The window title never contains
 "Infloww Messages" (tools match Infloww by that title).
 
