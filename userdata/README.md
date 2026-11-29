@@ -21,6 +21,7 @@ Everything MMA saves on this PC. Not in git (except this file and the two `*.def
 | `personas/` | Persona prompts for the AI. | you |
 | `sounds/` | Your purchase sound. | Settings |
 | `clipboard_history.txt` | Clipboard history (Ctrl+Win+V), last 25 copies. | MMA |
+| `ideas.txt` | Ideas typed with `__idea`, one per line, until they move onto the todo board. | `__idea` |
 
 ## Recordings and training data (keep)
 | | What |

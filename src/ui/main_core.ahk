@@ -1173,6 +1173,7 @@ CORE_Arm() {
     HK_Bind("gui.ocrClip",        OcrClipGo)
     HK_Bind("gui.debugSuite",     (*) => RUN_Open("debugsuite"))
     PROFILE_Arm()                 ; __profile: whose keys (core\profiles.ahk)
+    IDEA_Arm()                    ; __idea: one-line idea inbox (hotstrings\ideas.ahk)
 }
 
 ; ── the activity chart ────────────────────────────────────────────────────────
@@ -1337,6 +1338,7 @@ CORE_SettingsChangedFromMsg(wParam, lParam, msg, hwnd) {
 ; The private clipboard history; CORE_Arm starts it (see CLIP_Arm).
 #Include "../hotstrings/clip_history.ahk"
 #Include "../core/profiles.ahk"
+#Include "../hotstrings/ideas.ahk"
 global CORE_AW_SIG := CORE_AutowordModelSig()
 
 CORE_AutowordModelSig() {
