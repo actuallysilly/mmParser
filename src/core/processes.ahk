@@ -805,21 +805,61 @@ OBS_AutoRecordTick() {
     if (_win = OBS_SHIFT_HWND)
         return
     OBS_SHIFT_HWND := _win
+    ; Whatever happens next, check in 90 s that a recording is really growing:
+    ; "OBS was already open, but not recording" is how a whole shift went missing.
+    SetTimer(OBS_VerifyRecording, -90000)
     if ProcessExist("obs64.exe") {
-        LOGI("proc.obs", "Infloww Messages is up; OBS is already running, leaving it")
+        OBS_Note("info", "Infloww Messages is up; OBS is already running, leaving it")
         return
     }
     _obsExe := Trim(IniRead(MMA_CFG, "ShiftRecording", "ObsExe", OBS_EXE))
     if !FileExist(_obsExe) {
-        LOGW("proc.obs", "cannot auto-record the shift: OBS not found at " _obsExe)
+        OBS_Note("fail", "cannot auto-record the shift: OBS not found at " _obsExe)
         return
     }
     SplitPath(_obsExe, , &_obsDir)
     try {
         Run('"' _obsExe '" --profile "Shifts" --collection "Shifts" --startrecording'
           . ' --minimize-to-tray --disable-shutdown-check', _obsDir)
-        LOGI("proc.obs", "Infloww Messages is up; started OBS recording the shift")
+        OBS_Note("info", "Infloww Messages is up; started OBS recording the shift")
     } catch as e {
-        LOGW("proc.obs", "could not start OBS: " e.Message)
+        OBS_Note("fail", "could not start OBS: " e.Message)
     }
+}
+
+; Every auto-record decision, also in debuglogs\obs.log, which never rotates:
+; mma.log keeps a few hours, so a shift with no recording was unanswerable a day
+; later (board item lt-obs, 2026-11-29). kind: info | fail.
+OBS_Note(kind, msg) {
+    try FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss") "  " kind "  " msg "`n",
+                   MMA_DEBUGLOGS "\obs.log", "UTF-8-RAW")
+    if (kind = "fail")
+        LOGE("proc.obs", msg)
+    else
+        LOGI("proc.obs", msg)
+}
+
+; 90 s after a shift started: is a file in the recordings folder growing?
+; [ShiftRecording] Dir, default D:\ShiftRecordings. Says so loudly when not.
+OBS_VerifyRecording() {
+    dir := Trim(IniRead(MMA_CFG, "ShiftRecording", "Dir", "D:\ShiftRecordings"))
+    if !DirExist(dir) {
+        OBS_Note("fail", "cannot check the recording: folder " dir " does not exist"
+                       . " (set [ShiftRecording] Dir in settings.cfg)")
+        return
+    }
+    newest := "", newestT := ""
+    Loop Files, dir "\*.*", "R" {
+        if (newestT = "" || StrCompare(A_LoopFileTimeModified, newestT) > 0)
+            newest := A_LoopFileFullPath, newestT := A_LoopFileTimeModified
+    }
+    age := (newestT = "") ? 999999 : DateDiff(A_Now, newestT, "Seconds")
+    if (age <= 120) {
+        OBS_Note("info", "recording is growing: " newest)
+        return
+    }
+    OBS_Note("fail", "THIS SHIFT IS NOT BEING RECORDED: nothing in " dir
+                   . " changed in the last 2 minutes. Open OBS and press Start Recording.")
+    try TrayTip("OBS is not recording this shift. Open OBS and press Start Recording.",
+                "MMA", 0x2)
 }
