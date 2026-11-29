@@ -116,7 +116,11 @@ LOG_TAG        = "typelog"
 # The pause hotkey lives in MMA's one ini like every other key — never hard-coded
 # here (config-in-ini). Declared in hotkeys.ahk [typelog] and edited in the
 # Hotkeys GUI, but bound HERE (pynput), not by AHK, exactly like [automation].
-HOTKEYS_INI    = MMA_USERDATA / "hotkeys.ini"
+# Per profile since 2026-11-29 (userdata/profiles/<name>/hotkeys.ini): see
+# src/services/mmaprofile.py. Read once at start; a profile switch restarts MMA.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmaprofile  # noqa: E402
+HOTKEYS_INI = mmaprofile.hotkeys_ini()
 
 # Written by the mass engine (core/active_publish.ahk): which account MMA resolved,
 # and where the conversation list is on screen. Absent when MMA is not running, in

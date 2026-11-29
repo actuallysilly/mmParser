@@ -402,6 +402,7 @@ HK_Def("gui.actions",        "Actions menu (what can I do?)", ,             "act
 ; hotstring, and only a script that #Includes core\utils.ahk can send. Which
 ; one, and why exactly one, is HSQ_Register in hotstrings\quick_menu.ahk.
 HK_Def("gui.hotstringMenu",  "Hotstrings quick menu (pinned + recent)", ,   "general.ahk")
+HK_Def("gui.profile",        "Switch profile (whose keys; also __profile)", , "main_window.ahk")
 HK_Def("gui.debugSuite",     "Debug Suite (status, logs, screens, tests)", , "main_window.ahk")
 HK_Def("gui.ocrClip",        "OCR to clipboard (drag a box, text is copied)", , "main_window.ahk")
 HK_Def("gui.clipboard",      "Clipboard history (last copies, at the mouse)", , "main_window.ahk")

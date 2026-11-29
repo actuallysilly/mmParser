@@ -20,7 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 USAGE = ROOT / "userdata" / "usage"
-HOTKEYS = ROOT / "userdata" / "hotkeys.ini"
+sys.path.insert(0, str(ROOT / "src" / "services"))
+import mmaprofile  # noqa: E402
+HOTKEYS = mmaprofile.hotkeys_ini()
 
 
 def rows(since: datetime | None):
@@ -34,7 +36,7 @@ def rows(since: datetime | None):
             except ValueError:
                 continue
             if since is None or t >= since:
-                yield t, p[1], p[2], p[3]
+                yield t, p[1], p[2], p[3], (p[4] if len(p) > 4 else "")
 
 
 def bound_keys() -> dict[str, str]:
@@ -60,10 +62,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--profile", default=None, help="whose use (default: the active profile)")
+    ap.add_argument("--everyone", action="store_true", help="every profile together")
     a = ap.parse_args(argv)
     since = None if a.all else datetime.now() - timedelta(days=a.days)
-    data = list(rows(since))
-    span = "everything" if a.all else f"the last {a.days} days"
+    who = None if a.everyone else (a.profile or mmaprofile.active())
+    # lines from before profiles existed (no 5th column) count for everyone
+    data = [r[:4] for r in rows(since) if who is None or r[4] in ("", who)]
+    span = ("everything" if a.all else f"the last {a.days} days") +         (" (every profile)" if who is None else f" (profile {who})")
     if not data:
         print(f"No usage recorded in {span} yet ({USAGE}). Use MMA for a while, then run this again.")
         return 0

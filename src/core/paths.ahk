@@ -51,11 +51,24 @@ global MMA_DEBUGLOGS := MMA_ROOT "\debuglogs"
 ; All of these live in userdata\, which is gitignored except for the .default
 ; that seeds hotkeys.ini. See ARCHITECTURE.md §5.
 global MMA_CFG         := MMA_USERDATA "\mass_gui.cfg"
+
+; ─── Profiles: whose keys these are ───────────────────────────────────────────
+; Two people share this PC with completely different binds (2026-11-29). A
+; profile is a folder, userdata\profiles\<name>\, holding the files that are
+; personal: hotkeys.ini, shortcuts.ini, hotstring_key_expiry.ini and
+; hotstring_usage.ini (your pins and recents). Everything else (masses, message
+; files, settings, fan data) is shared. userdata\profile.ini [Profile] Active
+; says which one; type __profile to switch (core\profiles.ahk). A profile
+; folder with no hotkeys.ini is seeded from hotkeys.default.ini like a new install.
+global MMA_PROFILES    := MMA_USERDATA "\profiles"
+global MMA_PROFILE_INI := MMA_USERDATA "\profile.ini"
+global MMA_PROFILE     := MMA_ActiveProfile()
+global MMA_PROFILE_DIR := MMA_PROFILES "\" MMA_PROFILE
 ; MMA_HK_INI in the environment points a process at another hotkeys file. Tests
 ; only: every script that binds a key migrates and merges this file at load, so
 ; a test run against the real one rewrites the ini a running MMA is using.
 global MMA_HK_INI      := (EnvGet("MMA_HK_INI") != "") ? EnvGet("MMA_HK_INI")
-                                                      : MMA_USERDATA "\hotkeys.ini"
+                                                      : MMA_PROFILE_DIR "\hotkeys.ini"
 global MMA_HK_DEFAULT  := MMA_USERDATA "\hotkeys.default.ini"
 global MMA_OVERLOADS   := MMA_USERDATA "\hotstring_overloads.ini"
 ; Which hotstrings you use, and which you pinned — the quick menu's whole
@@ -63,17 +76,17 @@ global MMA_OVERLOADS   := MMA_USERDATA "\hotstring_overloads.ini"
 ; one is written by a human in the manager and read at load by every message
 ; script, while this one is written on every send. Mixing them would put a
 ; keystroke-rate writer into the file your overloads live in.
-global MMA_USAGE       := MMA_USERDATA "\hotstring_usage.ini"
+global MMA_USAGE       := MMA_PROFILE_DIR "\hotstring_usage.ini"
 ; Triggers that run an ACTION instead of typing a message — see
 ; hotstrings\shortcuts.ahk. Its own file, hand-edited and never written by MMA,
 ; for the reason hotkeys.ini is its own file: mass_gui.cfg is machine-written
 ; UTF-16 whose key order IniWrite reshuffles, which is no place for a list you
 ; keep in an order that means something to you.
-global MMA_SHORTCUTS   := MMA_USERDATA "\shortcuts.ini"
+global MMA_SHORTCUTS   := MMA_PROFILE_DIR "\shortcuts.ini"
 ; When each hotstring KEY stops working — [expires] trigger = yyyyMMddHHmmss.
 ; Its own file rather than a second section of hotkeys.ini: that file is the key
 ; registry and HK_Init reports any section it does not declare as drift.
-global MMA_HK_EXPIRY   := MMA_USERDATA "\hotstring_key_expiry.ini"
+global MMA_HK_EXPIRY   := MMA_PROFILE_DIR "\hotstring_key_expiry.ini"
 global MMA_MASSES      := MMA_USERDATA "\masses.json"
 global MMA_ARCHIVE     := MMA_USERDATA "\mass_archive.txt"
 global MMA_DETECTOR    := MMA_USERDATA "\detector_status.ini"
@@ -309,5 +322,32 @@ MMA_ScriptPath(name) {
 ;  circular — log.ahk names this file too, since it may equally be included
 ;  directly — and that is fine: AHK loads a given file once however many times it
 ;  is named, so whichever is reached first wins and the other is a no-op.
+; The active profile's name, creating the first one on a machine that has none.
+; Runs at load in EVERY MMA process, so it must be cheap and safe to race: the
+; first-run move is copy-without-overwrite, and a second process doing the same
+; copy just finds the file already there.
+MMA_ActiveProfile() {
+    name := ""
+    try name := Trim(IniRead(MMA_PROFILE_INI, "Profile", "Active", ""))
+    if (name = "" || RegExMatch(name, "[\\/:*?`"<>|]")) {
+        name := RegExReplace(A_UserName, "[^\w .-]", "")
+        if (name = "")
+            name := "Main"
+        try IniWrite(name, MMA_PROFILE_INI, "Profile", "Active")
+    }
+    dir := MMA_PROFILES "\" name
+    if !DirExist(dir) {
+        try DirCreate(dir)
+        ; First run with profiles: the files that used to sit loose in userdata        ; become this profile's. Copied, not moved, so a second process starting at
+        ; the same moment cannot find them half-gone; the loose copies are inert.
+        for f in ["hotkeys.ini", "shortcuts.ini", "hotstring_key_expiry.ini", "hotstring_usage.ini"]
+            if FileExist(MMA_USERDATA "\" f)
+                try FileCopy(MMA_USERDATA "\" f, dir "\" f, 0)
+    }
+    if !FileExist(dir "\shortcuts.ini") && FileExist(MMA_USERDATA "\shortcuts.default.ini")
+        try FileCopy(MMA_USERDATA "\shortcuts.default.ini", dir "\shortcuts.ini", 0)
+    return name
+}
+
 #Include "log.ahk"
 #Include "usage.ahk"      ; the usage log (userdata\usage), for every process too

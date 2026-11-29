@@ -1172,6 +1172,7 @@ CORE_Arm() {
     CLIP_Arm()
     HK_Bind("gui.ocrClip",        OcrClipGo)
     HK_Bind("gui.debugSuite",     (*) => RUN_Open("debugsuite"))
+    PROFILE_Arm()                 ; __profile: whose keys (core\profiles.ahk)
 }
 
 ; ── the activity chart ────────────────────────────────────────────────────────
@@ -1335,6 +1336,7 @@ CORE_SettingsChangedFromMsg(wParam, lParam, msg, hwnd) {
 #Include "../core/ini_utf8.ahk"
 ; The private clipboard history; CORE_Arm starts it (see CLIP_Arm).
 #Include "../hotstrings/clip_history.ahk"
+#Include "../core/profiles.ahk"
 global CORE_AW_SIG := CORE_AutowordModelSig()
 
 CORE_AutowordModelSig() {

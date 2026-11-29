@@ -24,7 +24,7 @@ USAGE_Note(kind, id) {
         dir := MMA_USERDATA "\usage"
         if !DirExist(dir)
             DirCreate(dir)
-        FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss") "`t" A_ScriptName "`t" kind "`t" id "`n"
+        FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss") "`t" A_ScriptName "`t" kind "`t" id "`t" MMA_PROFILE "`n"
                  , dir "\" FormatTime(, "yyyy-MM") ".tsv", "UTF-8-RAW")
     }
 }

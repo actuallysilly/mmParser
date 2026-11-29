@@ -182,7 +182,10 @@ def restarts() -> list[dict]:
 
 
 def status() -> dict:
+    sys.path.insert(0, str(ROOT / "src" / "services"))
+    import mmaprofile
     return {"time": datetime.now().strftime("%H:%M:%S"), "processes": processes(),
+            "profile": mmaprofile.active(), "profiles": mmaprofile.profiles(),
             "screenmap": screenmap(), "restarts": restarts(),
             "cpu_total": psutil.cpu_percent(None)}
 

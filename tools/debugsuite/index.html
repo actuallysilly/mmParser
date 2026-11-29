@@ -127,7 +127,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 async function status() {
   let d;
   try { d = await get("/api/status"); } catch { return; }
-  $("#clock").textContent = "updated " + d.time;
+  $("#clock").textContent = "profile: " + d.profile + "  ·  updated " + d.time;
   $("#cpuTotal").textContent = "whole PC: " + Math.round(d.cpu_total) + "% CPU";
   const sm = d.screenmap, det = sm.detector || {};
   $("#smAge").textContent = sm.updated_ago == null ? "Screen Map not running?" :
