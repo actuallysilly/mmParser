@@ -47,17 +47,21 @@ import re
 import sys
 import time
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
 # MMA_SHIFTLOG_ROOT points a whole run somewhere else: the Video Import tool's
 # one-time view converts into a temp folder so nothing reaches the real log.
-ROOT = Path(os.environ.get("MMA_SHIFTLOG_ROOT") or MMA_ROOT / "userdata" / "shiftlog")
+ROOT = Path(os.environ.get("MMA_SHIFTLOG_ROOT") or UD.SHIFTLOG)
 READS = ROOT / "reads"
 CHATS = ROOT / "chats"
 MEDIA = ROOT / "media"
 SHIFTS = ROOT / "shifts.json"
 RECORDINGS = Path(os.environ.get("MMA_SHIFT_RECORDINGS", r"D:\ShiftRecordings"))   # OBS "Shifts" profile
-TYPELOG = MMA_ROOT / "userdata" / "typelog" / "messages"
+TYPELOG = UD.TYPELOG_MESSAGES
 RETRY_ISLANDS = 8
 
 # Settings and stitching live in their own modules now (2026-11-24): mmacfg is

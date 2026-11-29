@@ -70,6 +70,10 @@ import renderers                                          # noqa: E402
 from engine import Engine                                 # noqa: E402
 from model import Candidate, NgramPredictor           # noqa: E402
 from reword import Thesaurus                               # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 try:
     from pynput import keyboard, mouse
@@ -78,8 +82,8 @@ except ImportError:                       # headless: say so in MMA's log, give 
 
 MMA_LOG = cfgmod.MMA_DEBUGLOGS / "error_log.txt"
 LOG_TAG = "autoword"
-MODEL_PATH = cfgmod.MMA_USERDATA / "autoword" / "model.json"
-DICT_CACHE = cfgmod.MMA_USERDATA / "autoword" / "dictionary.json"
+MODEL_PATH = UD.AUTOWORD / "model.json"
+DICT_CACHE = UD.AUTOWORD / "dictionary.json"
 
 MUTEX_NAME = "Global\\MMA.autoword.mutex"
 STOP_EVENT_NAME = "Global\\MMA.autoword.stop"

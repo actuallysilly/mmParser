@@ -38,14 +38,18 @@ import threading
 import time
 import uuid
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 HERE = Path(__file__).resolve().parent
 MMA_ROOT = HERE.parents[1]
-DATA = MMA_ROOT / "userdata" / "livetrainer"
+DATA = UD.LIVETRAINER
 RATINGS = DATA / "ratings.jsonl"
-CHAT_NOW = MMA_ROOT / "userdata" / "chat_now.json"
-ACTIVE_NOW = MMA_ROOT / "userdata" / "active_now.ini"
-TESTFLOW_STATE = MMA_ROOT / "userdata" / "testflow" / "state.json"
+CHAT_NOW = UD.CHAT_NOW
+ACTIVE_NOW = UD.ACTIVE_NOW
+TESTFLOW_STATE = UD.TESTFLOW / "state.json"
 
 FAN_PAUSE_S = 4.0       # quiet after his last message before drafting
 SIMILAR = 0.8           # difflib ratio for "the same message, read twice"

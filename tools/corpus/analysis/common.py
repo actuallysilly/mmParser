@@ -4,9 +4,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-CORPUS = MMA_ROOT / "userdata" / "corpus"
+CORPUS = UD.CORPUS
 MERGED = CORPUS / "merged"
 OUT = CORPUS / "analysis"
 OUT.mkdir(parents=True, exist_ok=True)

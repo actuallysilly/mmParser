@@ -44,10 +44,14 @@ import fanid                                      # noqa: E402
 import fanstore                                   # noqa: E402
 import scrollcap                                  # noqa: E402
 import transcript as T                            # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
 LOG_FILE = MMA_ROOT / "debuglogs" / "lore.log"
-STATE = MMA_ROOT / "userdata" / "lore_last.json"
+STATE = UD.LORE_LAST
 
 u32 = ctypes.windll.user32
 WM_MOUSEWHEEL, WM_KEYDOWN, WM_KEYUP, VK_ESCAPE = 0x020A, 0x0100, 0x0101, 0x1B
@@ -577,7 +581,7 @@ def keep_evidence(acct: str, handle: str, strip, msgs) -> None:
 # OCR test material (2026-11-28): with userdata/ocr/lore_keep_pages.flag present,
 # every page read is also saved as a picture, so the whole chat can be used to
 # compare text readers on real Infloww. Off unless that file exists.
-KEEP_FLAG = MMA_ROOT / "userdata" / "ocr" / "lore_keep_pages.flag"
+KEEP_FLAG = UD.OCR / "lore_keep_pages.flag"
 
 
 def _keep_page(handle: str, n: int, rgb) -> None:
@@ -585,7 +589,7 @@ def _keep_page(handle: str, n: int, rgb) -> None:
         return
     try:
         from PIL import Image
-        d = MMA_ROOT / "userdata" / "ocr" / "lore_pages" / re.sub(r"[^\w.-]", "_", handle or "unknown")
+        d = UD.OCR / "lore_pages" / re.sub(r"[^\w.-]", "_", handle or "unknown")
         d.mkdir(parents=True, exist_ok=True)
         Image.fromarray(rgb).save(d / f"page_{n:03d}.png")
     except Exception as e:                        # never let test material break a run
@@ -809,7 +813,7 @@ def dev2(max_pages: int) -> int:
     finally:
         if above:
             u32.SetWindowPos(win.hwnd, above, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
-    out = MMA_ROOT / "userdata" / "ocr" / "lore_dev" / time.strftime("%Y%m%d-%H%M%S")
+    out = UD.OCR / "lore_dev" / time.strftime("%Y%m%d-%H%M%S")
     fanstore_root = fanstore.root
     fanstore.root = lambda: out.parent / "_fans"           # evidence goes beside, never D:\FanData
     try:

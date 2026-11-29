@@ -36,6 +36,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import server  # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MUTEX = "Global\\MMA.testflow.mutex"
 CLONE_TITLE = "Infloww Messages - TestFlow"
@@ -165,7 +169,7 @@ def main(argv=None) -> int:
             pass
     clone.events.closed += on_clone_closed
 
-    storage = server.ai.MMA_ROOT / "userdata" / "testflow" / "webview"
+    storage = UD.TESTFLOW / "webview"
     storage.mkdir(parents=True, exist_ok=True)
     webview.start(_show_lab, (lab,), gui="edgechromium", private_mode=False,
                   storage_path=str(storage))

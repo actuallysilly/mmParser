@@ -35,6 +35,10 @@ from pathlib import Path
 import numpy as np
 
 import automation as A
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 # --------------------------------------------------------------------- config --
 DIVIDER_RGB = 0x44                  # the 1px rule between cards
@@ -62,9 +66,9 @@ SCROLLBAR_TOL = 40
 SCROLLBAR_SEARCH = 90               # px right of the dividers to look for the thumb
 
 HERE = Path(__file__).resolve().parent
-MMA_CFG = A.MMA_USERDATA / "mass_gui.cfg"
-ACTIVE_NOW = A.MMA_USERDATA / "active_now.ini"
-RESULT_LOG = A.MMA_USERDATA / "sales_tally.txt"
+MMA_CFG = UD.SETTINGS
+ACTIVE_NOW = UD.ACTIVE_NOW
+RESULT_LOG = UD.SALES_TALLY
 FIXTURE = HERE / "testdata" / "purchases_panel.png"
 
 PROGRESS_TITLE = "MMA_SALES_TALLY"

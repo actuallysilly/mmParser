@@ -46,6 +46,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
 FONTS = MMA_ROOT / "tools" / "inflowwclone" / "fonts"
@@ -198,7 +202,7 @@ class Corpus:
                 n = n if isinstance(n, str) else str(n.get("name", ""))
                 if 1 < len(n) < 45:
                     self.names.append(n)
-        for f in glob.glob(str(MMA_ROOT / "userdata" / "shiftlog" / "chats" / "**" / "*.json"),
+        for f in glob.glob(str(UD.SHIFTLOG_CHATS / "**" / "*.json"),
                            recursive=True)[:1500]:
             try:
                 d = json.load(open(f, encoding="utf-8"))

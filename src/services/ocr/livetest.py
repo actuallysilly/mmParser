@@ -30,6 +30,10 @@ import reader as RD                                  # noqa: E402
 import screenmap as S                                # noqa: E402
 import transcript as T                               # noqa: E402  (path set by screenmap)
 import fanid                                         # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 
 def old_read(crop: np.ndarray) -> str:
@@ -81,7 +85,7 @@ def bubble_lines(rgb: np.ndarray, box, scale: float, bg) -> list[np.ndarray]:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(S.MMA_ROOT / "userdata" / "ocr" / "live" / time.strftime("%Y%m%d-%H%M%S")))
+    ap.add_argument("--out", default=str(UD.OCR / "live" / time.strftime("%Y%m%d-%H%M%S")))
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

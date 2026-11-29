@@ -30,8 +30,12 @@ from ctypes import wintypes
 from pathlib import Path
 
 from config import MMA_ROOT
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
-CHAT_NOW = MMA_ROOT / "userdata" / "chat_now.json"
+CHAT_NOW = UD.CHAT_NOW
 READER_MUTEX = "Global\\MMA.chatreader.mutex"
 TURNS = 6                 # bubbles of context
 MAX_CHARS = 600           # and no more than this, cut from the old end

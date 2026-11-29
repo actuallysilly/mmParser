@@ -38,9 +38,13 @@ import unicodedata
 from pathlib import Path
 
 import numpy as np
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-CUSTOM_SOUND = MMA_ROOT / "userdata" / "sounds" / "unread.wav"
+CUSTOM_SOUND = UD.SOUNDS / "unread.wav"
 DEFAULT_SOUND = Path(r"C:\Windows\Media\Windows Notify Messaging.wav")
 
 BADGE = (0xff, 0x7c, 0x71)

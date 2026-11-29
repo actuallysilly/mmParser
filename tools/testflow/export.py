@@ -40,10 +40,14 @@ import re
 import sys
 import time
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 HERE = Path(__file__).resolve().parent
 MMA_ROOT = HERE.parents[1]
-DATA = MMA_ROOT / "userdata" / "testflow"
+DATA = UD.TESTFLOW
 OUT = DATA / "export"
 
 SFT_MIN = 8

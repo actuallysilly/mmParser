@@ -42,8 +42,12 @@ import re
 from pathlib import Path
 
 from config import MMA_USERDATA
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
-GROUPS = MMA_USERDATA / "autoword" / "reword.txt"
+GROUPS = UD.AUTOWORD / "reword.txt"
 
 WORD = re.compile(r"^[A-Za-z']+$")
 VOWELS = "aeiou"

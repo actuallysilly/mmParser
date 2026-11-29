@@ -40,9 +40,13 @@ from ctypes import HRESULT, POINTER, byref, c_void_p, c_wchar_p, wintypes
 from pathlib import Path
 
 from config import MMA_ROOT, MMA_USERDATA
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 LOG_DIRS = [
-    MMA_USERDATA / "typelog",
+    UD.TYPELOG,
     # typelog wrote to its own project folder before it moved into MMA. Those
     # days are the bulk of the corpus, so both paths are read and nothing has to
     # be migrated by hand.
@@ -278,10 +282,10 @@ def read_raw(dirs=None) -> list[tuple[str, list[str]]]:
 # days twice. tools/corpus/merge_raw.py and tools/corpus/analysis/ merge and
 # repair those once, offline, into userdata/corpus/repaired/. The rewritten
 # typelog records only sent messages, so its logs need no repair at all.
-REPAIRED_DIR = MMA_USERDATA / "corpus" / "repaired"
+REPAIRED_DIR = UD.CORPUS / "repaired"
 # Newest first: an LLM-repaired file supersedes the rule-repaired one.
 REPAIRED_FILES = ("llm_v1.tsv", "rules_v1.tsv")
-MESSAGES_DIR = MMA_USERDATA / "typelog" / "messages"
+MESSAGES_DIR = UD.TYPELOG_MESSAGES
 
 
 def _unescape(text: str) -> str:

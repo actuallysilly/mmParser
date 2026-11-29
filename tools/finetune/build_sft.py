@@ -36,8 +36,12 @@ sys.path.insert(0, str(ROOT / "tools" / "corpus" / "analysis"))
 import suggest as S                 # noqa: E402
 import transcript as T              # noqa: E402
 from common import scrub_patterns, sensitive   # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
-OUT = ROOT / "userdata" / "corpus" / "sft" / "co_v1"
+OUT = UD.CORPUS / "sft" / "co_v1"
 CONTEXT = 12
 EVAL_SHARE = 0.08
 # OCR debris that is not her writing: quoted-reply headers, timestamps, the

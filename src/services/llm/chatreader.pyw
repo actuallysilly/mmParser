@@ -53,9 +53,13 @@ import purchase_alert                             # noqa: E402
 import unread_ping                                # noqa: E402
 import fanrec                                     # noqa: E402
 import autonote                                   # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-OUT = MMA_ROOT / "userdata" / "chat_now.json"
+OUT = UD.CHAT_NOW
 LOG_FILE = MMA_ROOT / "debuglogs" / "error_log.txt"
 
 MUTEX_NAME = "Global\\MMA.chatreader.mutex"

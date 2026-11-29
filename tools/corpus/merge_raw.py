@@ -47,11 +47,15 @@ import collections
 import difflib
 import sys
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[2]
 OLD_DIR = Path(r"D:\Software\Dev\Chatting\typelog\logs")
-MMA_DIR = MMA_ROOT / "userdata" / "typelog"
-OUT_DIR = MMA_ROOT / "userdata" / "corpus" / "merged"
+MMA_DIR = UD.TYPELOG
+OUT_DIR = UD.CORPUS / "merged"
 
 # A merge block bigger than this (characters on one side x the other) is merged
 # line by line instead of as one string, so the DP table stays small.

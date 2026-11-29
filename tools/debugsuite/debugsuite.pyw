@@ -27,6 +27,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import server                                      # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 TITLE = "MMA Debug Suite"
 MUTEX = "Global\\MMA.debugsuite.mutex"
@@ -60,7 +64,7 @@ def main() -> int:
             time.sleep(1)
     webview.create_window(TITLE, url, width=1300, height=900, background_color="#121316",
                           min_size=(900, 600))
-    store = server.USERDATA / "cache" / "debugsuite" / "webview"
+    store = UD.CACHE / "debugsuite" / "webview"
     store.mkdir(parents=True, exist_ok=True)
     webview.start(gui="edgechromium", private_mode=False, storage_path=str(store))
     return 0

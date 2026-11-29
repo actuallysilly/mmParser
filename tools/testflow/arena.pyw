@@ -24,6 +24,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import arena  # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MUTEX = "Global\\MMA.testflow.arena.mutex"
 TITLE = "TestFlow Arena"
@@ -70,7 +74,7 @@ def main(argv=None) -> int:
 
     webview.create_window(TITLE, url, width=1500, height=920, background_color="#121316",
                           min_size=(760, 560))
-    storage = arena.ai.MMA_ROOT / "userdata" / "testflow" / "webview"
+    storage = UD.TESTFLOW / "webview"
     storage.mkdir(parents=True, exist_ok=True)
     webview.start(gui="edgechromium", private_mode=False, storage_path=str(storage))
     log("closed")

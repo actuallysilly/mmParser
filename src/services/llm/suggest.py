@@ -66,21 +66,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import client                                    # noqa: E402
 import draft                                     # noqa: E402
 import transcript as T                           # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
 PROMPT = Path(__file__).resolve().parent / "prompts" / "sexting.md"
 # MODE chat: her texting normally (greetings, small talk, backing off). Its
 # examples are real lines she typed, not masses: the right shape for a text.
 CHAT_PROMPT = Path(__file__).resolve().parent / "prompts" / "chat.md"
-CORPUS = MMA_ROOT / "userdata" / "corpus" / "repaired" / "llm_v1.tsv"
+CORPUS = UD.CORPUS / "repaired" / "llm_v1.tsv"
 N_LINES = 16            # real typed lines shown as voice examples in chat mode
-ARCHIVE = MMA_ROOT / "userdata" / "mass_archive.txt"
+ARCHIVE = UD.MASS_ARCHIVE
 # The last real run, kept whole for chatview.pyw to show and grade. suggest.ahk
 # deletes its --out file once read, so this is the copy that survives.
-LAST = MMA_ROOT / "userdata" / "suggest_last.json"
+LAST = UD.SUGGEST_LAST
 # Grades and picks, one JSON object per line: {"id", "n", "grade"|"picked", ...}.
 # Read latest-wins per (id, n). Kept for the bake-off and the fine-tune.
-RATINGS = MMA_ROOT / "userdata" / "suggest_ratings.jsonl"
+RATINGS = UD.SUGGEST_RATINGS
 
 MODES = ("co", "filler", "ppv")   # what --mode / a --request may ask for
 MAX_TURNS = 12          # bubbles of history shown to the model
@@ -167,9 +171,9 @@ _LABEL = re.compile(r"^\s*(her|she|model|creator|alice)\s*:\s*", re.I | re.M)
 # in her chats, always when he obeys), no fan-keyword quota (she reuses his
 # exact words in 23% of lines), tits/ass teasing allowed before a purchase.
 CO_PROMPT = Path(__file__).resolve().parent / "prompts" / "cochatter.md"
-PERSONAS = MMA_ROOT / "userdata" / "personas"
-SHIFTLOG_CHATS = MMA_ROOT / "userdata" / "shiftlog" / "chats"
-ACTIVE_NOW = MMA_ROOT / "userdata" / "active_now.ini"
+PERSONAS = UD.PERSONAS
+SHIFTLOG_CHATS = UD.SHIFTLOG_CHATS
+ACTIVE_NOW = UD.ACTIVE_NOW
 N_PAIRS = 6             # real (his message -> her burst) moments per draw
 # Her own signature under a message, as the reader OCRs it. Only her bursts
 # are examples: the other chatters on the account write differently.

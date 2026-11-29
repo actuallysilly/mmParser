@@ -30,11 +30,15 @@ from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 LOGS = ROOT / "debuglogs"
-USERDATA = ROOT / "userdata"
+USERDATA = UD.USERDATA
 AHK = Path(r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe")
 sys.path.insert(0, str(ROOT / "src" / "services" / "capture"))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -143,7 +147,7 @@ def guard(check: str) -> dict:
 
 def screenmap() -> dict:
     try:
-        doc = json.loads((USERDATA / "layout" / "infloww.json").read_text(encoding="utf-8"))
+        doc = json.loads((UD.LAYOUT_MAP).read_text(encoding="utf-8"))
     except Exception:
         doc = {}
     wins = []
@@ -151,7 +155,7 @@ def screenmap() -> dict:
         wins.append({k: w.get(k) for k in ("hwnd", "kind", "status", "reason", "model",
                                             "model_status", "scale", "rect", "fan", "tabs")}
                     | {"focus": w.get("hwnd") == doc.get("focus_hwnd")})
-    det = _read_ini_any(USERDATA / "detector_status.ini").get("detector", {})
+    det = _read_ini_any(UD.DETECTOR).get("detector", {})
     upd = doc.get("updated") or 0
     return {"windows": wins, "updated_ago": round(time.time() - upd, 1) if upd else None,
             "detector": det, "guard": guard(det.get("check", ""))}
@@ -246,7 +250,7 @@ def shot(hwnd: int) -> bytes:
         raise RuntimeError("that window gave no picture (minimised?)")
     im = Image.fromarray(rgb)
     d = ImageDraw.Draw(im)
-    rec = next((w for w in json.loads((USERDATA / "layout" / "infloww.json")
+    rec = next((w for w in json.loads((UD.LAYOUT_MAP)
                                       .read_text(encoding="utf-8")).get("windows", [])
                 if w.get("hwnd") == hwnd), None)
     for name, r in ((rec or {}).get("regions") or {}).items():

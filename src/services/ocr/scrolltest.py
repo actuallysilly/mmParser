@@ -28,6 +28,10 @@ import scrollcap as SC                     # noqa: E402
 import screenmap as SM                     # noqa: E402
 import stitch                              # noqa: E402
 import transcript as T                     # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 
 def frames(path: str, t0: float, t1: float | None, every: int = 1):
@@ -117,7 +121,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--minutes", nargs=2, type=float, default=[0, None])
-    ap.add_argument("--out", default=str(SM.MMA_ROOT / "userdata" / "ocr" / "scrolltest"))
+    ap.add_argument("--out", default=str(UD.OCR / "scrolltest"))
     ap.add_argument("--runs", type=int, default=2)
     a = ap.parse_args(argv)
     out = Path(a.out)

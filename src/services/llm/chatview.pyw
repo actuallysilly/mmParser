@@ -62,12 +62,16 @@ from PIL import Image, ImageDraw, ImageTk         # noqa: E402
 
 import chatreader as CR                           # noqa: E402
 import transcript as T                            # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 DEBUGLOGS = CR.MMA_ROOT / "debuglogs"
 # Written by suggest.py; same paths as its LAST / RATINGS (not imported from it,
 # so the viewer opens even when the LLM client cannot load).
-SUGG_LAST = CR.MMA_ROOT / "userdata" / "suggest_last.json"
-RATINGS = CR.MMA_ROOT / "userdata" / "suggest_ratings.jsonl"
+SUGG_LAST = UD.SUGGEST_LAST
+RATINGS = UD.SUGGEST_RATINGS
 SIDE_BG = "#151515"
 
 POLL_MS = 1000

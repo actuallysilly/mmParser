@@ -11,9 +11,13 @@ from __future__ import annotations
 
 import configparser
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-MMA_CFG = MMA_ROOT / "userdata" / "mass_gui.cfg"
+MMA_CFG = UD.SETTINGS
 _cfg = {"mtime": None, "cp": None}
 
 

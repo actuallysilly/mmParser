@@ -29,6 +29,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import screenmap as S                              # noqa: E402
 import transcript as T                             # noqa: E402  (path set by screenmap)
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 LOG_FILE = S.MMA_ROOT / "debuglogs" / "error_log.txt"
 MUTEX_NAME = "Global\\MMA.screenmap.mutex"
@@ -275,7 +279,7 @@ class Map:
 #  Kept off the tick loop: a read takes ~0.3 s and must not delay detection.
 READCHAT_EVENT = "Global\\MMA.screenmap.readchat"
 READCHAT_DONE = "Global\\MMA.screenmap.readchat.done"
-CHAT_FILE = S.MMA_ROOT / "userdata" / "cache" / "chat_now.txt"
+CHAT_FILE = UD.CHAT_NOW_TXT
 
 
 def _read_chat_now(m: "Map") -> None:

@@ -51,6 +51,10 @@ import traceback
 from pathlib import Path
 
 import numpy as np
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 # --------------------------------------------------------------------- config --
 TARGET_TITLE = "Infloww Messages"      # case-insensitive substring
@@ -187,7 +191,7 @@ VK_ESCAPE = 0x1B
 #
 #   src/services/automation/automation.py  ->  parents[3] is the repo root
 MMA_ROOT = Path(__file__).resolve().parents[3]
-MMA_USERDATA = MMA_ROOT / "userdata"
+MMA_USERDATA = UD.USERDATA
 # Diagnostics live apart from settings and messages - see paths.ahk MMA_DEBUGLOGS.
 # mkdir here for the same reason paths.ahk does it: the log writer is wrapped so
 # it can never take the listener down with it, which also means a missing folder

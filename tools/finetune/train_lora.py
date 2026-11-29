@@ -29,9 +29,13 @@ from pathlib import Path
 import torch
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "userdata" / "corpus" / "sft" / "co_v1"
+DATA = UD.CORPUS / "sft" / "co_v1"
 
 
 def layout(fmt: str, system: str, user: str) -> tuple[str, str]:

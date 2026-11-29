@@ -37,10 +37,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import ai
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 HERE = Path(__file__).resolve().parent
 UI = HERE / "ui"
-DATA = ai.MMA_ROOT / "userdata" / "testflow"
+DATA = UD.TESTFLOW
 STATE_FILE = DATA / "arena.json"
 LOG = DATA / "arena.jsonl"
 

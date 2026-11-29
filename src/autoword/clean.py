@@ -61,21 +61,25 @@ import re
 import sys
 from ctypes import HRESULT, POINTER, byref, c_void_p, c_wchar_p, wintypes
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[2]
-USERDATA = MMA_ROOT / "userdata"
+USERDATA = UD.USERDATA
 
 # typelog wrote to its own project folder before it moved into MMA (see its
 # README). Those 21 days are the bulk of the corpus, so both paths are read and
 # nothing has to be migrated by hand.
 LOG_DIRS = [
-    USERDATA / "typelog",
+    UD.TYPELOG,
     Path(r"D:\Software\Dev\Chatting\typelog\logs"),
 ]
 
 # Hand corrections, in a file, editable — the same rule as every other MMA knob.
 # [keep] admits a word the cleaner rejected; [drop] removes one it let through.
-OVERRIDES = USERDATA / "autoword" / "overrides.ini"
+OVERRIDES = UD.AUTOWORD / "overrides.ini"
 
 
 # ══════════════════════════════════════════════════════════════════════════════

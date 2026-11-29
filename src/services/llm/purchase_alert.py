@@ -44,9 +44,13 @@ import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-CUSTOM_SOUND = MMA_ROOT / "userdata" / "sounds" / "purchase.wav"
+CUSTOM_SOUND = UD.SOUNDS / "purchase.wav"
 DEFAULT_SOUND = Path(r"C:\Windows\Media\tada.wav")
 
 # "$" is unreliable in OCR (see UI-ELEMENT-MAP.md, Purchases), so it is optional,

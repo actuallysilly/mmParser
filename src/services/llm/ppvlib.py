@@ -40,10 +40,14 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-CHATS = MMA_ROOT / "userdata" / "shiftlog" / "chats"
-LIB = MMA_ROOT / "userdata" / "ppvlib.json"
+CHATS = UD.SHIFTLOG_CHATS
+LIB = UD.PPVLIB
 REBUILD_AFTER_S = 3600                  # a press rebuilds a library older than this
 SKIP_ACCOUNTS = {"TestFlow"}            # TestFlow's own practice chats are not sales
 
@@ -324,7 +328,7 @@ def recommend_now(lib: dict, n: int = 5) -> tuple[dict, list[dict]]:
     """For the chat in userdata\\chat_now.json (the chat reader keeps it fresh)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import shiftlog
-    state = json.loads((MMA_ROOT / "userdata" / "chat_now.json").read_text(encoding="utf-8"))
+    state = json.loads((UD.CHAT_NOW).read_text(encoding="utf-8"))
     legacy = shiftlog.account_of(state.get("title") or "")
     turns = state.get("turns") or []
     # The fan recorder publishes his @handle and the real account (chat reader).

@@ -19,11 +19,15 @@ import configparser
 import getpass
 import re
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[2]
-USERDATA = MMA_ROOT / "userdata"
-PROFILES = USERDATA / "profiles"
-PROFILE_INI = USERDATA / "profile.ini"
+USERDATA = UD.USERDATA
+PROFILES = UD.PROFILES
+PROFILE_INI = UD.PROFILE_INI
 
 
 def _read_ini(path: Path) -> configparser.ConfigParser:

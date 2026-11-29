@@ -17,9 +17,13 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 ROOT = Path(__file__).resolve().parents[1]
-USAGE = ROOT / "userdata" / "usage"
+USAGE = UD.USAGE
 sys.path.insert(0, str(ROOT / "src" / "services"))
 import mmaprofile  # noqa: E402
 HOTKEYS = mmaprofile.hotkeys_ini()

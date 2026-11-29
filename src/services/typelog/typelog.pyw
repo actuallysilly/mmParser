@@ -89,6 +89,10 @@ except ImportError:                     # headless: say so in MMA's log, then gi
     keyboard = mouse = None
 
 from message import START, MessageBox, apply_key, escape
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 # ── MMA paths ────────────────────────────────────────────────────────────────
 # MMA_ROOT from THIS file's location, never the working directory — the same rule
@@ -97,7 +101,7 @@ from message import START, MessageBox, apply_key, escape
 # wrong file. This lives at src\services\typelog\typelog.pyw, so parents[3] is the
 # repo root.
 MMA_ROOT       = Path(__file__).resolve().parents[3]
-MMA_USERDATA   = MMA_ROOT / "userdata"
+MMA_USERDATA   = UD.USERDATA
 MMA_DEBUGLOGS  = MMA_ROOT / "debuglogs"
 MMA_DEBUGLOGS.mkdir(exist_ok=True)
 
@@ -106,7 +110,7 @@ MMA_DEBUGLOGS.mkdir(exist_ok=True)
 # diagnostic you throw away, it is what the feature exists to produce.
 # messages\ and not the folder itself: the old keystroke-dump logs live there and
 # are a different format, so the two are never mixed in one file or one glob.
-LOG_DIR        = MMA_USERDATA / "typelog" / "messages"
+LOG_DIR        = UD.TYPELOG_MESSAGES
 
 # Operational lines (started, scope changes, errors) go to MMA's shared log when
 # headless, tagged [typelog] — the same file the pinger writes to.
@@ -125,7 +129,7 @@ HOTKEYS_INI = mmaprofile.hotkeys_ini()
 # Written by the mass engine (core/active_publish.ahk): which account MMA resolved,
 # and where the conversation list is on screen. Absent when MMA is not running, in
 # which case messages are tagged "?" and only idle time splits conversations.
-ACTIVE_NOW     = MMA_USERDATA / "active_now.ini"
+ACTIVE_NOW     = UD.ACTIVE_NOW
 CONV_IDLE_S    = 600                   # nothing sent for this long = a new conversation
 HOTKEY_SECTION = "typelog"
 PAUSE_FALLBACK = "^#F9"                 # used only if the ini has no [typelog] pause

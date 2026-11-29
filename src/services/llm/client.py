@@ -39,12 +39,16 @@ import json
 import urllib.error
 import urllib.request
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 # userdata\ is where every MMA setting the machine owns lives, and it is
 # gitignored — same place autoword.ini and the typelog corpus sit.
 MMA_ROOT = Path(__file__).resolve().parents[3]
-USERDATA = MMA_ROOT / "userdata"
-INI = USERDATA / "llm.ini"
+USERDATA = UD.USERDATA
+INI = UD.LLM_INI
 
 DEFAULT_INI = """\
 ; MMA — local AI (Ollama). Changes apply the next time a feature runs.

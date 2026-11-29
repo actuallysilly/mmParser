@@ -13,11 +13,15 @@ from __future__ import annotations
 import configparser
 from dataclasses import dataclass, field
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-MMA_USERDATA = MMA_ROOT / "userdata"
+MMA_USERDATA = UD.USERDATA
 MMA_DEBUGLOGS = MMA_ROOT / "debuglogs"
-INI = MMA_USERDATA / "autoword.ini"
+INI = UD.AUTOWORD_INI
 
 # [Suggest] StopWords when the ini has none; the same list DEFAULT_INI writes.
 DEFAULT_STOP_WORDS = "i, me, my, myself, we, our, ours, you, your, yours, yourself, he, him, his, she, her, hers, it, its, they, them, their, what, which, who, whom, this, that, these, those, am, is, are, was, were, be, been, being, have, has, had, having, do, does, did, doing, a, an, the, and, but, if, or, because, as, until, while, of, at, by, for, with, about, against, between, into, through, during, before, after, above, below, to, from, up, down, in, out, on, off, over, under, again, further, then, once, here, there, when, where, why, how, all, any, both, each, few, more, most, other, some, such, no, nor, not, only, own, same, so, than, too, very, can, will, just, should, now, i'm, you're, it's, that's, don't, can't, i'll, im, u, ur, dont, ill"

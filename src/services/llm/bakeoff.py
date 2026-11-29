@@ -23,8 +23,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import client                                    # noqa: E402
 import suggest as S                              # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
-DIR = S.MMA_ROOT / "userdata" / "corpus" / "bakeoff"
+DIR = UD.CORPUS / "bakeoff"
 
 # (file, mode, tier, content) — the README in that folder says the same.
 CASES = [

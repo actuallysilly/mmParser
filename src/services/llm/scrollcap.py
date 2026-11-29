@@ -38,6 +38,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import transcript as T                                  # noqa: E402
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
+import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 # ----------------------------------------------------------------- matching --
 QUANT = 8               # grey levels are compared //8: JPEG-free, but antialiasing jitters
@@ -449,7 +453,7 @@ def selftest() -> int:
     content sits d px LOWER — exactly what one step up the chat produces."""
     from PIL import Image
     root = Path(__file__).resolve().parents[3]
-    pages = sorted((root / "userdata" / "ocr" / "lore_pages").glob("*/page_000.png"))
+    pages = sorted((UD.OCR / "lore_pages").glob("*/page_000.png"))
     if not pages:
         print("no saved page to test on (userdata/ocr/lore_pages)")
         return 0
