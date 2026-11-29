@@ -99,7 +99,7 @@ def find_strip(g: np.ndarray) -> int | None:
         if not len(grey):
             continue
         y = int(grey[0])
-        if (np.abs(col[2:y] - STRIP_BG) <= GREY_TOL).mean() > 0.9:
+        if y > 2 and (np.abs(col[2:y] - STRIP_BG) <= GREY_TOL).mean() > 0.9:
             ys.append(y)
     if len(ys) < 5:
         return None
@@ -273,7 +273,72 @@ def read_model(rgb: np.ndarray, m: Measured) -> str:
         if len(re.findall(r"[A-Za-z]", t)) >= 2:
             if best is None or (yc, xl) < (best[0], best[1]):
                 best = (yc, xl, t)
-    return re.sub(r"[^\w .'-]", "", best[2]).strip() if best else ""
+    return snap_name(re.sub(r"[^\w .'-]", "", best[2]).strip()) if best else ""
+
+
+# ── snapping a misread name onto a known model ────────────────────────────────
+# OCR read "Hall" for HAIL 4 times in the 2026-11-29 morning shift, and each time
+# the sending keys refused ("NO model claims it"). The names MMA knows are in
+# mass_gui.cfg ([ActiveMap] File<n>, [Settings] Model<n>, [ModelAliases]); a read
+# that is exactly ONE letter away from exactly ONE of them is that one. Never for
+# names under 4 letters ("AW" is one letter from too much), and never when two
+# names are equally close: a wrong guess sends one model's mass into another's
+# chat, which is worse than refusing.
+_NAMES = {"mtime": None, "names": []}
+
+
+def known_names() -> list[str]:
+    cfg = MMA_ROOT / "userdata" / "mass_gui.cfg"
+    try:
+        mt = cfg.stat().st_mtime
+    except OSError:
+        return []
+    if mt == _NAMES["mtime"]:
+        return _NAMES["names"]
+    import configparser
+    cp = configparser.ConfigParser(interpolation=None, strict=False)
+    for enc in ("utf-16", "utf-8-sig"):
+        try:
+            cp.read(cfg, encoding=enc)
+            break
+        except Exception:
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+    names = set()
+    if cp.has_section("ActiveMap"):
+        for k, v in cp.items("ActiveMap"):
+            if k.lower().startswith("file"):
+                names.update(n.strip() for n in v.split(",") if n.strip())
+    if cp.has_section("Settings"):
+        for k, v in cp.items("Settings"):
+            if re.fullmatch(r"model\d+", k.lower()) and v.strip():
+                names.add(v.strip())
+    if cp.has_section("ModelAliases"):
+        names.update(k.strip() for k, _ in cp.items("ModelAliases"))
+    _NAMES.update(mtime=mt, names=sorted(names))
+    return _NAMES["names"]
+
+
+def _dist(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def snap_name(name: str, names: list[str] | None = None) -> str:
+    if not name:
+        return name
+    names = known_names() if names is None else names
+    low = name.lower()
+    if any(n.lower() == low for n in names):
+        return name
+    if len(name) < 4:
+        return name
+    close = [n for n in names if len(n) >= 4 and _dist(low, n.lower()) == 1]
+    return close[0] if len(close) == 1 else name
 
 
 def read_tabs(rgb: np.ndarray, m: Measured) -> list[str]:

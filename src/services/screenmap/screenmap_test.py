@@ -83,6 +83,15 @@ def main() -> int:
     print("Infloww Home is not measured:")
     check("kind", S.measure(img("work_window_list.png"), "Infloww Home - 333").kind, "home")
 
+    print("Misread names snap to a known model (fixed names, not the live cfg):")
+    names = ["AW", "CIN", "HAIL", "Hailey", "Emma", "emal", "Bellarama"]
+    check("'Hall' (2026-11-29 shift) -> HAIL", S.snap_name("Hall", names), "HAIL")
+    check("exact name untouched", S.snap_name("CIN", names), "CIN")
+    check("case-only difference untouched", S.snap_name("HaIL", names), "HaIL")
+    check("short names never guessed", S.snap_name("AX", names), "AX")
+    check("two equally close names: no guess", S.snap_name("Emaa", names), "Emaa")
+    check("two letters off: no guess", S.snap_name("Hxlx", names), "Hxlx")
+
     print(f"\n{'ALL PASSED' if not fails else f'{fails} FAILED'}")
     return 1 if fails else 0
 
