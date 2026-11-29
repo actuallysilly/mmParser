@@ -448,12 +448,7 @@ ppv the caption</code></pre>
 <p><code>f1</code> <code>fu1</code> <code>f1:</code> <code>fu 1</code> all identical.</p>
 
 <div class="warn">
-<p><b>Only <code>.5</code> and <code>.7</code> work today.</b> <code>f1.1</code> /
-<code>f1.2</code> / <code>f1.3</code> match nothing and are <b>silently dropped</b> — no error,
-no log line, the part is just not there. If a follow-up part vanishes after parsing, this is
-why. <span class="pill bug">known bug</span></p>
-<p>Both spellings are <i>supposed</i> to work; it is written up in
-<code>development.md</code>. Until it is fixed, use <code>.5</code> and <code>.7</code>.</p>
+<p><b>Two spellings for the parts</b> (since 2026-11-29): <code>f1</code> / <code>f1.5</code> / <code>f1.7</code>, or <code>f1.1</code> / <code>f1.2</code> / <code>f1.3</code>. <code>f1.1</code> is the same slot as <code>f1</code>, <code>f1.2</code> = <code>f1.5</code>, <code>f1.3</code> = <code>f1.7</code>. Any other decimal is skipped <b>with a warning</b>, never silently.</p>
 </div>
 
 <h4>Comments, fences, branches</h4>
@@ -1259,7 +1254,7 @@ and the checkboxes grey out and say so.</p>
     <td class="w">A <a href="#lockmode">lock</a> is on — that is what it does. The badge names
         the model; click it, or press <kbd>^!l</kbd>.</td></tr>
 <tr><td><b>A follow-up part is missing</b></td>
-    <td class="w">You wrote <code>f1.1</code> instead of <code>f1.5</code>. <a href="#format">Known bug.</a></td></tr>
+    <td class="w">You used a decimal other than .1/.2/.3 or .5/.7 (a tooltip says which line). <a href="#format">See the parts.</a></td></tr>
 <tr><td><b>Parsed into the wrong tab</b></td>
     <td class="w">Parse fills the tab you're on. Switch and re-parse.</td></tr>
 <tr><td><b>Saved, didn't take</b></td>

@@ -20,9 +20,10 @@ One mass is 14 fields. The labels in the GUI are the names below.
 | `ppv` | the PPV caption (may span lines) |
 | `ppvfu1` `ppvfu2` `ppvfu3` | follow-ups sent after the PPV |
 
-> **The decimals are `.5` and `.7`. Nothing else.**
-> `f1.1`, `f1.2`, `f1.9` match no field and are **silently dropped**. They are only labels
-> for "second part" and "third part"; the odd numbers are historical.
+> **Two spellings for the parts** (since 2026-11-29): `f1` / `f1.5` / `f1.7`, or
+> `f1.1` / `f1.2` / `f1.3`. `f1.1` is the same slot as bare `f1`, `f1.2` = `f1.5`,
+> `f1.3` = `f1.7`. Any other decimal (`f1.4`, `f1.9`) has no field: the line is skipped
+> **with a warning** (a tooltip and the log), never silently.
 
 Every follow-up is optional. **Sparse masses are normal** — `f1` only, or `f1` + `f3` with a
 gap, are both completely valid and nothing treats them as an error.

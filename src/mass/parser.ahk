@@ -142,6 +142,14 @@ FPrefixToSlot(s) {
     d := m[2]
     if d = ""
         return "fu" n
+    ; .1 / .2 / .3 = parts 1 / 2 / 3 (Silly, 2026-11-29): f1.1 is the same slot as
+    ; bare f1, f1.2 the same as f1.5, f1.3 the same as f1.7.
+    if (d = "1")
+        return "fu" n
+    if (d = "2")
+        return "fu" n "_5"
+    if (d = "3")
+        return "fu" n "_7"
     if SubStr(d, 1, 1) = "5"
         return "fu" n "_5"
     if SubStr(d, 1, 1) = "7"
@@ -631,13 +639,12 @@ FillTab(lines, mNo) {
                 continue
             }
             if slot = "" {
-                ; A part suffix the store has no field for (f1.1, f2.3...): only
-                ; .5 and .7 exist. It used to vanish without a word; until Silly
-                ; decides what .1/.2/.3 should mean (docs/ROADMAP.md §3), say so.
+                ; A part suffix the store has no field for (f1.4, f2.9...). It used
+                ; to vanish without a word; now it says so.
                 if RegExMatch(t, "i)^[Ff][Uu]?\s?\d+\.\d+") {
                     LOGW("gui.parse", "model " mNo ": line SKIPPED, no field for that"
-                                    . " part (only .5 and .7 exist): " SubStr(t, 1, 60))
-                    ToolTip("Skipped: " SubStr(t, 1, 50) "`nOnly f1.5 / f1.7 parts exist (f1.1 etc. not yet)")
+                                    . " part (parts are .1/.2/.3 or .5/.7): " SubStr(t, 1, 60))
+                    ToolTip("Skipped: " SubStr(t, 1, 50) "`nParts are f1.1/f1.2/f1.3 or f1.5/f1.7")
                     SetTimer(() => ToolTip(), -4000)
                 }
                 continue
