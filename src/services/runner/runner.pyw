@@ -318,7 +318,13 @@ def setup_logging() -> None:
     TOOL_LOG_DIR.mkdir(parents=True, exist_ok=True)
     h = logging.handlers.RotatingFileHandler(LOG_DIR / "runner.log", maxBytes=1_000_000,
                                              backupCount=3, encoding="utf-8")
-    h.setFormatter(logging.Formatter("%(asctime)s [%(name)s] %(levelname)s %(message)s"))
+    # mma.log's line shape (src/services/mmalog.py), so runner.log merges into one
+    # timeline with every other log.
+    services = str(MMA_ROOT / "src" / "services")
+    if services not in sys.path:
+        sys.path.insert(0, services)
+    import mmalog
+    h.setFormatter(mmalog.Formatter("runner.pyw"))
     root = logging.getLogger()
     root.addHandler(h)
     root.setLevel(logging.INFO)

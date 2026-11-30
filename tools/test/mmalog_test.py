@@ -124,6 +124,13 @@ ok = len(q) == len(want_seq) and all(w in ln for w, ln in zip(want_seq, q))
 check("log.ahk: 500 repeats -> 2 lines; 100 routine checks -> 2; news re-arms; keys reset",
       ok, " | ".join(q))
 
+# 8. Python's own logging (the runner) through mmalog.Formatter: same shape
+import logging  # noqa: E402
+rec = logging.LogRecord("runner", logging.ERROR, __file__, 1, "start %s failed", ("chatreader",), None)
+fl = mmalog.Formatter("runner.pyw").format(rec)
+ok = re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}  FAIL  runner\.pyw {11}\d+ +runner +start chatreader failed$", fl)
+check("std logging through mmalog.Formatter has the same shape (ERROR -> FAIL)", bool(ok), repr(fl))
+
 import shutil  # noqa: E402
 shutil.rmtree(TMP, ignore_errors=True)
 print("ALL OK" if not fails else f"{fails} FAILED")

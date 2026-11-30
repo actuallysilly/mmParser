@@ -3,7 +3,7 @@ autoword — next-word suggestions while you type.
 
 Background service, same shape as the pinger and typelog (see
 core/processes.ahk): named mutex for single-instance, named event for stop,
-operational lines to debuglogs\\error_log.txt tagged [autoword].
+operational lines to debuglogs\\autoword.log (the shared logger, mmalog.py).
 
     python autoword.pyw                 run it
     python autoword.pyw --train         rebuild the model and exit

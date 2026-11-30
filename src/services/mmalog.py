@@ -222,6 +222,26 @@ class Log:
                 h.flush_repeats()
 
 
+_STD_LEVELS = {logging.CRITICAL: "FAIL", logging.ERROR: "FAIL", logging.WARNING: "WARN",
+               logging.INFO: "INFO", logging.DEBUG: "VERB"}
+
+
+class Formatter(logging.Formatter):
+    """For code that keeps Python's own logging and handlers (the runner): the same
+    line shape, with the logger's name as the area and its levels mapped to AHK's."""
+
+    def __init__(self, program: str) -> None:
+        super().__init__()
+        self.program = program
+
+    def format(self, rec: logging.LogRecord) -> str:
+        lv = _STD_LEVELS.get(rec.levelno) or logging.getLevelName(rec.levelno)
+        msg = rec.getMessage()
+        if rec.exc_info:
+            msg += " ¶ " + "".join(traceback.format_exception(*rec.exc_info)).strip()
+        return line(lv, self.program, getattr(rec, "tag", "") or rec.name, msg, rec.created)
+
+
 _logs: dict[str, Log] = {}
 
 
