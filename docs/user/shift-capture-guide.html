@@ -169,7 +169,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="live">
 <h2><span class="n">03</span>Live: the chat reader loop</h2>
-<p><code>src/services/llm/chatreader.pyw</code> runs in the background (MMA starts it; Settings ▸ Features ▸ "Chat reader"). It also feeds reply suggestions through <code>userdata/live/chat_now.json</code>; the shift recorder is a passenger on the same loop.</p>
+<p><code>src/services/llm/chatreader.pyw</code> runs in the background (MMA starts it; Settings ▸ Features ▸ "Chat reader"). It also feeds reply suggestions through <code>userdata/internals/chat_now.json</code>; the shift recorder is a passenger on the same loop.</p>
 <h3>Every 0.7 seconds (<code>POLL_S</code>)</h3>
 <ol>
   <li>Capture the Infloww window with PrintWindow.</li>

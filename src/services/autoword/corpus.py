@@ -280,7 +280,7 @@ def read_raw(dirs=None) -> list[tuple[str, list[str]]]:
 # than its repair can see: the recorder wrote its buffer every five seconds, so
 # deleted drafts were committed into the text, and two recorders logged the same
 # days twice. tools/corpus/merge_raw.py and tools/corpus/analysis/ merge and
-# repair those once, offline, into userdata/data/corpus/repaired/. The rewritten
+# repair those once, offline, into userdata/data/ai/corpus/repaired/. The rewritten
 # typelog records only sent messages, so its logs need no repair at all.
 REPAIRED_DIR = UD.CORPUS / "repaired"
 # Newest first: an LLM-repaired file supersedes the rule-repaired one.

@@ -1,7 +1,7 @@
 """
 llm/bakeoff.py — compare chat models on the suggestion key, blind.
 
-Runs every fixed chat in userdata\\data\\corpus\\bakeoff\\ through each model, in the
+Runs every fixed chat in userdata\\data\\ai\\corpus\\bakeoff\\ through each model, in the
 modes listed below, and writes two files there:
 
     blind_<stamp>.md   the drafts, model names hidden, order shuffled per case —

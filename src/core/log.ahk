@@ -771,7 +771,7 @@ LOG_Report(tailLines := 400) {
     ; his masses save?" without shipping anybody's messages anywhere.
     rep .= "`n══════ userdata (names and sizes only) ══════`n"
     try {
-        for _dir in [MMA_USERDATA, MMA_CONFIG, MMA_DATA, MMA_LIVE]
+        for _dir in [MMA_USERDATA, MMA_CONFIG, MMA_DATA, MMA_INTERNALS]
             Loop Files, _dir "\*.*"
                 rep .= _LOG_Pad(SubStr(A_LoopFileFullPath, StrLen(MMA_USERDATA) + 2), 34)
                      . " " _LOG_Pad(A_LoopFileSize, 10) " " A_LoopFileTimeModified "`n"

@@ -31,7 +31,7 @@ went to the same fan.
 
 Neither is visible from the keyboard. The mass engine resolves the active account
 exactly as the shared keys do and writes it, with the conversation list's screen
-rectangle, to `userdata\live\active_now.ini` every 700 ms (`core/active_publish.ahk`).
+rectangle, to `userdata\internals\active_now.ini` every 700 ms (`core/active_publish.ahk`).
 A new conversation starts when you:
 
 - click inside the conversation list (a fan switch: the box is taken to be empty,

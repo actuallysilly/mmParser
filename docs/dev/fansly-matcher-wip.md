@@ -26,7 +26,7 @@ Why it can't just be the Infloww detector with new numbers:
 |---|---|
 | [src/screen/rail_scan.ahk](../../src/screen/rail_scan.ahk) | Pure vertical scan — `RAIL_Scan`, `RAIL_GroupRuns`, `RAIL_IndexFromY`. Reuses `PILL_Grab`/`PILL_Px`/`PILL_ColorDist`/`PILL_CountIn`/`PILL_PickLit`, which are orientation-agnostic. |
 | [src/screen/fansly_scan.ahk](../../src/screen/fansly_scan.ahk) | The `[Fansly]` config block + geometry. **One reader, three callers** (service, hotkey path, probe) so they cannot drift. |
-| [src/screen/fansly_detector.ahk](../../src/screen/fansly_detector.ahk) | The background service. Writes `userdata/live/fansly_status.ini`. |
+| [src/screen/fansly_detector.ahk](../../src/screen/fansly_detector.ahk) | The background service. Writes `userdata/internals/fansly_status.ini`. |
 | [src/core/fansly_model.ahk](../../src/core/fansly_model.ahk) | The hotkey-path resolver: `FanslyStatus()` → `{no, name, state}`, cached 250ms. `[FanslyPos]` / `[FanslyMap]`. |
 | [tools/fansly_probe.ahk](../../tools/fansly_probe.ahk) | The calibrator. **Nothing works until this is run** — every geometry default is read off a screenshot, and `RegionX/RegionY` are `0,0`. |
 

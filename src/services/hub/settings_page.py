@@ -140,7 +140,7 @@ class SettingsPage:
 
 # ── what the model detection sees (Screen Map, via live\detector_status.ini) ──
 def detector_line() -> str:
-    """One line: what Screen Map last saw (live/detector_status.ini)."""
+    """One line: what Screen Map last saw (internals/detector_status.ini)."""
     p = UD.DETECTOR
     if not p.exists():
         return "Screen Map has not written anything yet"

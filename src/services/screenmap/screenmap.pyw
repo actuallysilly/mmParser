@@ -1,5 +1,5 @@
 """
-screenmap/screenmap.pyw — the Screen Map service. Keeps userdata/live/layout/infloww.json
+screenmap/screenmap.pyw — the Screen Map service. Keeps userdata/internals/layout/infloww.json
 true for every open Infloww window. All the measuring is in screenmap.py.
 
     pythonw screenmap.pyw --listen    the service (MMA's runner starts this)

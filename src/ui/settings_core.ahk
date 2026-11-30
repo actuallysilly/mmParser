@@ -504,7 +504,7 @@ SETTINGS_Fields(cur := "") {
         _lm.Push([_lmCur, _lmCur])
     _add("awLmPath", "Autoword", "Model", "LmPath", "choice", "",
          "Language model",
-         "Which fine-tuned model, from userdata\data\corpus\models. Used by Language"
+         "Which fine-tuned model, from userdata\data\ai\corpus\models. Used by Language"
        . " model and Shadow; ignored by n-gram.", _lm)
     _add("awLmContext", "Autoword", "Model", "Context", "choice", "typed",
          "What it reads first",
@@ -537,7 +537,7 @@ SETTINGS_Fields(cur := "") {
     _add("awAutoNever", "Autoword", "Suggest", "AutoCompleteNever", "text", "",
          "Never type these",
          "Comma separated, the finished word: does, your, legs."
-       . " userdata\data\autoword\vocabulary.tsv lists your words, commonest first.")
+       . " userdata\data\ai\autoword\vocabulary.tsv lists your words, commonest first.")
 
     _grp  := "Where"
     _add("awProcesses", "Autoword", "Scope", "Processes", "text", "infloww.exe",

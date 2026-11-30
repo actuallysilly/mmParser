@@ -1,7 +1,7 @@
 r"""
 Merge the two raw typelog copies into one corpus, day by day.
 
-    python tools\corpus\merge_raw.py            writes userdata\data\corpus\merged\
+    python tools\corpus\merge_raw.py            writes userdata\data\ai\corpus\merged\
     python -m unittest tools\corpus\test_merge_raw.py
 
 THE DATA

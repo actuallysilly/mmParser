@@ -25,7 +25,7 @@ read's boxes would crop the wrong thing.
 The sidebar shows the fan keywords for the chat on
 screen (the words suggest.py tells her to mirror) and the last suggestion run
 (userdata\\live\\suggest_last.json): its settings, its keywords, and each draft with
-1-5 buttons. A grade is appended to userdata\\data\\suggest_ratings.jsonl WITH the chat
+1-5 buttons. A grade is appended to userdata\\data\\ai\\suggest_ratings.jsonl WITH the chat
 and settings it was made for, so the log stands on its own once the next run
 replaces suggest_last.json. The suggestion window logs which draft you picked
 to the same file. Grade freely; regrading a draft just adds a newer line.

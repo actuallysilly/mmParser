@@ -72,7 +72,7 @@ def main(argv=None) -> int:
 
     webview.create_window(TITLE, url, width=1500, height=920, background_color="#121316",
                           min_size=(760, 560))
-    storage = UD.TESTFLOW / "webview"
+    storage = UD.WEBVIEW / "testflow"
     storage.mkdir(parents=True, exist_ok=True)
     webview.start(gui="edgechromium", private_mode=False, storage_path=str(storage))
     log("closed")

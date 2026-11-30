@@ -9,7 +9,7 @@ the functions under it, in the order AHK built them:
     order    which model is on Infloww tab N / Fansly card N
     mppv     one MPPV-prices row per model (sales tally)
     credit   the corner pictures in assets\\decoration\\, plus the current one
-    lmpath   the fine-tuned models in data\corpus\models, plus the current one
+    lmpath   the fine-tuned models in data\ai\corpus\models, plus the current one
 
 tools/test/settings_schema_test.py proves this matches the AHK list field for
 field, against your real settings. Until the AHK windows are deleted, a row added
@@ -73,7 +73,7 @@ ROWS: list = [
     {'id': 'awAutoSeen', 'sect': 'Autoword', 'grp': 'Typing for you', 'iniSect': 'Suggest', 'iniKey': 'AutoCompleteSeen', 'type': 'int', 'def': '5', 'label': 'Only words seen at least', 'help': 'Times. Measured at 3 letters: 5 is right 97% of the time, 10 is 98% but fires a third less.', 'opts': None, 'warn': False, 'file': 'autoword', 'tool': 'autoword'},
     {'id': 'awAutoIdle', 'sect': 'Autoword', 'grp': 'Typing for you', 'iniSect': 'Suggest', 'iniKey': 'AutoCompleteIdleMs', 'type': 'int', 'def': '250', 'label': 'Wait for a pause of', 'help': "Milliseconds of no typing before it types. 0 typed 'feelinging': it acted a keystroke behind your fingers.", 'opts': None, 'warn': False, 'file': 'autoword', 'tool': 'autoword'},
     {'id': 'awAutoFrag', 'sect': 'Autoword', 'grp': 'Typing for you', 'iniSect': 'Suggest', 'iniKey': 'AutoCompleteOnlyFragments', 'type': 'choice', 'def': 'true', 'label': 'Finished words', 'help': 'do → does is right most of the time and still wrong: you were done.', 'opts': [['true', 'Never extend a word you had finished'], ['false', 'Extend them too']], 'warn': False, 'file': 'autoword', 'tool': 'autoword', 'keep_current': True},
-    {'id': 'awAutoNever', 'sect': 'Autoword', 'grp': 'Typing for you', 'iniSect': 'Suggest', 'iniKey': 'AutoCompleteNever', 'type': 'text', 'def': '', 'label': 'Never type these', 'help': 'Comma separated, the finished word: does, your, legs. userdata\\data\\autoword\\vocabulary.tsv lists your words, commonest first.', 'opts': None, 'warn': False, 'file': 'autoword', 'tool': 'autoword'},
+    {'id': 'awAutoNever', 'sect': 'Autoword', 'grp': 'Typing for you', 'iniSect': 'Suggest', 'iniKey': 'AutoCompleteNever', 'type': 'text', 'def': '', 'label': 'Never type these', 'help': 'Comma separated, the finished word: does, your, legs. userdata\\data\\ai\\autoword\\vocabulary.tsv lists your words, commonest first.', 'opts': None, 'warn': False, 'file': 'autoword', 'tool': 'autoword'},
     {'id': 'awProcesses', 'sect': 'Autoword', 'grp': 'Where', 'iniSect': 'Scope', 'iniKey': 'Processes', 'type': 'text', 'def': 'infloww.exe', 'label': 'Only in', 'help': 'Programs it suggests in, comma separated. Empty = everywhere.', 'opts': None, 'warn': False, 'file': 'autoword', 'tool': 'autoword'},
     {'id': 'soVisible', 'sect': 'Tools', 'grp': 'Stats overlay', 'iniSect': 'StatsOverlay', 'iniKey': 'Visible', 'type': 'bool', 'def': '1', 'label': 'Show the overlay', 'help': '', 'opts': None, 'warn': False, 'file': '', 'tool': 'statsOverlay'},
     {'id': 'soPoll', 'sect': 'Tools', 'grp': 'Stats overlay', 'iniSect': 'StatsOverlay', 'iniKey': 'PollMs', 'type': 'int', 'def': '10000', 'label': 'Read every (ms)', 'help': '', 'opts': None, 'warn': False, 'file': '', 'tool': 'statsOverlay'},
@@ -279,7 +279,7 @@ def _lmpath(c, n):
     if have and not seen:
         opts.append([have, have])
     return [_row("awLmPath", "Autoword", "Model", "Model", "LmPath", "choice", "", "Language model",
-                 "Which fine-tuned model, from userdata\\data\\corpus\\models. Used by Language model and"
+                 "Which fine-tuned model, from userdata\\data\\ai\\corpus\\models. Used by Language model and"
                  " Shadow; ignored by n-gram.", opts, file="autoword", tool="autoword")]
 
 

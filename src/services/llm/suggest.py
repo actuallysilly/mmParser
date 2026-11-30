@@ -165,7 +165,7 @@ _LABEL = re.compile(r"^\s*(her|she|model|creator|alice)\s*:\s*", re.I | re.M)
 
 # ── MODE co: the co-chatter (prompts/cochatter.md) ─────────────────────────────
 # One prompt for every moment, built 2026-10-27 from the two-sided shift log
-# (userdata/data/corpus/Chat_Analysis.md). It drafts; the chatter edits and sends.
+# (userdata/data/ai/corpus/Chat_Analysis.md). It drafts; the chatter edits and sends.
 # Its rules differ from the old modes on purpose, because her real chats do:
 # bursts of short texts instead of a 20-40 word block, "good boy" allowed (101x
 # in her chats, always when he obeys), no fan-keyword quota (she reuses his

@@ -1,4 +1,4 @@
-"""Loading the repaired corpus: userdata/data/corpus/repaired/llm_v1.tsv (rules + LLM
+"""Loading the repaired corpus: userdata/data/ai/corpus/repaired/llm_v1.tsv (rules + LLM
 pass, see p8_llm_merge.py), falling back to rules_v1.tsv when it is absent."""
 from __future__ import annotations
 

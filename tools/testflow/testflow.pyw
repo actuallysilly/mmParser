@@ -167,7 +167,7 @@ def main(argv=None) -> int:
             pass
     clone.events.closed += on_clone_closed
 
-    storage = UD.TESTFLOW / "webview"
+    storage = UD.WEBVIEW / "testflow"
     storage.mkdir(parents=True, exist_ok=True)
     webview.start(_show_lab, (lab,), gui="edgechromium", private_mode=False,
                   storage_path=str(storage))

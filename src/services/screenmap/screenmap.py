@@ -8,7 +8,7 @@ Proposal: docs/proposals/layout-layer.html (decisions answered 2026-11-27).
     load() / require()  what every other tool calls — read the published map
 
 The service that keeps the map fresh is screenmap.pyw next to this file. It writes
-userdata/live/layout/infloww.json; AHK reads the same file through src/core/screenmap.ahk.
+userdata/internals/layout/infloww.json; AHK reads the same file through src/core/screenmap.ahk.
 
 Pixels only (memory: infloww-pixels-only): PrintWindow captures, never Infloww's
 internals, never focus.

@@ -312,7 +312,7 @@ def build_predictor(cfg: cfgmod.Config, force_train: bool = False) -> NgramPredi
     if cfg.corpus != "legacy":
         lines, stats = corpus.load_repaired(extra=cfg.extra_corpora)
         if not lines:
-            log("! Corpus = repaired, but userdata\\data\\corpus\\repaired has no file yet "
+            log("! Corpus = repaired, but userdata\\data\\ai\\corpus\\repaired has no file yet "
                 "(tools\\corpus\\analysis\\p2_build_repaired.py) — using the old logs")
     if lines:
         repaired = True
@@ -367,10 +367,13 @@ def wrap_predictor(cfg: cfgmod.Config, pred: NgramPredictor):
     path = Path(cfg.lm_path)
     if not path.is_absolute():
         path = cfgmod.MMA_ROOT / path
-    # An older autoword.ini names the corpus where it was before userdata\data\.
+    # An older autoword.ini names the corpus where it used to be: userdata\corpus
+    # (before 2026-11-29) or userdata\data\ai\corpus (before 2026-11-30).
     parts = [p.lower() for p in Path(cfg.lm_path).parts]
     if not path.exists() and parts[:2] == ["userdata", "corpus"]:
         path = UD.CORPUS.joinpath(*Path(cfg.lm_path).parts[2:])
+    elif not path.exists() and parts[:3] == ["userdata", "data", "corpus"]:
+        path = UD.CORPUS.joinpath(*Path(cfg.lm_path).parts[3:])
     try:
         import lm
         t = time.time()
@@ -563,7 +566,7 @@ class Service:
                 f"rewording is off. Set Key = ctrl+tab in userdata\\config\\autoword.ini")
             self.reword_key = None
         if self.reword_key and not thesaurus:
-            log("! no reword groups — check userdata\\data\\autoword\\reword.txt")
+            log("! no reword groups — check userdata\\data\\ai\\autoword\\reword.txt")
             self.reword_key = None
         if self.reword_key and cfg.render == "off":
             log("! Render = off draws no strip, so Ctrl+Tab will reword blind — "

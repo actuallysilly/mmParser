@@ -1,7 +1,7 @@
 """
 Live Trainer — the logic. No window in here, so all of it can be tested offline.
 
-The chat reader (src/services/llm/chatreader.pyw) keeps userdata/live/chat_now.json
+The chat reader (src/services/llm/chatreader.pyw) keeps userdata/internals/chat_now.json
 OCR'd: the turns on screen and, from the same frame, the fan's name. This
 follows that file and keeps, per account + fan, the WHOLE conversation seen so
 far, not just the screenful:

@@ -2,8 +2,8 @@
 
     python p8_llm_merge.py
 
-Reads every userdata/data/corpus/llm_repair/batch_NNN.out.tsv and writes
-userdata/data/corpus/repaired/llm_v1.tsv: rules_v1.tsv with each corrected dirty line
+Reads every userdata/data/ai/corpus/llm_repair/batch_NNN.out.tsv and writes
+userdata/data/ai/corpus/repaired/llm_v1.tsv: rules_v1.tsv with each corrected dirty line
 replaced. autoword's corpus loader prefers llm_v1 when it exists.
 
 THE GUARD. A repair may delete, may fix spelling, may collapse elongation. It may

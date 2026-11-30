@@ -108,7 +108,7 @@ def main() -> int:
     threading.Thread(target=poll, daemon=True).start()
     webview.create_window(TITLE, str(HERE / "ui" / "index.html"), js_api=Api(t, list(ai.TIERS)),
                           width=560, height=900, min_size=(380, 500), background_color="#1b1b1b")
-    webview.start(storage_path=str(TR.DATA / "webview"))
+    webview.start(storage_path=str(TR.UD.WEBVIEW / "livetrainer"))
     return 0
 
 

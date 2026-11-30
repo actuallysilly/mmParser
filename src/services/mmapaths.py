@@ -28,9 +28,10 @@ MMA_ROOT = Path(__file__).resolve().parents[2]
 USERDATA = MMA_ROOT / "userdata"
 CONFIG = USERDATA / "config"
 DATA = USERDATA / "data"
-LIVE = USERDATA / "live"
+INTERNALS = USERDATA / "internals"    # was live\ until 2026-11-30
 CACHE = USERDATA / "cache"
-for _d in (CONFIG, DATA, LIVE, CACHE):
+AI = DATA / "ai"                       # everything AI (2026-11-30)
+for _d in (CONFIG, DATA, INTERNALS, CACHE, AI):
     try:
         _d.mkdir(parents=True, exist_ok=True)
     except OSError:
@@ -54,15 +55,15 @@ PERSONAS = _at(CONFIG / "personas", "personas")
 SOUNDS = _at(CONFIG / "sounds", "sounds")
 DEFAULTS = CONFIG / "defaults"                              # shipped, in git
 
-# ── live: rewritten all the time ─────────────────────────────────────────────
-CHAT_NOW = _at(LIVE / "chat_now.json", "chat_now.json")     # chat reader's last read
-ACTIVE_NOW = _at(LIVE / "active_now.ini", "active_now.ini")
-DETECTOR = _at(LIVE / "detector_status.ini", "detector_status.ini")
-LAYOUT = _at(LIVE / "layout", "layout")
+# ── internals: programs talking, rewritten all the time ─────────────────────────────────────────────
+CHAT_NOW = _at(INTERNALS / "chat_now.json", "live/chat_now.json")     # chat reader's last read
+ACTIVE_NOW = _at(INTERNALS / "active_now.ini", "live/active_now.ini")
+DETECTOR = _at(INTERNALS / "detector_status.ini", "live/detector_status.ini")
+LAYOUT = _at(INTERNALS / "layout", "live/layout")
 LAYOUT_MAP = LAYOUT / "infloww.json"                        # Screen Map
-LORE_LAST = _at(LIVE / "lore_last.json", "lore_last.json")
-SUGGEST_LAST = _at(LIVE / "suggest_last.json", "suggest_last.json")
-CHAT_NOW_TXT = _at(LIVE / "chat_now.txt", "cache/chat_now.txt")  # "read chat now"
+LORE_LAST = _at(INTERNALS / "lore_last.json", "live/lore_last.json")
+SUGGEST_LAST = _at(INTERNALS / "suggest_last.json", "live/suggest_last.json")
+CHAT_NOW_TXT = _at(INTERNALS / "chat_now.txt", "live/chat_now.txt")  # "read chat now"
 
 # ── data: recordings and training data (back up) ─────────────────────────────
 MASSES = _at(DATA / "masses.json", "masses.json")
@@ -72,19 +73,20 @@ SHIFTLOG = _at(DATA / "shiftlog", "shiftlog")
 SHIFTLOG_CHATS = SHIFTLOG / "chats"
 TYPELOG = _at(DATA / "typelog", "typelog")
 TYPELOG_MESSAGES = TYPELOG / "messages"
-CORPUS = _at(DATA / "corpus", "corpus")
-AUTOWORD = _at(DATA / "autoword", "autoword")
-TESTFLOW = _at(DATA / "testflow", "testflow")
-LIVETRAINER = _at(DATA / "livetrainer", "livetrainer")
+CORPUS = _at(AI / "corpus", "data/corpus")
+AUTOWORD = _at(AI / "autoword", "data/autoword")
+TESTFLOW = _at(AI / "testflow", "data/testflow")
+LIVETRAINER = _at(AI / "livetrainer", "data/livetrainer")
 OCR = _at(DATA / "ocr", "ocr")
 USAGE = _at(DATA / "usage", "usage")
 ACTIVITY = _at(DATA / "activity", "activity")
 PPVLIB = _at(DATA / "ppvlib.json", "ppvlib.json")
-SUGGEST_RATINGS = _at(DATA / "suggest_ratings.jsonl", "suggest_ratings.jsonl")
+SUGGEST_RATINGS = _at(AI / "suggest_ratings.jsonl", "data/suggest_ratings.jsonl")
 SALES_TALLY = _at(DATA / "sales_tally.txt", "sales_tally.txt")
 
 # ── cache: rebuilt on demand ─────────────────────────────────────────────────
 OCR_SYNTH = _at(CACHE / "ocr_synth", "ocr/synth")           # ~250k practice pictures
+WEBVIEW = CACHE / "webview"                                 # Edge storage for TestFlow, Live Trainer
 
 
 if __name__ == "__main__":

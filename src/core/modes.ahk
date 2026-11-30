@@ -302,7 +302,7 @@ FEAT_Def("typelog",       "Typelog",            "Typelog (records what you type 
 ; still shows no UI until you set Render=strip in userdata\config\autoword.ini.
 ; Needs Python (pynput). See src/services/autoword/.
 FEAT_Def("autoword",      "Autoword",           "Autoword (next-word suggestions, Ctrl+Tab to reword)", "0", "Chat reading and AI")
-; Keeps the open Infloww chat OCR'd in the background (userdata\live\chat_now.json),
+; Keeps the open Infloww chat OCR'd in the background (userdata\internals\chat_now.json),
 ; so the suggestion key has it instantly instead of paying ~2-5s of OCR per press.
 ; It only reads: PrintWindow, no focus, no clicks. On by default because the user
 ; asked for it always-on; it OCRs only when the chat changes. Needs Python.

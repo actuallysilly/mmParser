@@ -117,7 +117,7 @@ conjunction separates them, and the separation is two orders of magnitude wide.
 Costs 96 completions a day out of 615; the rest still fire at 97.3%.
 `AutoCompleteNever` is the manual override for whatever the rule still gets
 wrong — list the finished word, not what you type. `vocabulary.tsv` in
-`userdata\data\autoword\`, sorted by how often you use each word, is the file to skim
+`userdata\data\ai\autoword\`, sorted by how often you use each word, is the file to skim
 when it needs adding to.
 
 Four more things make it survivable rather than infuriating:
@@ -214,7 +214,7 @@ on doing whatever it normally does in the app.
 
 ### The groups are a file you own
 
-`userdata\data\autoword\reword.txt`, one group per line, comma separated, written
+`userdata\data\ai\autoword\reword.txt`, one group per line, comma separated, written
 with a starter set on first run:
 
 ```
@@ -274,7 +274,7 @@ most frequent words with the typed prefix) proposes, the LM ranks, using the
 whole sentence and the message you sent before it.
 
 Measured on 9 held-out days with the clean corpus (`tools/corpus/analysis/`,
-full write-up in `userdata/data/corpus/Claude_Analysis.md`), one letter typed:
+full write-up in `userdata/data/ai/corpus/Claude_Analysis.md`), one letter typed:
 
 | | in the top 3 | in the top 5 | keystrokes saved, 3-item list |
 |---|---:|---:|---:|
@@ -315,7 +315,7 @@ numbers say so.
 
 **These tables were measured on the OLD corpus**, the keystroke dumps full of
 deleted drafts, and are kept for the record only. Current numbers are in the
-section above and in `userdata/data/corpus/Claude_Analysis.md`.
+section above and in `userdata/data/ai/corpus/Claude_Analysis.md`.
 
 Held-out: trained on 18 days, scored on the 4 unseen days after them.
 
@@ -360,7 +360,7 @@ swallowed only while something is on screen.
 
 ## Why the corpus is the right training set
 
-`[Model] Corpus = repaired` (the default) trains on `userdata\data\corpus\repaired`
+`[Model] Corpus = repaired` (the default) trains on `userdata\data\ai\corpus\repaired`
 (the two old recorders' logs merged and repaired once, offline, by
 `tools/corpus/`) plus the rewritten typelog's sent messages, `typed` and
 `mixed` only. `legacy` repairs the old dumps on the fly, as before.
