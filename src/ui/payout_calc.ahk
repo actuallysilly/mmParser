@@ -62,6 +62,14 @@ CALC_Money(n) {
 
 OpenPayoutCalc(*) {
     global CALC_WIN
+    ; With the Python Settings chosen, the Python calculator (src\services\hub,
+    ; calc_page.py; 2026-11-30). The AHK one below if Python will not start.
+    if (MMA_ShellFor("settings") = "python") {
+        LOGI("calc", "opening the Python payout calculator")
+        if RUN_Open("calc")
+            return
+        LOGW("calc", "the Python payout calculator would not start — opening the AHK one")
+    }
     if CALC_WIN {
         try {
             CALC_WIN.Show()

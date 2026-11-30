@@ -161,6 +161,7 @@ TOOLS = [
     Tool("hotkeys", r"src\services\hub\hub.pyw", ("--page", "hotkeys"), restart="never", show=1),
     Tool("hotstrings", r"src\services\hub\hub.pyw", ("--page", "hotstrings"), restart="never", show=1),
     Tool("activity", r"src\services\hub\hub.pyw", ("--page", "activity"), restart="never", show=1),
+    Tool("calc", r"src\services\hub\hub.pyw", ("--page", "calc"), restart="never", show=1),
 ]
 TOOLS_BY_NAME = {t.name.lower(): t for t in TOOLS}
 

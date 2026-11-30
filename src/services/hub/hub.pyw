@@ -11,6 +11,7 @@ is not changed, so both hosts can run side by side until the AHK ones go.
     pythonw hub.pyw --page hotkeys              the hotkey editor (hotkeys.html)
     pythonw hub.pyw --page hotstrings           the Hotstrings manager (hotstrings.html)
     pythonw hub.pyw --page activity             the Activity chart (activity.html)
+    pythonw hub.pyw --page calc                 the payout calculator (calc.html)
 
 Never "Infloww Messages" in a window title (the detectors look for it).
 """
@@ -35,6 +36,7 @@ import hotkeys_page as HP               # noqa: E402
 import keygrab                          # noqa: E402
 import hotstrings_page as HSP           # noqa: E402
 import activity_page as AP              # noqa: E402
+import calc_page as CP                  # noqa: E402
 
 TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
@@ -149,7 +151,13 @@ class Api:
             Path(arg).mkdir(parents=True, exist_ok=True)
             os.startfile(str(arg))
         elif kind == "ahk":
-            if not TP.ask_main(arg):
+            if TP.ask_main(arg):
+                return
+            # Main window not running: the windows that exist in Python open from here.
+            page = {2: "hotstrings", 3: "calc"}.get(arg)
+            if page:
+                subprocess.Popen([sys.executable, str(Path(__file__)), "--page", page], cwd=str(UD.MMA_ROOT))
+            else:
                 self.toast("That opens from MMA's main window, which is not running")
         elif kind == "sound":
             if arg == "play":
@@ -526,12 +534,66 @@ class ActivityApi:
             log(f"activity: {cmd} failed: {e!r}")
 
 
-# page name -> window title, host class, size, minimum size
+class CalcApi:
+    """The payout calculator's host (was src/ui/payout_calc.ahk). The page sends each
+    keystroke; calc_page.py does the arithmetic. The live rate is fetched in the
+    background once per open, and the saved one is used until it arrives."""
+
+    def __init__(self) -> None:
+        self._page = CP.CalcPage()
+        self._window = None
+
+    def js(self, code: str) -> None:
+        if self._window is not None:
+            self._window.evaluate_js(code)
+
+    def sync(self) -> None:
+        self.js("window.mma.sync(" + json.dumps(self._page.state()) + ")")
+
+    def _fetch(self) -> None:
+        try:
+            rate, day = CP.fetch_rate()
+            self._page.got_rate(rate, day)
+            log(f"calc: USD→EUR {rate} ({day})")
+        except Exception as e:
+            self._page.fetch_failed()
+            log(f"calc: could not fetch the USD→EUR rate ({e!r}) — using {self._page.rate}")
+        self.sync()
+
+    def post(self, m):
+        cmd = "?"
+        try:
+            if isinstance(m, str):
+                m = json.loads(m)
+            cmd = m.get("cmd", "")
+            if cmd == "jserror":
+                log(f"page error: {m.get('msg', '')}")
+            elif cmd == "ready":
+                self._page.fetching()
+                self.sync()
+                threading.Thread(target=self._fetch, daemon=True).start()
+            elif cmd == "input":
+                self._page.text = str(m.get("text", ""))
+                self.sync()
+            elif cmd == "copy":
+                v = self._page.state()["copy"]
+                if v:
+                    set_clipboard(v)
+                    self.js("window.mma.toast(" + json.dumps("Copied " + v) + ")")
+            elif cmd == "close":
+                self._window.destroy()
+        except Exception as e:
+            log(f"calc: {cmd} failed: {e!r}")
+
+
+# page name -> window title, host class, size, minimum size, extra window options
 PAGES = {
-    "settings":   (TITLE,            None,           (1100, 820), (760, 560)),
-    "hotkeys":    ("MMA Hotkeys",    HotkeysApi,     (1080, 740), (880, 560)),
-    "hotstrings": ("MMA Hotstrings", HotstringsApi,  (1240, 800), (760, 560)),
-    "activity":   ("MMA Activity",   ActivityApi,    (1180, 800), (820, 560)),
+    "settings":   (TITLE,               None,          (1100, 820), (760, 560), {}),
+    "hotkeys":    ("MMA Hotkeys",       HotkeysApi,    (1080, 740), (880, 560), {}),
+    "hotstrings": ("MMA Hotstrings",    HotstringsApi, (1240, 800), (760, 560), {}),
+    "activity":   ("MMA Activity",      ActivityApi,   (1180, 800), (820, 560), {}),
+    "calc":       ("Payout calculator", CalcApi,       (400, 330),  (400, 330),
+                   {"on_top": True, "resizable": False, "background_color": "#15141c"}),
 }
 
 
@@ -539,7 +601,7 @@ def main() -> int:
     page_name = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv[:-1] else "settings"
     if page_name not in PAGES:
         raise SystemExit(f"unknown page {page_name!r}; one of: {', '.join(PAGES)}")
-    title, api_class, (w, h), min_size = PAGES[page_name]
+    title, api_class, (w, h), min_size, extra = PAGES[page_name]
     hotkeys = page_name == "hotkeys"
     k32 = ctypes.windll.kernel32
     k32.CreateMutexW(None, True, f"Global\\MMA.hub.{page_name}.mutex" if page_name != "settings" else MUTEX)
@@ -571,7 +633,7 @@ def main() -> int:
     away = os.environ.get("MMA_HUB_OFFSCREEN") == "1"
     api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
                                        x=-4000 if away else None, y=0 if away else None, focus=not away,
-                                       min_size=min_size, background_color="#121316")
+                                       min_size=min_size, **{"background_color": "#121316", **extra})
     if hotkeys:
         api._window.events.closing += api.closing
     store = UD.CACHE / "hub" / "webview"
