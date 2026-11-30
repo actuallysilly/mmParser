@@ -238,13 +238,7 @@ def main_window() -> int:
 
 
 def ask_main(code: int, arg: int = 0) -> bool:
-    h = main_window()
-    if not h:
-        return False
-    pid = ctypes.c_ulong()
-    _u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
-    _u32.AllowSetForegroundWindow(pid.value)
-    return bool(_u32.PostMessageW(h, MSG_TOOLS, code, arg))
+    return ask_main_msg(MSG_TOOLS, code, arg)
 
 
 def service_cmd(tool_id: str, act: str) -> bool:
@@ -293,3 +287,14 @@ def open_tool(name: str) -> None:
     subprocess.Popen([str(pyw if pyw.exists() else py),
                       str(UD.MMA_ROOT / "src" / "services" / "runner" / "runner.pyw"), "--start", name],
                      cwd=str(UD.MMA_ROOT))
+
+
+def ask_main_msg(msg: int, wparam: int = 0, lparam: int = 0) -> bool:
+    """Post any MMA message to the running main window (e.g. MMA_MSG_ADD_HOTKEY 0x8011)."""
+    h = main_window()
+    if not h:
+        return False
+    pid = ctypes.c_ulong()
+    _u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+    _u32.AllowSetForegroundWindow(pid.value)
+    return bool(_u32.PostMessageW(h, msg, wparam, lparam))

@@ -1,5 +1,5 @@
 """
-hub/hub.pyw — MMA's windows, in Python: Settings (with Tools) and Hotkeys.
+hub/hub.pyw — MMA's windows, in Python: Settings (with Tools), Hotkeys, Hotstrings.
 
 Opens src/ui/webview/settings.html (the same page the AHK WebView Settings used)
 in an Edge window and answers it from Python (settings_page.py). The page talks
@@ -9,6 +9,7 @@ is not changed, so both hosts can run side by side until the AHK ones go.
 
     pythonw hub.pyw [--section Models]          Settings (and Settings > Tools)
     pythonw hub.pyw --page hotkeys              the hotkey editor (hotkeys.html)
+    pythonw hub.pyw --page hotstrings           the Hotstrings manager (hotstrings.html)
 
 Never "Infloww Messages" in a window title (the detectors look for it).
 """
@@ -31,6 +32,7 @@ from settings_page import SettingsPage  # noqa: E402
 import tools_page as TP                 # noqa: E402
 import hotkeys_page as HP               # noqa: E402
 import keygrab                          # noqa: E402
+import hotstrings_page as HSP           # noqa: E402
 
 TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
@@ -285,11 +287,178 @@ class HotkeysApi:
         return True
 
 
+def set_clipboard(text: str) -> None:
+    u32, k32 = ctypes.windll.user32, ctypes.windll.kernel32
+    k32.GlobalAlloc.restype = ctypes.c_void_p
+    k32.GlobalLock.restype = ctypes.c_void_p
+    k32.GlobalLock.argtypes = [ctypes.c_void_p]
+    k32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+    u32.SetClipboardData.argtypes = [ctypes.c_uint, ctypes.c_void_p]
+    data = text.encode("utf-16-le") + b"\x00\x00"
+    if not u32.OpenClipboard(None):
+        return
+    try:
+        u32.EmptyClipboard()
+        h = k32.GlobalAlloc(0x0042, len(data))
+        ptr = k32.GlobalLock(h)
+        ctypes.memmove(ptr, data, len(data))
+        k32.GlobalUnlock(h)
+        u32.SetClipboardData(13, h)                  # CF_UNICODETEXT
+    finally:
+        u32.CloseClipboard()
+
+
+class HotstringsApi:
+    """The Hotstrings manager's host (was src/ui/hotstrings_window.ahk)."""
+
+    def __init__(self) -> None:
+        self._page = HSP.HotstringsPage()
+        self._window = None
+        self._q = ""
+        self._capturing = False
+
+    def js(self, code: str) -> None:
+        if self._window is not None:
+            self._window.evaluate_js(code)
+
+    def toast(self, text: str) -> None:
+        self.js("window.mma.toast(" + json.dumps(text) + ")")
+
+    def sync(self) -> None:
+        self.js("window.mma.sync(" + json.dumps(self._page.state(self._q)) + ")")
+
+    def alert(self, text: str) -> None:
+        self.js("alert(" + json.dumps(text) + ")")
+
+    def post(self, m):
+        try:
+            if isinstance(m, str):
+                m = json.loads(m)
+            cmd = m.get("cmd", "")
+            i = m.get("i", -1)
+            P = self._page
+            if isinstance(i, int) and i >= 0 and i >= len(P.records):
+                self.toast("The list changed \u2014 press Rescan")
+                return
+            if cmd == "ready":
+                self.sync()
+            elif cmd == "query":
+                self._q = m.get("q", "")
+                self.sync()
+            elif cmd == "sort":
+                P.set_sort(int(m.get("n", 1)))
+                self.sync()
+            elif cmd == "font":
+                P.set_font(int(m.get("size", 11)))
+                self.sync()
+            elif cmd == "rescan":
+                P.rescan()
+                self.sync()
+                self.toast("Rescanned")
+            elif cmd == "copy":
+                set_clipboard(P.rec(i)["trigger"])
+                self.toast("Copied  " + P.rec(i)["trigger"])
+            elif cmd == "open":
+                path, line = P.path(i), P.rec(i)["line"]
+                try:
+                    subprocess.Popen(f'cmd /c code -g "{path}":{line}', creationflags=0x08000000)
+                except OSError:
+                    subprocess.Popen(["notepad.exe", str(path)])
+            elif cmd == "pin":
+                self.toast(P.toggle_pin(i))
+                self.sync()
+            elif cmd == "delete":
+                if self._window.create_confirmation_dialog("Delete hotstring", P.delete_prompt(i)):
+                    try:
+                        self.toast(P.delete(i))
+                    except RuntimeError as e:
+                        self.alert(str(e))
+                    self.sync()
+            elif cmd == "edit":
+                self.js("window.mma.openEditor(" + json.dumps(P.editor_data(i)) + ")")
+            elif cmd == "parseSource":
+                src = m.get("source", "")
+                steps = [{"fn": s["fn"], "text": s["text"], "ms": s["ms"]} for s in HSP.HI.steps_from_body(src)]
+                self.js(f"window.mma.parsed({json.dumps(steps)}, {'true' if HSP.HI.body_is_plain(src) else 'false'})")
+            elif cmd == "renderSteps":
+                self.js("window.mma.source(" + json.dumps(P.render_steps(m.get("steps", []))) + ")")
+            elif cmd == "saveEdit":
+                body = P.render_steps(m.get("steps", [])) if m.get("tab") == "steps" else m.get("source", "")
+                try:
+                    msg = P.save_edit(i, m.get("trigger", ""), bool(m.get("wild")), m.get("file", ""), body)
+                except ValueError as e:
+                    self.alert(str(e))
+                    return
+                self.js("window.mma.closeModals()")
+                self.sync()
+                self.toast(msg)
+            elif cmd == "overload":
+                self.js("window.mma.openOverload(" + json.dumps(P.overload_data(i)) + ")")
+            elif cmd == "saveOverload":
+                try:
+                    msg = P.save_overload(i, m.get("pick", "ask"), m.get("variants", []))
+                except ValueError as e:
+                    self.alert(str(e))
+                    return
+                self.js("window.mma.closeModals()")
+                self.sync()
+                self.toast(msg)
+            elif cmd == "removeOverload":
+                msg = P.remove_overload(i)
+                self.js("window.mma.closeModals()")
+                self.sync()
+                self.toast(msg)
+            elif cmd == "hotkey" and not self._capturing:
+                why = P.key_check(i)
+                if why:
+                    self.alert(why)
+                    return
+                self._capturing = True
+                self.js("window.mma.capture(" + json.dumps({"on": 1, "label": "Press a key for  " + P.rec(i)["trigger"]}) + ")")
+                threading.Thread(target=self._capture, args=(i,), daemon=True).start()
+            elif cmd == "add":
+                if not TP.ask_main_msg(0x8011):
+                    self.alert("The Add hotstring window is opened by MMA's main window, and that is not running."
+                               "\n\nStart MMA, then press this again.")
+            elif cmd == "scripts":
+                self.js("window.mma.scripts(" + json.dumps(P.scripts()) + ")")
+            elif cmd == "scriptRestart":
+                rel = m.get("rel", "")
+                if rel in P.files():
+                    HSP.D.restart_script(HSP.HI.HSI_DIR / rel)
+                    time.sleep(0.6)
+                    self.js("window.mma.scripts(" + json.dumps(P.scripts()) + ")")
+        except Exception as e:
+            log(f"hotstrings: handling {m!r:.80} failed: {type(e).__name__}: {e}")
+            self.toast(f"Error: {e}")
+
+    def _capture(self, i: int) -> None:
+        import settings_page as sp
+        key = "<cancel>"
+        try:
+            key = keygrab.grab(on_prompt=lambda t: self.js("window.mma.prompt(" + json.dumps(t) + ")"),
+                               suspend=lambda on: sp.broadcast(HP.HK_MSG_SUSPEND, on))
+        except Exception as e:
+            log(f"hotstrings: the key capture failed: {type(e).__name__}: {e}")
+        finally:
+            self._capturing = False
+            self.js("window.mma.capture(" + json.dumps({"on": 0}) + ")")
+        try:
+            msg = self._page.apply_key(i, key, sp.broadcast)
+        except ValueError as e:
+            self.alert(str(e))
+            return
+        if msg:
+            self.sync()
+            self.alert(msg)
+
+
 def main() -> int:
-    hotkeys = "--page" in sys.argv and sys.argv[sys.argv.index("--page") + 1:][:1] == ["hotkeys"]
-    title = "MMA Hotkeys" if hotkeys else TITLE
+    page_name = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv[:-1] else "settings"
+    hotkeys, hotstrings = page_name == "hotkeys", page_name == "hotstrings"
+    title = "MMA Hotkeys" if hotkeys else "MMA Hotstrings" if hotstrings else TITLE
     k32 = ctypes.windll.kernel32
-    k32.CreateMutexW(None, True, "Global\\MMA.hub.hotkeys.mutex" if hotkeys else MUTEX)
+    k32.CreateMutexW(None, True, f"Global\\MMA.hub.{page_name}.mutex" if page_name != "settings" else MUTEX)
     if k32.GetLastError() == 183:          # already open: bring it forward
         u32 = ctypes.windll.user32
         h = u32.FindWindowW(None, title)
@@ -306,20 +475,20 @@ def main() -> int:
         i = sys.argv.index("--section")
         section = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
     import webview
-    page = PAGE.with_name("hotkeys.html") if hotkeys else PAGE
-    api = HotkeysApi() if hotkeys else Api(section)
+    page = PAGE.with_name(f"{page_name}.html") if page_name != "settings" else PAGE
+    api = HotkeysApi() if hotkeys else HotstringsApi() if hotstrings else Api(section)
     html = page.read_text(encoding="utf-8-sig")
     if PAGE_POST not in html:
         raise SystemExit(f"{page.name} no longer has the post() this window replaces")
     html = html.replace(PAGE_POST, SHIM_POST, 1)
-    w, h = (1080, 740) if hotkeys else (1100, 820)
+    w, h = (1080, 740) if hotkeys else (1240, 800) if hotstrings else (1100, 820)
     api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
                                        min_size=(880 if hotkeys else 760, 560), background_color="#121316")
     if hotkeys:
         api._window.events.closing += api.closing
     store = UD.CACHE / "hub" / "webview"
     store.mkdir(parents=True, exist_ok=True)
-    log(("Hotkeys" if hotkeys else "Settings") + " opened")
+    log(page_name.capitalize() + " opened")
     webview.start(gui="edgechromium", private_mode=False, storage_path=str(store))
     return 0
 

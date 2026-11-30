@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MMA Hotstrings</title>
+<!--
+  hotstrings.html — the Hotstrings manager, drawn by the Python hub
+  (src/services/hub/hotstrings_page.py). Was src/ui/hotstrings_window.ahk.
+
+  This page owns no data. Every row, the sort, the search results and every
+  edit come from and go back to the host through post(); the host writes your
+  message scripts (with a .bak first) and the inis beside them.
+-->
+<style>
+:root{
+  --bg:#FEF7F9; --card:#FFFFFF; --text:#241E29; --dim:#8C7B86;
+  --border:#EEDFE6; --border-strong:#DFCAD6;
+  --accent:#6D28D9; --accent-ink:#FFFFFF; --accent-soft:rgba(109,40,217,.10);
+  --hover:#F8EDF3; --danger:#B91C1C; --radius:7px; --fs:11pt;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:13px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit}
+.bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+#search{flex:1 1 280px;min-width:200px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);
+  background:var(--card);color:var(--text);font:inherit;font-size:14px}
+#count{color:var(--dim);white-space:nowrap}
+select{padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);font:inherit}
+.btn{padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--text);cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:default}
+main{flex:1 1 auto;display:flex;min-height:0}
+#listwrap{flex:1 1 60%;overflow:auto;border-right:1px solid var(--border)}
+table{border-collapse:collapse;width:100%;font-size:var(--fs)}
+th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:600;color:var(--dim);font-size:11px;
+  text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--border)}
+td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top;white-space:nowrap}
+td.prev{white-space:normal;max-width:420px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--dim)}
+td.trg{font-weight:600}
+td.num{text-align:right;color:var(--dim)}
+tr{cursor:pointer}
+tr:hover td{background:var(--hover)}
+tr.sel td{background:var(--accent-soft)}
+#detail{flex:1 1 40%;overflow:auto;padding:16px 18px;font-size:var(--fs);line-height:1.5}
+#detail h2{margin:0 0 4px;font-size:16px}
+#detail .meta{color:var(--dim);font-size:12px;margin-bottom:12px}
+#detail .msg{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;
+  margin:0 0 8px;white-space:pre-wrap}
+#detail .ovl{margin-top:14px;padding-top:10px;border-top:1px dashed var(--border-strong)}
+#detail .ovl h3{margin:0 0 8px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--border)}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#241E29;color:#fff;padding:8px 14px;
+  border-radius:8px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
+#toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(36,30,41,.35);display:none;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.dlg{background:var(--bg);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:min(760px,92vw);
+  max-height:88vh;display:flex;flex-direction:column}
+.dlg header{padding:14px 18px;font-weight:600;font-size:15px;border-bottom:1px solid var(--border)}
+.dlg .body{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.dlg footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{color:var(--dim);min-width:70px}
+input[type=text],textarea{padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);
+  background:var(--card);color:var(--text);font:inherit}
+textarea{width:100%;min-height:70px;resize:vertical;font-family:Consolas,monospace;font-size:12.5px}
+.step{border:1px solid var(--border);border-radius:var(--radius);background:var(--card);padding:8px 10px;display:flex;
+  flex-direction:column;gap:6px}
+.step .row .sp{flex:1}
+.tabs{display:flex;gap:6px}
+.tabs .btn.on{background:var(--accent-soft);border-color:var(--accent)}
+.hint{color:var(--dim);font-size:12px}
+#capture{position:fixed;inset:0;background:rgba(20,16,24,.82);display:none;align-items:center;justify-content:center;
+  flex-direction:column;color:#fff;gap:10px}
+#capture.on{display:flex}
+#capture .big{font-size:22px;font-weight:600}
+.scr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.scr .nm{flex:1;font-weight:600}
+.dot{font-size:12px}.dot.up{color:#15803D}.dot.down{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <input id="search" placeholder="Search a trigger, a message, or a key (ctrl win m)" autocomplete="off">
+  <span id="count"></span>
+  <label class="hint">Sort</label><select id="sort"></select>
+  <label class="hint">Text</label><select id="font"></select>
+</div>
+<main>
+  <div id="listwrap"><table><thead><tr>
+    <th>Trigger</th><th></th><th>Message</th><th>Msgs</th><th>Variants</th><th>Key</th><th>File</th><th>Added</th><th>Used</th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <div id="detail"></div>
+</main>
+<div class="actions">
+  <button class="btn" data-a="add">Add hotstring…</button>
+  <button class="btn" data-a="scripts">Startup scripts</button>
+  <span style="flex:1"></span>
+  <button class="btn" data-a="edit">Edit…</button>
+  <button class="btn" data-a="open">Open source</button>
+  <button class="btn" data-a="copy">Copy trigger</button>
+  <button class="btn" data-a="rescan">Rescan</button>
+  <button class="btn" data-a="overload">Overload…</button>
+  <button class="btn" data-a="hotkey">Hotkey…</button>
+  <button class="btn" data-a="pin">Pin</button>
+  <button class="btn danger" data-a="delete">Delete</button>
+</div>
+
+<!-- the editor -->
+<div class="modal" id="mEdit"><div class="dlg">
+  <header id="eTitle">Edit hotstring</header>
+  <div class="body">
+    <div class="row"><label>Trigger</label><input type="text" id="eTrig" style="flex:1">
+      <label><input type="checkbox" id="eWild"> fires instantly (:*:)</label></div>
+    <div class="row"><label>File</label><select id="eFile" style="flex:1"></select></div>
+    <div class="tabs"><button class="btn on" id="tSteps">Messages</button><button class="btn" id="tSrc">Source</button></div>
+    <div id="eSteps"></div>
+    <div class="row" id="eStepBtns"><button class="btn" id="eAdd">Add a message</button>
+      <span class="hint" id="eNote"></span></div>
+    <textarea id="eSrc" style="display:none;min-height:260px"></textarea>
+  </div>
+  <footer><button class="btn" id="eCancel">Cancel</button><button class="btn pri" id="eSave">Save</button></footer>
+</div></div>
+
+<!-- overloads -->
+<div class="modal" id="mOvl"><div class="dlg">
+  <header id="oTitle">Overload</header>
+  <div class="body">
+    <div class="row"><label>Pick</label><select id="oPick"><option value="ask">ask</option><option value="random">random</option></select>
+      <span class="hint">ask = a menu of the variants when you type it; random = one at random</span></div>
+    <div id="oVars"></div>
+    <div class="row"><button class="btn" id="oAdd">Add a variant</button>
+      <span class="hint">One message per line. \n inside a line is a line break in that message.</span></div>
+  </div>
+  <footer><button class="btn danger" id="oRemove">Remove overload</button><span style="flex:1"></span>
+    <button class="btn" id="oCancel">Cancel</button><button class="btn pri" id="oSave">Save</button></footer>
+</div></div>
+
+<!-- startup scripts -->
+<div class="modal" id="mScr"><div class="dlg">
+  <header>Startup scripts</header>
+  <div class="body"><div class="hint">Your message scripts: is each one running? Restart one that stopped responding.
+    Which ones start with MMA is set in Settings ▸ General.</div><div id="sList"></div></div>
+  <footer><button class="btn" id="sClose">Close</button></footer>
+</div></div>
+
+<div id="capture"><div class="big" id="capLabel"></div><div id="capPrompt">Press a key or mouse button…</div>
+  <div class="hint" style="color:#ccc">Esc = cancel     Backspace = remove the key</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+function post(m){ if(window.chrome && window.chrome.webview) window.chrome.webview.postMessage(m); }
+const $ = id => document.getElementById(id);
+let S = null, sel = -1, edit = null, ovl = null, searchTimer = 0;
+
+function render(){
+  if(!S) return;
+  $("count").textContent = S.count;
+  const sortSel = $("sort");
+  if(!sortSel.options.length){
+    S.sortModes.forEach((m, k) => sortSel.add(new Option(m, k + 1)));
+    S.sizes.forEach(z => $("font").add(new Option(z, z)));
+  }
+  sortSel.value = S.sort; $("font").value = S.font;
+  document.documentElement.style.setProperty("--fs", S.font + "pt");
+  const tb = $("rows"); tb.textContent = "";
+  if(!S.rows.some(r => r.i === sel)) sel = S.rows.length ? S.rows[0].i : -1;
+  for(const r of S.rows){
+    const tr = document.createElement("tr"); if(r.i === sel) tr.className = "sel";
+    const cells = [[r.trigger,"trg"],[r.pin ? "✦" : ""],[r.preview,"prev"],[r.n,"num"],[r.variants || "","num"],
+                   [r.key],[r.file],[r.added],[r.used,"num"]];
+    for(const [v, cls] of cells){ const td = document.createElement("td"); td.textContent = v; if(cls) td.className = cls; tr.appendChild(td); }
+    tr.onclick = () => { sel = r.i; paintSel(); detail(); };
+    tr.ondblclick = () => { sel = r.i; act("edit"); };
+    tb.appendChild(tr);
+  }
+  detail();
+}
+function paintSel(){
+  [...$("rows").children].forEach((tr, k) => tr.className = (S.rows[k].i === sel) ? "sel" : "");
+}
+function cur(){ return S ? S.rows.find(r => r.i === sel) : null; }
+function detail(){
+  const d = $("detail"); d.textContent = "";
+  const r = cur();
+  if(!r){ d.textContent = "No matches."; return; }
+  const h = document.createElement("h2"); h.textContent = r.trigger; d.appendChild(h);
+  const m = document.createElement("div"); m.className = "meta";
+  m.textContent = r.file + (r.key ? "  ·  key " + r.key : "") + (r.added ? "  ·  added " + r.added : "")
+                + (r.used ? "  ·  used " + r.used + "×" : "") + (r.pin ? "  ·  pinned" : "");
+  d.appendChild(m);
+  if(!r.steps.length){ const e = document.createElement("div"); e.className = "hint"; e.textContent = "(empty — no send steps)"; d.appendChild(e); }
+  for(const t of r.steps){ const b = document.createElement("div"); b.className = "msg"; b.textContent = t; d.appendChild(b); }
+  if(r.overload){
+    const o = document.createElement("div"); o.className = "ovl";
+    const t = document.createElement("h3");
+    t.textContent = "Overloaded — " + r.overload.variants.length + " variants, pick: " + r.overload.mode + " (the messages above are bypassed)";
+    o.appendChild(t);
+    r.overload.variants.forEach((v, k) => {
+      const b = document.createElement("div"); b.className = "msg"; b.textContent = "[" + (k + 1) + "]  " + v.join("\n"); o.appendChild(b);
+    });
+    d.appendChild(o);
+  }
+}
+function act(a){
+  if(a === "add" || a === "scripts" || a === "rescan"){ post({cmd:a}); return; }
+  const r = cur(); if(!r){ toast("Pick a hotstring first"); return; }
+  post({cmd:a, i:r.i});
+}
+document.querySelectorAll(".actions .btn").forEach(b => b.onclick = () => act(b.dataset.a));
+$("search").oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => post({cmd:"query", q:$("search").value}), 120); };
+$("sort").onchange = () => post({cmd:"sort", n:+$("sort").value, q:$("search").value});
+$("font").onchange = () => post({cmd:"font", size:+$("font").value, q:$("search").value});
+document.addEventListener("keydown", e => {
+  if(document.querySelector(".modal.on")) { if(e.key === "Escape") closeModals(); return; }
+  if(!S || !S.rows.length) return;
+  const k = S.rows.findIndex(r => r.i === sel);
+  if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault();
+    const n = Math.max(0, Math.min(S.rows.length - 1, k + (e.key === "ArrowDown" ? 1 : -1)));
+    sel = S.rows[n].i; paintSel(); detail();
+    $("rows").children[n].scrollIntoView({block:"nearest"});
+  } else if(e.key === "Enter" && document.activeElement !== $("search")){ act("edit"); }
+});
+
+// ── the editor ───────────────────────────────────────────────────────────────
+const FN = [["snd","send"],["Sendt","send + wait"],["SendText","paste"]];
+function openEditor(d){
+  edit = d; edit.tab = d.plain ? "steps" : "src";
+  $("eTitle").textContent = "Edit  " + d.trigger;
+  $("eTrig").value = d.trigger; $("eWild").checked = d.wild;
+  const f = $("eFile"); f.textContent = ""; d.files.forEach(x => f.add(new Option(x, x))); f.value = d.file;
+  $("eSrc").value = d.source;
+  drawSteps(); setTab(edit.tab); $("mEdit").classList.add("on"); $("eTrig").focus();
+}
+function drawSteps(){
+  const box = $("eSteps"); box.textContent = "";
+  edit.steps.forEach((st, k) => {
+    const w = document.createElement("div"); w.className = "step";
+    const top = document.createElement("div"); top.className = "row";
+    const fn = document.createElement("select"); FN.forEach(([v,l]) => fn.add(new Option(l, v)));
+    fn.value = FN.some(x => x[0].toLowerCase() === st.fn.toLowerCase()) ? FN.find(x => x[0].toLowerCase() === st.fn.toLowerCase())[0] : "snd";
+    const ms = document.createElement("input"); ms.type = "text"; ms.size = 5; ms.value = st.ms || ""; ms.placeholder = "500";
+    ms.style.display = fn.value === "Sendt" ? "" : "none";
+    fn.onchange = () => { st.fn = fn.value; ms.style.display = fn.value === "Sendt" ? "" : "none"; };
+    ms.oninput = () => st.ms = ms.value;
+    const lab = document.createElement("span"); lab.className = "hint"; lab.textContent = "Message " + (k + 1);
+    const sp = document.createElement("span"); sp.className = "sp";
+    const up = document.createElement("button"); up.className = "btn"; up.textContent = "▲"; up.disabled = k === 0;
+    up.onclick = () => { [edit.steps[k-1], edit.steps[k]] = [edit.steps[k], edit.steps[k-1]]; drawSteps(); };
+    const dn = document.createElement("button"); dn.className = "btn"; dn.textContent = "▼"; dn.disabled = k === edit.steps.length - 1;
+    dn.onclick = () => { [edit.steps[k+1], edit.steps[k]] = [edit.steps[k], edit.steps[k+1]]; drawSteps(); };
+    const del = document.createElement("button"); del.className = "btn danger"; del.textContent = "Delete";
+    del.onclick = () => { edit.steps.splice(k, 1); drawSteps(); };
+    top.append(lab, fn, ms, sp, up, dn, del);
+    const ta = document.createElement("textarea"); ta.value = st.text; ta.oninput = () => st.text = ta.value;
+    w.append(top, ta); box.appendChild(w);
+  });
+  $("eNote").textContent = edit.steps.length + " message(s) — Save writes them into " + $("eFile").value;
+}
+function showTab(t){
+  // Source -> Messages: the host re-reads the source (mma.parsed answers), and a
+  // body with lines that are not send calls asks first, as the AHK editor did.
+  if(t === "steps" && edit.tab === "src"){ post({cmd:"parseSource", source:$("eSrc").value}); return; }
+  if(t === "src" && edit.tab === "steps") post({cmd:"renderSteps", steps:edit.steps});
+  setTab(t);
+}
+function setTab(t){
+  edit.tab = t;
+  $("tSteps").classList.toggle("on", t === "steps"); $("tSrc").classList.toggle("on", t === "src");
+  $("eSteps").style.display = $("eStepBtns").style.display = t === "steps" ? "" : "none";
+  $("eSrc").style.display = t === "src" ? "" : "none";
+}
+$("tSteps").onclick = () => showTab("steps");
+$("tSrc").onclick = () => showTab("src");
+$("eAdd").onclick = () => { edit.steps.push({fn:"snd", text:"", ms:""}); drawSteps(); };
+$("eFile").onchange = () => { if(edit.tab === "steps") drawSteps(); };
+$("eCancel").onclick = closeModals;
+$("eSave").onclick = () => post({cmd:"saveEdit", i:edit.i, trigger:$("eTrig").value, wild:$("eWild").checked,
+  file:$("eFile").value, tab:edit.tab, steps:edit.steps, source:$("eSrc").value});
+
+// ── overloads ────────────────────────────────────────────────────────────────
+function openOverload(d){
+  ovl = d; $("oTitle").textContent = "Overload  " + d.trigger + "  — several wordings, one fires";
+  $("oPick").value = d.pick; $("oRemove").style.display = d.exists ? "" : "none";
+  drawVars(); $("mOvl").classList.add("on");
+}
+function drawVars(){
+  const box = $("oVars"); box.textContent = "";
+  ovl.variants.forEach((v, k) => {
+    const w = document.createElement("div"); w.className = "step";
+    const top = document.createElement("div"); top.className = "row";
+    const lab = document.createElement("span"); lab.className = "hint"; lab.textContent = "Variant " + (k + 1);
+    const mode = document.createElement("select");
+    mode.add(new Option("send each line as its own message", "lines")); mode.add(new Option("paste it all as one message", "paste"));
+    mode.value = v.mode; mode.onchange = () => v.mode = mode.value;
+    const sp = document.createElement("span"); sp.className = "sp";
+    const del = document.createElement("button"); del.className = "btn danger"; del.textContent = "Delete";
+    del.onclick = () => { ovl.variants.splice(k, 1); drawVars(); };
+    top.append(lab, mode, sp, del);
+    const ta = document.createElement("textarea"); ta.value = v.text; ta.oninput = () => v.text = ta.value;
+    w.append(top, ta); box.appendChild(w);
+  });
+}
+$("oAdd").onclick = () => { ovl.variants.push({mode:"lines", text:""}); drawVars(); };
+$("oCancel").onclick = closeModals;
+$("oSave").onclick = () => post({cmd:"saveOverload", i:ovl.i, pick:$("oPick").value, variants:ovl.variants});
+$("oRemove").onclick = () => post({cmd:"removeOverload", i:ovl.i});
+
+// ── startup scripts ──────────────────────────────────────────────────────────
+function drawScripts(list){
+  const box = $("sList"); box.textContent = "";
+  for(const s of list){
+    const r = document.createElement("div"); r.className = "scr";
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.name;
+    const st = document.createElement("span"); st.className = "dot " + (s.running ? "up" : "down");
+    st.textContent = s.running ? "● running" : "○ stopped";
+    const su = document.createElement("span"); su.className = "hint"; su.textContent = s.startup ? "starts with MMA" : "";
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = s.running ? "Restart" : "Start";
+    b.onclick = () => post({cmd:"scriptRestart", rel:s.rel});
+    r.append(nm, su, st, b); box.appendChild(r);
+  }
+  $("mScr").classList.add("on");
+}
+$("sClose").onclick = closeModals;
+
+function closeModals(){ document.querySelectorAll(".modal").forEach(m => m.classList.remove("on")); }
+let toastTimer = 0;
+function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove("on"), 3200); }
+
+window.mma = {
+  sync(state){ S = state; render(); },
+  toast, closeModals, openEditor, openOverload,
+  scripts: drawScripts,
+  parsed(list, plain){
+    if(!edit) return;
+    if(!plain && !confirm("This body has lines that are not send calls — a local, a loop, something else.
+
+" +
+        "The Messages view can only rebuild send calls, so switching to it and saving would DELETE those lines.
+
+Switch anyway?")) return;
+    edit.steps = list; drawSteps(); setTab("steps");
+  },
+  source(text){ if(edit){ $("eSrc").value = text; } },
+  capture(c){ $("capture").classList.toggle("on", !!c.on); if(c.on) $("capLabel").textContent = c.label; },
+  prompt(t){ $("capPrompt").textContent = t; },
+};
+post({cmd:"ready"});
+</script>
+</body>
+</html>
