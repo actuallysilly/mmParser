@@ -15,7 +15,7 @@ is not changed, so both hosts can run side by side until the AHK ones go.
     pythonw hub.pyw --page chatsim              the chat simulator (chat_sim.html)
 
 One process shows all of them (the window host, at the bottom of this file): the
-first hub.pyw opens its window and listens on \\.\pipe\MMA.hub; every later one
+first hub.pyw opens its window and listens on the pipe MMA.hub; every later one
 hands its page to it and exits. tools/test/hub_host_test.py checks it.
 
 Never "Infloww Messages" in a window title (the detectors look for it).
