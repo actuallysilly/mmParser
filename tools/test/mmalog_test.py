@@ -110,6 +110,20 @@ ct = (TMP / "crash.log").read_text(encoding="utf-8")
 check("a crash writes its traceback to error_log.txt", "ZeroDivisionError" in et and "Traceback" in et)
 check("... and a FAIL line in the program's log", "  FAIL  " in ct and "ZeroDivisionError" in ct, ct)
 
+# 7. log.ahk's side of the plan: repeats collapse, routine checks write changes only
+qf = TMP / "quiet.log"
+env = dict(os.environ, MMA_DEBUG="max")
+subprocess.run([AHK, "/ErrorStdOut", str(ROOT / "tools/test/log_quiet_dump.ahk"), str(qf)],
+               capture_output=True, timeout=60, env=env)
+q = [ln[23:] for ln in (qf.read_text(encoding="utf-8-sig").splitlines() if qf.exists() else [])
+     if "log_quiet_dump" in ln and "  BOOT  " not in ln and "  EXIT  " not in ln]
+want_seq = ["engine already running", "repeated 499× more", "engine died",
+            "proc.engine", "proc.timer", "died, restarting", "proc.engine",
+            "A.ahk already running", "B.ahk already running", "A.ahk already running", "end"]
+ok = len(q) == len(want_seq) and all(w in ln for w, ln in zip(want_seq, q))
+check("log.ahk: 500 repeats -> 2 lines; 100 routine checks -> 2; news re-arms; keys reset",
+      ok, " | ".join(q))
+
 import shutil  # noqa: E402
 shutil.rmtree(TMP, ignore_errors=True)
 print("ALL OK" if not fails else f"{fails} FAILED")

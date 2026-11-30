@@ -625,7 +625,7 @@ ActiveModelStatus() {
     ; confirmation IS the safety mechanism.
     if (mode = "manual") {
         n := ManualModelNo()
-        LOGV("model.resolve", "manual mode (Infloww) → model " n " ("
+        LOGV_Change("model.resolve", "manual mode (Infloww) → model " n " ("
                             . ModelDisplayName(n) ") because you said so; nothing"
                             . " on screen was read")
         return {no: n, name: ModelDisplayName(n), state: "ok"}
@@ -652,7 +652,7 @@ ActiveModelStatus() {
         ; platform. A model marked "manual" can only mean the latter.
         fb := ManualFallbackModel()
         if fb {
-            LOGV("model.resolve", "name mode: detector_status.ini has no name, but"
+            LOGV_Change("model.resolve", "name mode: detector_status.ini has no name, but"
                                 . " model " fb " is marked 'manual' platform → " fb)
             return {no: fb, name: ModelDisplayName(fb), state: "ok"}
         }
@@ -683,7 +683,7 @@ ActiveModelStatus() {
             }
             return {no: 0, name: active, state: "none"}
         }
-        LOGV("model.resolve", "name mode: OCR read '" active "' → model " hits[1])
+        LOGV_Change("model.resolve", "name mode: OCR read '" active "' → model " hits[1])
         return {no: hits[1], name: active, state: "ok"}
     }
     if (hits.Length > 1) {
@@ -768,7 +768,7 @@ _PositionalStatusUncached(cfg) {
     if !DetectorWindowUp(cfg) {
         fb := ManualFallbackModel()
         if fb {
-            LOGV("model.resolve", "positional: '" cfg.win "' is not in front, but"
+            LOGV_Change("model.resolve", "positional: '" cfg.win "' is not in front, but"
                                 . " model " fb " is marked 'manual' platform → " fb)
             return {no: fb, name: ModelDisplayName(fb), state: "ok"}
         }
@@ -803,7 +803,7 @@ _PositionalStatusUncached(cfg) {
                             . " front to teach it.")
         return {no: 0, name: "tab " idx, state: "unknown"}
     }
-    LOGV("model.resolve", "positional: tab " idx " is lit → model " slot)
+    LOGV_Change("model.resolve", "positional: tab " idx " is lit → model " slot)
     return {no: slot, name: "tab " idx, state: "ok"}
 }
 

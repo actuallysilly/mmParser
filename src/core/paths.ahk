@@ -318,7 +318,7 @@ MMA_ModelNames() {
 MMA_ScriptPath(name) {
     global MMA_ACC_DIR, MMA_CONTENT, MMA_SRC
     if InStr(name, "\") || InStr(name, "/") {   ; already a path — leave it alone
-        LOGV("paths.resolve", name " is already a path")
+        LOGV_Change("paths.resolve", name " is already a path", "paths.resolve|" name)
         return name
     }
     for dir in [MMA_ACC_DIR, MMA_CONTENT,
@@ -326,7 +326,7 @@ MMA_ScriptPath(name) {
                 MMA_SRC "\screen", MMA_SRC "\ui", MMA_SRC] {
         p := dir "\" name
         if FileExist(p) {
-            LOGV("paths.resolve", name " → " p)
+            LOGV_Change("paths.resolve", name " → " p, "paths.resolve|" name)
             return p
         }
     }

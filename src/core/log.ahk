@@ -103,6 +103,17 @@ global _LOG_WRITES := 0
 ; machine's, which reads as plausible and is useless.
 global _LOG_START_TICK := A_TickCount
 
+; ─── repeats and change-only lines ────────────────────────────────────────────
+;  One 5½-hour shift (2026-11-30) wrote 72,754 lines, 193 of them events: the
+;  rest were routine checks saying the same thing every few seconds. Two fixes:
+;    • the same line twice in a row is written once, then "repeated N× more"
+;      when something else is written (or every LOG_REPEAT_MS while it goes on);
+;    • a routine check writes through LOGV_Change, which stays quiet while its
+;      line is the same as the last line under its key (see LOGV_Change).
+global LOG_REPEAT_MS := 600000
+global _LOG_RPT  := {key: "", n: 0, first: 0, last: ""}
+global _LOG_LAST := Map()            ; tag or key → "LEVEL message" last written there
+
 ; ─── popup budget ─────────────────────────────────────────────────────────────
 ;  Two limits, because a failure inside a timer or a loop is not one failure, it
 ;  is one every 500ms — and 200 modal dialogs is not a debugging aid, it is a
@@ -260,8 +271,28 @@ _LOG_Rotate() {
 
 ; The one place a line is built. Everything public routes through here.
 _LOG_Write(level, tag, msg) {
-    global _LOG_RING, LOG_RING_MAX
+    global _LOG_RING, LOG_RING_MAX, _LOG_RPT, _LOG_LAST, LOG_REPEAT_MS
     try {
+        _LOG_LAST[tag] := level " " msg
+        key := level "|" tag "|" msg
+        if (key == _LOG_RPT.key) {
+            if (_LOG_RPT.n = 0)
+                _LOG_RPT.first := A_TickCount
+            _LOG_RPT.n++
+            _LOG_RPT.last := FormatTime(A_Now, "HH:mm:ss")
+            if (A_TickCount - _LOG_RPT.first < LOG_REPEAT_MS)
+                return
+        }
+        if (_LOG_RPT.n > 0) {
+            _LOG_Append(_LOG_Stamp() "  " _LOG_Pad(SubStr(_LOG_RPT.key, 1, InStr(_LOG_RPT.key, "|") - 1), 4)
+                      . "  " _LOG_Pad(A_ScriptName, 20) " " _LOG_Pad(ProcessExist(), 6)
+                      . "  " _LOG_Pad(StrSplit(_LOG_RPT.key, "|")[2], 22)
+                      . "  (the line above repeated " _LOG_RPT.n "× more, last at " _LOG_RPT.last ")")
+            _LOG_RPT.n := 0
+            if (key == _LOG_RPT.key)
+                return                ; the ten-minute summary; keep counting from here
+        }
+        _LOG_RPT.key := key
         line := _LOG_Stamp()
              . "  " _LOG_Pad(level, 4)
              . "  " _LOG_Pad(A_ScriptName, 20)
@@ -321,6 +352,30 @@ LOGI(tag, msg) {
 LOGV(tag, msg) {
     if (LOG_On() && LOG_Max())
         _LOG_Write("VERB", tag, msg)
+}
+
+; A VERB line from a routine check, written only when it says something new.
+;
+; Quiet while `msg` is the same as the last line written under `key` (default: the
+; tag) in this process. Any other line under that tag counts as news: after
+; "proc.engine  started" or "... died", the next "already running" is written
+; once more, so the timeline still shows the state it went back to. A key that is
+; not a tag ("proc.startup|ALIW.ahk") is cleared with LOG_ChangeReset(key).
+LOGV_Change(tag, msg, key := "") {
+    global _LOG_LAST
+    if (key = "")
+        key := tag
+    try {
+        if (_LOG_LAST.Has(key) && _LOG_LAST[key] == "VERB " msg)
+            return
+        _LOG_LAST[key] := "VERB " msg
+    }
+    LOGV(tag, msg)
+}
+
+LOG_ChangeReset(key) {
+    global _LOG_LAST
+    try _LOG_LAST.Delete(key)
 }
 
 LOGW(tag, msg) {

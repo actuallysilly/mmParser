@@ -182,9 +182,10 @@ LaunchStartupScripts() {
         }
         if WinExist(path " ahk_class AutoHotkey") {
             already++
-            LOGV("proc.startup", fname " already running")
+            LOGV_Change("proc.startup", fname " already running", "proc.startup|" fname)
             continue
         }
+        LOG_ChangeReset("proc.startup|" fname)
         LOGI("proc.startup", "starting " fname " → " path)
         LOG_Try("proc.startup", "Run " fname, () => Run(path), &ok)
         if ok
@@ -464,11 +465,11 @@ SVC_Launch(id, announce := false) {
         return
     }
     if SVC_Replaced(id) {
-        LOGV(s.tag, s.noun " is replaced by '" s.replacedBy "', which is on — not started")
+        LOGV_Change(s.tag, s.noun " is replaced by '" s.replacedBy "', which is on — not started")
         return
     }
     if SVC_Running(id) {
-        LOGV(s.tag, "already running")
+        LOGV_Change(s.tag, "already running")
         return
     }
     if (s.kind = "python") && !PythonAvailable() {
@@ -633,7 +634,7 @@ LaunchEngine() {
         return
     }
     if EngineRunning() {
-        LOGV("proc.engine", "already running")
+        LOGV_Change("proc.engine", "already running")
         return
     }
     LOGI("proc.engine", "starting the mass engine")
@@ -693,7 +694,7 @@ LaunchSequences() {
         return
     }
     if SequencesRunning() {
-        LOGV("proc.sequences", "already running")
+        LOGV_Change("proc.sequences", "already running")
         return
     }
     LOGI("proc.sequences", "starting sequences.ahk")
