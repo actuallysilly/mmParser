@@ -1,4 +1,4 @@
-#Requires AutoHotkey v2.0
+﻿#Requires AutoHotkey v2.0
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  mass/shape.ahk — what a mass SENDS. The rules, with no sending in them.
 ; ───────────────────────────────────────────────────────────────────────────────
@@ -414,4 +414,13 @@ MASS_SlotWrite(current, text, mode) {
         return text
     cur := RTrim(StrReplace(StrReplace(current, "`r`n", "`n"), "`r", "`n"), "`n")
     return (Trim(cur) = "") ? text : cur "`n" text
+}
+
+; A `::name [text]` branch marker line -> {name, body}, or 0 for any other line.
+; The parser (mass/parser.ahk; massparse.py branch_marker) and the Variants window
+; (ui/alt_fu_window.ahk) share this one rule; parser.ahk explains it.
+BranchMarker(line) {
+    if !RegExMatch(Trim(line), "^::\s*([^\s:][^\s]*)\s*(.*)$", &m)
+        return 0
+    return {name: Trim(m[1]), body: Trim(m[2])}
 }

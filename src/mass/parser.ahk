@@ -1,4 +1,5 @@
 ﻿#Requires AutoHotkey v2.0
+#Include "shape.ahk"   ; BranchMarker; also lets the test dumps include this file alone
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  mass/parser.ahk — the mass text format: parse it, and escape it back out.
 ; ───────────────────────────────────────────────────────────────────────────────
@@ -314,11 +315,7 @@ PositionalGroups(filtered) {
 ;
 ;  Returns {name, body} for a marker line, or 0 for anything else. `::` alone, or
 ;  `:: ` with no name, is not a marker — it would open a branch with no identity.
-BranchMarker(line) {
-    if !RegExMatch(Trim(line), "^::\s*([^\s:][^\s]*)\s*(.*)$", &m)
-        return 0
-    return {name: Trim(m[1]), body: Trim(m[2])}
-}
+; BranchMarker(line) lives in mass/shape.ahk: the Variants window uses it too.
 
 ; One line of a group, routed to either a branch or the trunk.
 ;
