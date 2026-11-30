@@ -52,6 +52,20 @@ function __mmaFlush(){
 }
 window.addEventListener('pywebviewready', __mmaFlush);"""
 
+# Runs before the page's own script, so even a syntax error in that script is
+# reported: into debuglogs\hub.log, through the bridge once it is up.
+ERR_HOOK = """<script>
+(function(){
+  var errs = [];
+  function send(){
+    if(!(window.pywebview && window.pywebview.api && window.pywebview.api.post)) return;
+    while(errs.length) window.pywebview.api.post({cmd:"jserror", msg:errs.shift()});
+  }
+  window.addEventListener("error", function(e){ errs.push(e.message + " (line " + e.lineno + ")"); send(); });
+  window.addEventListener("pywebviewready", send);
+})();
+</script>"""
+
 
 def log(msg: str) -> None:
     try:
@@ -75,6 +89,9 @@ class Api:
             if isinstance(m, str):
                 m = json.loads(m)
             cmd = m.get("cmd", "")
+            if cmd == "jserror":
+                log(f"page error: {m.get('msg', '')}")
+                return
             if cmd == "ready":
                 self.sync()
                 if self._section:
@@ -214,6 +231,9 @@ class HotkeysApi:
             if isinstance(m, str):
                 m = json.loads(m)
             cmd, id_ = m.get("cmd", ""), m.get("id", "")
+            if cmd == "jserror":
+                log(f"page error: {m.get('msg', '')}")
+                return
             if id_ and id_ not in self._page.reg.meta:
                 log(f"hotkeys: '{cmd}' named an id the registry does not have: {id_}")
                 return
@@ -335,6 +355,9 @@ class HotstringsApi:
             if isinstance(m, str):
                 m = json.loads(m)
             cmd = m.get("cmd", "")
+            if cmd == "jserror":
+                log(f"page error: {m.get('msg', '')}")
+                return
             i = m.get("i", -1)
             P = self._page
             if isinstance(i, int) and i >= 0 and i >= len(P.records):
@@ -481,8 +504,13 @@ def main() -> int:
     if PAGE_POST not in html:
         raise SystemExit(f"{page.name} no longer has the post() this window replaces")
     html = html.replace(PAGE_POST, SHIM_POST, 1)
+    html = html.replace("<head>", "<head>" + ERR_HOOK, 1)
     w, h = (1080, 740) if hotkeys else (1240, 800) if hotstrings else (1100, 820)
+    # MMA_HUB_OFFSCREEN=1: tests open the window off-screen and unfocused, so it
+    # never lands in front of someone working.
+    away = os.environ.get("MMA_HUB_OFFSCREEN") == "1"
     api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
+                                       x=-4000 if away else None, y=0 if away else None, focus=not away,
                                        min_size=(880 if hotkeys else 760, 560), background_color="#121316")
     if hotkeys:
         api._window.events.closing += api.closing

@@ -436,6 +436,14 @@ PromptSaveTarget(detectedName := "") {
 ; so clicking again just refreshes it rather than piling up windows.
 OpenHotstrings(*) {
     global SCRIPT_DIR
+    ; With the Python Settings chosen, the Python Hotstrings manager
+    ; (src\services\hub, 2026-11-30); the AHK one if Python will not start.
+    if (MMA_ShellFor("settings") = "python") {
+        LOGI("gui.hotstrings", "opening the Python Hotstrings manager")
+        if RUN_Open("hotstrings")
+            return
+        LOGW("gui.hotstrings", "the Python Hotstrings manager would not start — opening the AHK one")
+    }
     path := MMA_SRC "\ui\hotstrings_window.ahk"
     if !FileExist(path) {
         MsgBox "hotstrings_window.ahk isn't in " MMA_SRC "\ui", "Hotstrings", 0x30
