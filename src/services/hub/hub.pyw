@@ -10,6 +10,7 @@ is not changed, so both hosts can run side by side until the AHK ones go.
     pythonw hub.pyw [--section Models]          Settings (and Settings > Tools)
     pythonw hub.pyw --page hotkeys              the hotkey editor (hotkeys.html)
     pythonw hub.pyw --page hotstrings           the Hotstrings manager (hotstrings.html)
+    pythonw hub.pyw --page activity             the Activity chart (activity.html)
 
 Never "Infloww Messages" in a window title (the detectors look for it).
 """
@@ -33,6 +34,7 @@ import tools_page as TP                 # noqa: E402
 import hotkeys_page as HP               # noqa: E402
 import keygrab                          # noqa: E402
 import hotstrings_page as HSP           # noqa: E402
+import activity_page as AP              # noqa: E402
 
 TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
@@ -476,10 +478,69 @@ class HotstringsApi:
             self.alert(msg)
 
 
+class ActivityApi:
+    """The Activity chart's host (was src/ui/activity_window.ahk). The page asks for
+    `ready`, `focus` (a day) and `range` (7/30/90); every answer is the whole report."""
+
+    def __init__(self) -> None:
+        self._page = AP.ActivityPage()
+        self._window = None
+
+    def js(self, code: str) -> None:
+        if self._window is not None:
+            self._window.evaluate_js(code)
+
+    def _send(self) -> None:
+        t0 = time.time()
+        payload = json.dumps(self._page.payload())
+        self.js("window.mma.load(" + payload + ")")
+        log(f"activity: sent {len(payload)} chars for {self._page.focus} / {self._page.days}d"
+            f" in {int((time.time() - t0) * 1000)}ms")
+
+    def post(self, m):
+        cmd = "?"
+        try:
+            if isinstance(m, str):
+                m = json.loads(m)
+            cmd = m.get("cmd", "")
+            if cmd == "jserror":
+                log(f"page error: {m.get('msg', '')}")
+            elif cmd == "ready":
+                dark = AP.theme_dark()
+                if dark is not None:      # classic: the page follows Windows itself
+                    self.js(f"window.mma.theme({'true' if dark else 'false'})")
+                self._send()
+            elif cmd == "focus":
+                if self._page.set_focus(m.get("day")):
+                    self._send()
+                else:
+                    log(f"activity: the page asked for a day that is not a date: {m.get('day')!r}")
+            elif cmd == "range":
+                if self._page.set_range(m.get("days")):
+                    self._send()
+                else:
+                    log(f"activity: the page asked for a range it does not offer: {m.get('days')!r}")
+            else:
+                log(f"activity: unknown command {cmd!r}")
+        except Exception as e:                # one bad message must not kill the window
+            log(f"activity: {cmd} failed: {e!r}")
+
+
+# page name -> window title, host class, size, minimum size
+PAGES = {
+    "settings":   (TITLE,            None,           (1100, 820), (760, 560)),
+    "hotkeys":    ("MMA Hotkeys",    HotkeysApi,     (1080, 740), (880, 560)),
+    "hotstrings": ("MMA Hotstrings", HotstringsApi,  (1240, 800), (760, 560)),
+    "activity":   ("MMA Activity",   ActivityApi,    (1180, 800), (820, 560)),
+}
+
+
 def main() -> int:
     page_name = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv[:-1] else "settings"
-    hotkeys, hotstrings = page_name == "hotkeys", page_name == "hotstrings"
-    title = "MMA Hotkeys" if hotkeys else "MMA Hotstrings" if hotstrings else TITLE
+    if page_name not in PAGES:
+        raise SystemExit(f"unknown page {page_name!r}; one of: {', '.join(PAGES)}")
+    title, api_class, (w, h), min_size = PAGES[page_name]
+    hotkeys = page_name == "hotkeys"
     k32 = ctypes.windll.kernel32
     k32.CreateMutexW(None, True, f"Global\\MMA.hub.{page_name}.mutex" if page_name != "settings" else MUTEX)
     if k32.GetLastError() == 183:          # already open: bring it forward
@@ -499,19 +560,18 @@ def main() -> int:
         section = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
     import webview
     page = PAGE.with_name(f"{page_name}.html") if page_name != "settings" else PAGE
-    api = HotkeysApi() if hotkeys else HotstringsApi() if hotstrings else Api(section)
+    api = api_class() if api_class else Api(section)
     html = page.read_text(encoding="utf-8-sig")
     if PAGE_POST not in html:
         raise SystemExit(f"{page.name} no longer has the post() this window replaces")
     html = html.replace(PAGE_POST, SHIM_POST, 1)
     html = html.replace("<head>", "<head>" + ERR_HOOK, 1)
-    w, h = (1080, 740) if hotkeys else (1240, 800) if hotstrings else (1100, 820)
     # MMA_HUB_OFFSCREEN=1: tests open the window off-screen and unfocused, so it
     # never lands in front of someone working.
     away = os.environ.get("MMA_HUB_OFFSCREEN") == "1"
     api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
                                        x=-4000 if away else None, y=0 if away else None, focus=not away,
-                                       min_size=(880 if hotkeys else 760, 560), background_color="#121316")
+                                       min_size=min_size, background_color="#121316")
     if hotkeys:
         api._window.events.closing += api.closing
     store = UD.CACHE / "hub" / "webview"

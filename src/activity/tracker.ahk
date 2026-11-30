@@ -4,6 +4,8 @@
 #Include "../core/hotkeys.ahk"
 #Include "../core/modes.ahk"
 #Include "record.ahk"
+#Include "../core/usage.ahk"
+#Include "../core/runner.ahk"
 
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  tracker.ahk — counts how you work, so the chart has something to draw.
@@ -229,6 +231,15 @@ ActOpenChart(*) {
     ; Flush first. Without this the chart opens showing everything EXCEPT the
     ; minute you are in, which is the minute you pressed the key about.
     ACT_Flush()
+    ; With the Python Settings chosen, the Python chart (src\services\hub, the
+    ; same page; 2026-11-30). It raises itself when already open. The AHK one if
+    ; Python will not start.
+    if (MMA_ShellFor("settings") = "python") {
+        LOGI("act.chart", "opening the Python activity chart")
+        if RUN_Open("activity")
+            return
+        LOGW("act.chart", "the Python activity chart would not start — opening the AHK one")
+    }
     ; Already open: raise it rather than launching a second one. #SingleInstance
     ; Force over there would make the second press close and rebuild the window
     ; you were already reading — same pixels, several seconds later, and your

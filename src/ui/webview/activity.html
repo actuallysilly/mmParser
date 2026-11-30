@@ -765,9 +765,9 @@ function tableHtml(head, rows) {
 /* ═══════════════════════════════════════════════════════════════════════════
    Wiring
    ═══════════════════════════════════════════════════════════════════════ */
-function post(msg) {
-  if (window.chrome && chrome.webview) chrome.webview.postMessage(msg);
-}
+/* One line, the same in every MMA page: the Python host (src/services/hub)
+   swaps exactly this line for its own bridge. */
+function post(m){ if(window.chrome && window.chrome.webview) window.chrome.webview.postMessage(m); }
 function setFocus(ymd) {
   if (ymd === DATA.focus) return;
   post({ cmd: "focus", day: ymd });
