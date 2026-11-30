@@ -205,7 +205,7 @@ LmWeight = 0.5
 ; what the language model reads before the message you are typing:
 ;   typed   your previous sent message, as you typed it
 ;   chat    the open chat's last few bubbles, fan and model, as the chat reader
-;           OCR'd them (userdata\\live\\chat_now.json). Needs Settings > Features >
+;           OCR'd them (userdata\\internals\\chat_now.json). Needs Settings > Features >
 ;           "Chat reader" on; falls back to typed whenever its read is missing
 ;           or for another window. Only lm and shadow use it.
 Context = typed

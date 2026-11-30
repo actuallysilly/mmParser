@@ -325,7 +325,7 @@ def recommend(lib: dict, account: str, fan_file: str, turns: list[dict],
 
 
 def recommend_now(lib: dict, n: int = 5) -> tuple[dict, list[dict]]:
-    """For the chat in userdata\\live\\chat_now.json (the chat reader keeps it fresh)."""
+    """For the chat in userdata\\internals\\chat_now.json (the chat reader keeps it fresh)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import shiftlog
     state = json.loads((UD.CHAT_NOW).read_text(encoding="utf-8"))

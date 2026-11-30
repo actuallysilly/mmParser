@@ -8,7 +8,7 @@ next to it. Nothing is typed or sent into Infloww. The logic, and what is saved
 where, is in trainer.py.
 
 Needs the Chat reader running (Settings ▸ Features ▸ Chat reader): this reads its
-userdata\\live\\chat_now.json and never captures Infloww itself.
+userdata\\internals\\chat_now.json and never captures Infloww itself.
 
 The window title must NOT contain "Infloww Messages": MMA's screen readers find
 Infloww by that title and would read this window instead.

@@ -17,7 +17,7 @@ recorded at all.
 Each message is tagged with the ACCOUNT it went out from and a CONVERSATION
 number. Neither can be seen from the keyboard: the mass engine publishes MMA's
 resolved account and the conversation list's screen rectangle to
-userdata\\live\\active_now.ini (core/active_publish.ahk), and a click inside that
+userdata\\internals\\active_now.ini (core/active_publish.ahk), and a click inside that
 rectangle is a switch to another fan. A conversation also ends when the account
 changes or nothing has been sent for CONV_IDLE_S.
 

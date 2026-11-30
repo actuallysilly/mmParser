@@ -20,7 +20,7 @@ needed and it writes the words:
 
 plus what it works out itself:
 
-    CHAT          from the chat reader (userdata\\live\\chat_now.json)
+    CHAT          from the chat reader (userdata\\internals\\chat_now.json)
     FAN KEYWORDS  from his last message — she always mirrors his words
     EXAMPLES      a few of her own archived masses that fit the moment
 
