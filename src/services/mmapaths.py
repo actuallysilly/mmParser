@@ -8,9 +8,9 @@ and a move is one line here (plus the AHK side, src/core/paths.ahk).
 userdata\\ in four groups (2026-11-29):
 
     config\\   what you set               (mass_gui.cfg is now settings.cfg)
-    data\\     what MMA records           (back this up)
-    live\\     MMA's programs talking     (safe to delete while MMA is closed)
-    cache\\    rebuilt on demand          (safe to delete any time)
+    data\\      what MMA records          (back this up); data\\ai\\ = everything AI
+    internals\\ MMA's programs talking    (safe to delete while MMA is closed; was live\\)
+    cache\\     rebuilt on demand         (safe to delete any time)
 
 MMA.ahk moves anything still in the old flat place on start
 (src/core/layout_migrate.ahk). Until it has, each name falls back to the old
