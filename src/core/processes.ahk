@@ -194,11 +194,16 @@ LaunchStartupScripts() {
     ; One summary line even when nothing happened, because "the list was empty"
     ; and "the list ran" look identical in a log that only reports actions. An
     ; empty StartupScripts key is itself a known way to lose a script silently.
-    LOG_Kv("proc.startup", Map("configured", startupScripts.Length,
-                               "started", started,
-                               "alreadyUp", already,
-                               "missing", missing),
-           started || missing ? "INFO" : "VERB")
+    ; A pass that changed nothing writes its summary only when it differs from
+    ; the last one (LOGV_Change): it runs every few seconds.
+    if (started || missing)
+        LOG_Kv("proc.startup", Map("configured", startupScripts.Length,
+                                   "started", started,
+                                   "alreadyUp", already,
+                                   "missing", missing), "INFO")
+    else
+        LOGV_Change("proc.startup", "alreadyUp=" already "  configured=" startupScripts.Length
+                                  . "  missing=0  started=0", "proc.startup|summary")
 }
 
 ; ── is there a Python to run the Python children with? ───────────────────────

@@ -1449,7 +1449,15 @@ CheckUnmappedModel() {
     ; asking you to map something nothing will ever look up.
     if (ModelMatchMode() != "name")
         return
-    st := ActiveModelStatus()
+    ; Hushed: this runs every 4 s, and ActiveModelStatus explains every miss in
+    ; the log, which is right for a key press and noise here (1,428 lines in one
+    ; shift, 2026-11-30). Same as ACTIVE_Publish.
+    global LOG_HUSH
+    LOG_HUSH += 1
+    try st := ActiveModelStatus()
+    LOG_HUSH -= 1
+    if !IsSet(st)
+        return
     if (st.state != "unknown")
         return
     if !IsAskableModelName(st.name)
