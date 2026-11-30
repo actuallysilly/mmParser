@@ -1,6 +1,6 @@
 """
 timeline_test.py — the Debug Suite's Timeline (tools/debugsuite/server.py timeline()).
-Every line shape found in debuglogs\ is merged by time from a temp folder, never
+Every line shape found in debuglogs/ is merged by time from a temp folder, never
 the real one. Exit 1 on any failure.
 """
 from __future__ import annotations
