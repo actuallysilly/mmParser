@@ -1125,6 +1125,15 @@ OcrClipGo(*) {
 ; it is already up, so a second press does not throw away the fan lines you were
 ; part way through writing.
 OpenChatSim(*) {
+    ; With the Python Settings chosen, the Python chat simulator (src\services\hub,
+    ; chatsim_page.py + masslib.py; 2026-11-30). It raises itself when already
+    ; open. The AHK one below if Python will not start.
+    if (MMA_ShellFor("settings") = "python") {
+        LOGI("gui.chatsim", "opening the Python chat simulator")
+        if RUN_Open("chatsim")
+            return
+        LOGW("gui.chatsim", "the Python chat simulator would not start — opening the AHK one")
+    }
     win := MMA_SRC "\ui\chat_window.ahk"
     if !FileExist(win) {
         LOGE("gui.chatsim", "chat_window.ahk is missing — the chat simulator"

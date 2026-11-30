@@ -257,7 +257,7 @@ let ST = null;
 let side = "me";          /* who the composer is writing as */
 let target = null;        /* slot id the next "me" message goes into, or null */
 
-function post(m) { if (window.chrome && chrome.webview) chrome.webview.postMessage(m); }
+function post(m){ if(window.chrome && window.chrome.webview) window.chrome.webview.postMessage(m); }
 function byId(id) { return document.getElementById(id); }
 
 /* A script error in here goes to the page console and NOWHERE this process can

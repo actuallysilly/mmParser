@@ -66,6 +66,7 @@ CHAT_NOW_TXT = _at(LIVE / "chat_now.txt", "cache/chat_now.txt")  # "read chat no
 
 # ── data: recordings and training data (back up) ─────────────────────────────
 MASSES = _at(DATA / "masses.json", "masses.json")
+CHAT_SIM = _at(DATA / "chat_sim.json", "chat_sim.json")  # the chat simulator's fan lines
 MASS_ARCHIVE = _at(DATA / "mass_archive.txt", "mass_archive.txt")
 SHIFTLOG = _at(DATA / "shiftlog", "shiftlog")
 SHIFTLOG_CHATS = SHIFTLOG / "chats"

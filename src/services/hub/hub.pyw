@@ -12,6 +12,7 @@ is not changed, so both hosts can run side by side until the AHK ones go.
     pythonw hub.pyw --page hotstrings           the Hotstrings manager (hotstrings.html)
     pythonw hub.pyw --page activity             the Activity chart (activity.html)
     pythonw hub.pyw --page calc                 the payout calculator (calc.html)
+    pythonw hub.pyw --page chatsim              the chat simulator (chat_sim.html)
 
 Never "Infloww Messages" in a window title (the detectors look for it).
 """
@@ -37,6 +38,7 @@ import keygrab                          # noqa: E402
 import hotstrings_page as HSP           # noqa: E402
 import activity_page as AP              # noqa: E402
 import calc_page as CP                  # noqa: E402
+import chatsim_page as CSP              # noqa: E402
 
 TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
@@ -154,7 +156,7 @@ class Api:
             if TP.ask_main(arg):
                 return
             # Main window not running: the windows that exist in Python open from here.
-            page = {2: "hotstrings", 3: "calc"}.get(arg)
+            page = {2: "hotstrings", 3: "calc", 4: "chatsim"}.get(arg)
             if page:
                 subprocess.Popen([sys.executable, str(Path(__file__)), "--page", page], cwd=str(UD.MMA_ROOT))
             else:
@@ -586,15 +588,126 @@ class CalcApi:
             log(f"calc: {cmd} failed: {e!r}")
 
 
+class ChatSimApi:
+    """The chat simulator's host (was src/ui/chat_window.ahk). Edits are written to
+    masses.json when the page asks (it debounces), on a pick, on reload and on close."""
+
+    def __init__(self) -> None:
+        self._page = CSP.ChatSimPage()
+        self._window = None
+
+    def js(self, code: str) -> None:
+        if self._window is not None:
+            self._window.evaluate_js(code)
+
+    def _call(self, fn: str, data) -> None:
+        self.js(f"window.mma.{fn}(" + json.dumps(data) + ")")
+
+    def toast(self, text: str) -> None:
+        self._call("toast", text)
+
+    def _save_mass(self) -> bool:
+        if not self._page.dirty:
+            return True
+        try:
+            self._page.save_mass()
+        except OSError as e:
+            log(f"chatsim: could not write masses.json — the edits are NOT on disk: {e}")
+            self.toast("could not write masses.json — your edit is not saved")
+            return False
+        import settings_page as sp
+        n = sp.broadcast(CSP.MSG_MASSES_CHANGED)     # the engine re-reads on the next key press
+        log(f"chatsim: saved {self._page.model}/{self._page.slot}; told {n} MMA script(s)")
+        return True
+
+    def _warn_unreadable(self) -> None:
+        if self._page.error:
+            log("chatsim: " + self._page.error)
+            self.js("alert(" + json.dumps(self._page.error + "\n\nThe simulator will not save over it."
+                                          " Fix that file, then press Reload.") + ")")
+
+    def post(self, m):
+        cmd = "?"
+        try:
+            if isinstance(m, str):
+                m = json.loads(m)
+            cmd = m.get("cmd", "")
+            pg = self._page
+            if cmd in ("jserror", "pageerror"):
+                log(f"chatsim page error: {m.get('msg', '')} {m.get('at', '')}".rstrip())
+            elif cmd == "ready":
+                dark = AP.theme_dark()
+                if dark is not None:
+                    self.js(f"window.mma.theme({'true' if dark else 'false'})")
+                pg.start()
+                self._call("load", pg.state())
+                self._warn_unreadable()
+                log(f"chatsim: opened on {pg.model}/{pg.slot}, branch {pg.branch}")
+            elif cmd == "pick":
+                if not self._save_mass():
+                    return
+                pg.pick(m.get("model"), m.get("slot"), m.get("branch"))
+                self._call("load", pg.state())
+                self._warn_unreadable()
+            elif cmd == "field":
+                if "field" in m and "value" in m:
+                    if pg.set_field(str(m["field"]), m["value"]):
+                        self._call("derived", pg.derived())
+                    else:
+                        log(f"chatsim: the page tried to write {m['field']!r}, which is not a field of a mass")
+            elif cmd == "append":
+                if "slot" in m and "value" in m:
+                    hit = pg.append(str(m["slot"]), str(m["value"]))
+                    if hit is None:
+                        self.toast("that slot is not part of this mass any more")
+                    else:
+                        self._call("appended", dict(pg.derived(), fields=pg.field_map()))
+            elif cmd == "reply":
+                if "beat" in m:
+                    pg.set_reply(m["beat"], m.get("value", ""))
+            elif cmd == "save":
+                self._save_mass()
+                pg.save_notes()
+            elif cmd == "copy":
+                text = pg.transcript_text()
+                if not text:
+                    self.toast("nothing to copy — this mass is empty")
+                else:
+                    set_clipboard(text)
+                    self.toast("the conversation is on the clipboard")
+            elif cmd == "reload":
+                if self._save_mass():
+                    pg.load_mass()
+                    self._call("load", pg.state())
+                    self._warn_unreadable()
+                    self.toast("reloaded from masses.json")
+            else:
+                log(f"chatsim: unknown command {cmd!r}")
+        except Exception as e:
+            log(f"chatsim: {cmd} failed: {e!r}")
+
+    def closing(self):
+        # Every edit is already written on the page's debounce; this is the one in flight.
+        try:
+            self._save_mass()
+            self._page.save_notes()
+        except Exception as e:
+            log(f"chatsim: saving on close failed: {e!r}")
+
+
 # page name -> window title, host class, size, minimum size, extra window options
 PAGES = {
     "settings":   (TITLE,               None,          (1100, 820), (760, 560), {}),
     "hotkeys":    ("MMA Hotkeys",       HotkeysApi,    (1080, 740), (880, 560), {}),
     "hotstrings": ("MMA Hotstrings",    HotstringsApi, (1240, 800), (760, 560), {}),
     "activity":   ("MMA Activity",      ActivityApi,   (1180, 800), (820, 560), {}),
+    "chatsim":    ("MMA Chat simulator", ChatSimApi,   (1400, 900), (980, 640), {}),
     "calc":       ("Payout calculator", CalcApi,       (400, 330),  (400, 330),
                    {"on_top": True, "resizable": False, "background_color": "#15141c"}),
 }
+
+# pages whose file is not simply <page name>.html
+PAGE_FILES = {"chatsim": "chat_sim.html"}
 
 
 def main() -> int:
@@ -621,7 +734,7 @@ def main() -> int:
         i = sys.argv.index("--section")
         section = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
     import webview
-    page = PAGE.with_name(f"{page_name}.html") if page_name != "settings" else PAGE
+    page = PAGE.with_name(PAGE_FILES.get(page_name, f"{page_name}.html"))
     api = api_class() if api_class else Api(section)
     html = page.read_text(encoding="utf-8-sig")
     if PAGE_POST not in html:
@@ -634,7 +747,7 @@ def main() -> int:
     api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
                                        x=-4000 if away else None, y=0 if away else None, focus=not away,
                                        min_size=min_size, **{"background_color": "#121316", **extra})
-    if hotkeys:
+    if hasattr(api, "closing"):
         api._window.events.closing += api.closing
     store = UD.CACHE / "hub" / "webview"
     store.mkdir(parents=True, exist_ok=True)
