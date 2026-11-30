@@ -8,7 +8,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 #Include "../../src/core/paths.ahk"
 #Include "../../src/core/theme.ahk"
-#Include "../../src/ui/payout_calc.ahk"
+#Include "../../retired/ahk/src/ui/payout_calc.ahk"
 #Include "../../src/vendor/json.ahk"
 
 ; window-only helpers payout_calc.ahk calls; never reached here

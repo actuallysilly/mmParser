@@ -198,9 +198,6 @@ global MMA_SRC_WEBVIEW   := MMA_SRC "\ui\webview_main_window.ahk"
 ; The other two windows that come in both kinds. Settings has no standalone
 ; Win32 script - the classic one is a Gui built inside the MAIN window, so
 ; "legacy" there means "ask the main window", not "run this file".
-global MMA_SRC_SETTINGS_WV := MMA_SRC "\ui\settings_webview.ahk"
-global MMA_SRC_HOTKEYS_WV  := MMA_SRC "\ui\hotkeys_webview.ahk"
-global MMA_SRC_HOTKEYS_GUI := MMA_SRC "\ui\hotkeys_window.ahk"
 
 ; Which of the two MMA.ahk should start — Settings ▸ GUI ▸ Main window.
 ;
@@ -218,41 +215,33 @@ MMA_ShellPath() {
     return (MMA_ShellFor("main") = "webview") ? MMA_SRC_WEBVIEW : MMA_SRC_GUI
 }
 
-; Which KIND of window to open: "webview" or "legacy". One function for all three
-; windows that come in both, so "everything is configurable as WebView vs AHK"
-; is one question asked the same way each time rather than three launchers each
-; reading their own key their own way.
+; Which KIND of window to open. One function, so the question is asked the same
+; way everywhere.
 ;
-;     which        key                  legacy means
-;     ---------    ------------------   ----------------------------------------
-;     "main"       MainWindowShell      run ui\main_window.ahk
-;     "settings"   SettingsShell        the Win32 Gui INSIDE the main window
-;     "hotkeys"    HotkeysShell         run ui\hotkeys_window.ahk
+;     which        key               answers
+;     ---------    ---------------   -------------------------------------------
+;     "main"       MainWindowShell   "webview" (default) or "legacy" (main_window.ahk)
+;     "settings"   SettingsShell     "python" (default) or "legacy" (the Win32
+;                                    Settings INSIDE the main window)
+;     "hotkeys"    HotkeysShell      always "python": the AHK editors are retired
 ;
-; WebView is the default for all three, and every key is only ever WRITTEN by
-; Settings - an install that has never touched them has no keys at all and takes
-; the default, which is the mechanism by which these became the front ends.
-;
-; Falls back to legacy whenever the WebView file is MISSING rather than failing:
-; this is a preference, and a preference must never be able to leave you with no
-; window at all. IniRead and nothing else - paths.ahk is included by scripts that
-; include nothing, so it cannot call into log.ahk.
+; The WebView Settings and the two AHK hotkey editors were moved to retired\ahk\
+; on 2026-11-30, so an old "webview" choice for those now means Python.
+; Falls back to legacy whenever the file it would run is MISSING: a preference
+; must never leave you with no window. IniRead and nothing else - paths.ahk is
+; included by scripts that include nothing, so it cannot call into log.ahk.
 MMA_ShellFor(which) {
     which := StrLower(Trim(which))
-    if (which = "settings") {
-        key := "SettingsShell", wv := MMA_SRC_SETTINGS_WV
-    } else if (which = "hotkeys") {
-        key := "HotkeysShell",  wv := MMA_SRC_HOTKEYS_WV
-    } else {
-        key := "MainWindowShell", wv := MMA_SRC_WEBVIEW
+    if (which = "main") {
+        v := StrLower(Trim(IniRead(MMA_CFG, "Settings", "MainWindowShell", "webview")))
+        return (v != "legacy" && FileExist(MMA_SRC_WEBVIEW)) ? "webview" : "legacy"
     }
-    v := StrLower(Trim(IniRead(MMA_CFG, "Settings", key, (which = "main") ? "webview" : "python")))
-    ; "python" = the Python hub (src\services\hub): Settings (with Tools) and Hotkeys.
-    if (v = "python" && which != "main" && FileExist(MMA_SRC "\services\hub\hub.pyw"))
-        return "python"
-    if (v = "python")
-        v := "webview"
-    return (v = "webview" && FileExist(wv)) ? "webview" : "legacy"
+    if (which = "settings") {
+        v := StrLower(Trim(IniRead(MMA_CFG, "Settings", "SettingsShell", "python")))
+        if (v = "legacy" || !FileExist(MMA_SRC "\services\hub\hub.pyw"))
+            return "legacy"
+    }
+    return "python"
 }
 
 ; The WinTitle of the main window that is actually RUNNING, whichever shell it is.

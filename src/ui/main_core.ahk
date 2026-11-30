@@ -432,24 +432,20 @@ PromptSaveTarget(detectedName := "") {
         pg.Destroy()
     }
 }
-; Launch the standalone Hotstrings manager (hotstrings_window.ahk). It's #SingleInstance,
-; so clicking again just refreshes it rather than piling up windows.
+; The payout calculator: the Python one (src\services\hub, calc_page.py,
+; 2026-11-30). The AHK window is in retired\ahk\.
+OpenPayoutCalc(*) {
+    LOGI("calc", "opening the payout calculator")
+    if !RUN_Open("calc")
+        LOGE("calc", "the payout calculator would not start — is Python installed?")
+}
+
+; The Hotstrings manager: the Python one (src\services\hub, 2026-11-30). The AHK
+; window it replaced is in retired\ahk\ until it is deleted for good.
 OpenHotstrings(*) {
-    global SCRIPT_DIR
-    ; With the Python Settings chosen, the Python Hotstrings manager
-    ; (src\services\hub, 2026-11-30); the AHK one if Python will not start.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.hotstrings", "opening the Python Hotstrings manager")
-        if RUN_Open("hotstrings")
-            return
-        LOGW("gui.hotstrings", "the Python Hotstrings manager would not start — opening the AHK one")
-    }
-    path := MMA_SRC "\ui\hotstrings_window.ahk"
-    if !FileExist(path) {
-        MsgBox "hotstrings_window.ahk isn't in " MMA_SRC "\ui", "Hotstrings", 0x30
-        return
-    }
-    try Run(A_AhkPath ' "' path '"')
+    LOGI("gui.hotstrings", "opening the Hotstrings manager")
+    if !RUN_Open("hotstrings")
+        LOGE("gui.hotstrings", "the Hotstrings manager would not start — is Python installed?")
 }
 
 ; settings.cfg is an ini, and an ini value is one line. A multi-line setting is
@@ -1125,27 +1121,11 @@ OcrClipGo(*) {
 ; it is already up, so a second press does not throw away the fan lines you were
 ; part way through writing.
 OpenChatSim(*) {
-    ; With the Python Settings chosen, the Python chat simulator (src\services\hub,
-    ; chatsim_page.py + masslib.py; 2026-11-30). It raises itself when already
-    ; open. The AHK one below if Python will not start.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.chatsim", "opening the Python chat simulator")
-        if RUN_Open("chatsim")
-            return
-        LOGW("gui.chatsim", "the Python chat simulator would not start — opening the AHK one")
-    }
-    win := MMA_SRC "\ui\chat_window.ahk"
-    if !FileExist(win) {
-        LOGE("gui.chatsim", "chat_window.ahk is missing — the chat simulator"
-                          . " cannot open", win)
-        return
-    }
-    if WinExist("MMA Chat simulator ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Chat simulator ahk_class AutoHotkeyGUI")
-        return
-    }
+    ; The Python chat simulator (src\services\hub, 2026-11-30); it raises itself
+    ; when already open. The AHK window is in retired\ahk\.
     LOGI("gui.chatsim", "opening the chat simulator")
-    LOG_Try("gui.chatsim", "Run chat_window.ahk", () => Run(win))
+    if !RUN_Open("chatsim")
+        LOGE("gui.chatsim", "the chat simulator would not start — is Python installed?")
 }
 
 ; ─── Arming the shared behaviour ──────────────────────────────────────────────
@@ -1251,18 +1231,9 @@ CORE_OpenActivity() {
     ; The tracker is not running (or the registry could not be asked). Everything
     ; already on disk is still there to look at; only the current minute is
     ; missing, so this is worth doing rather than refusing.
-    win := MMA_SRC "\ui\activity_window.ahk"
-    if !FileExist(win) {
-        LOGE("gui.activity", "activity_window.ahk is missing — there is no way to"
-                           . " see what the tracker recorded", win)
-        return
-    }
     LOGI("gui.activity", "the tracker is not running — opening the chart directly")
-    ; A_AhkPath, never a bare Run(path): a bare path goes through the .ahk file
-    ; association, which is whatever is registered on this machine — an editor,
-    ; or AutoHotkey v1.
-    LOG_Try("gui.activity", "Run activity_window.ahk",
-            () => Run(A_AhkPath ' "' win '"'))
+    if !RUN_Open("activity")
+        LOGE("gui.activity", "the activity chart would not start — is Python installed?")
 }
 
 ; ── Settings, whichever kind is asked for ─────────────────────────────────────
@@ -1282,29 +1253,13 @@ CORE_OpenSettingsPreferred() {
         OpenSettings()
         return
     }
-    ; The Python hub (2026-11-29). Its own single-instance check brings an open
-    ; one forward. If Python will not start, the WebView one below opens instead.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.settings", "opening the Python Settings")
-        if RUN_Open("settings")
-            return
-        LOGW("gui.settings", "the Python Settings would not start — opening the WebView one")
-    }
-    if WinExist("MMA Settings ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Settings ahk_class AutoHotkeyGUI")
+    ; The Python Settings (2026-11-29); it brings an open one forward. The WebView
+    ; one is retired; if Python will not start, the Win32 Settings opens instead.
+    LOGI("gui.settings", "opening the Python Settings")
+    if RUN_Open("settings")
         return
-    }
-    LOGI("gui.settings", "opening the WebView Settings")
-    ; The &ok out-param, not the return value: LOG_Try RETURNS whatever fn
-    ; returned, and Run returns nothing — so testing the return would read every
-    ; successful launch as a failure and open both windows.
-    LOG_Try("gui.settings", "Run settings_webview.ahk",
-            () => Run(A_AhkPath ' "' MMA_SRC_SETTINGS_WV '"'), &started)
-    if !started {
-        LOGW("gui.settings", "the WebView Settings would not start — opening the"
-                           . " Win32 one instead")
-        OpenSettings()
-    }
+    LOGW("gui.settings", "the Python Settings would not start — opening the Win32 one")
+    OpenSettings()
 }
 
 ; The Tools window: with the Python Settings chosen, its Tools section IS the
@@ -1323,23 +1278,10 @@ CORE_OpenToolsPreferred(ownerHwnd := 0) {
 ;  An already-open WebView Settings is brought forward rather than restarted —
 ;  it is #SingleInstance Force, and a restart would throw away unsaved edits.
 CORE_OpenHelp(*) {
-    if (MMA_ShellFor("settings") = "legacy") {
-        OpenSettings()
-        try SW_TAB.Value := SW_HELP_TAB
+    if (MMA_ShellFor("settings") != "legacy" && RUN_Open("settingsHelp"))
         return
-    }
-    if (MMA_ShellFor("settings") = "python" && RUN_Open("settingsHelp"))
-        return
-    if WinExist("MMA Settings ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Settings ahk_class AutoHotkeyGUI")
-        return
-    }
-    LOG_Try("gui.help", "Run settings_webview.ahk section=Help",
-            () => Run(A_AhkPath ' "' MMA_SRC_SETTINGS_WV '" section=Help'), &started)
-    if !started {
-        OpenSettings()
-        try SW_TAB.Value := SW_HELP_TAB
-    }
+    OpenSettings()
+    try SW_TAB.Value := SW_HELP_TAB
 }
 
 ; Another process saved Settings. Re-read what this window shows.

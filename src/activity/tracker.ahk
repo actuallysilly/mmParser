@@ -222,35 +222,14 @@ ActTick() {
 ;  the condition for that. Switch the feature off and the key goes with it, which
 ;  is the honest behaviour: a chart of nothing is not a feature.
 ActOpenChart(*) {
-    win := MMA_SRC "\ui\activity_window.ahk"
-    if !FileExist(win) {
-        LOGE("act.chart", "activity_window.ahk is missing — there is no way to see"
-                        . " what the tracker has been recording", win)
-        return
-    }
     ; Flush first. Without this the chart opens showing everything EXCEPT the
     ; minute you are in, which is the minute you pressed the key about.
     ACT_Flush()
-    ; With the Python Settings chosen, the Python chart (src\services\hub, the
-    ; same page; 2026-11-30). It raises itself when already open. The AHK one if
-    ; Python will not start.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("act.chart", "opening the Python activity chart")
-        if RUN_Open("activity")
-            return
-        LOGW("act.chart", "the Python activity chart would not start — opening the AHK one")
-    }
-    ; Already open: raise it rather than launching a second one. #SingleInstance
-    ; Force over there would make the second press close and rebuild the window
-    ; you were already reading — same pixels, several seconds later, and your
-    ; scroll position gone.
-    if WinExist("MMA Activity ahk_class AutoHotkeyGUI") {
-        LOGV("act.chart", "already open — raising it")
-        WinActivate("MMA Activity ahk_class AutoHotkeyGUI")
-        return
-    }
+    ; The Python chart (src\services\hub, the same page; 2026-11-30). It raises
+    ; itself when already open. The AHK window is in retired\ahk\.
     LOGI("act.chart", "opening the activity chart")
-    LOG_Try("act.chart", "Run activity_window.ahk", () => Run(win))
+    if !RUN_Open("activity")
+        LOGE("act.chart", "the activity chart would not start — is Python installed?")
 }
 
 HK_Bind("gui.activity", ActOpenChart)
