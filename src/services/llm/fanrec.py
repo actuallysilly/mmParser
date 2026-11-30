@@ -45,16 +45,15 @@ def _known_models() -> set[str]:
 import fanstore                                   # noqa: E402
 import transcript as T                            # noqa: E402
 
-LOG = Path(__file__).resolve().parents[3] / "debuglogs" / "fanrec.log"
 
 
-def log(msg: str) -> None:
-    try:
-        LOG.parent.mkdir(parents=True, exist_ok=True)
-        with LOG.open("a", encoding="utf-8") as f:
-            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\fanrec.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("fanrec")
+if __name__ == "__main__":       # imported by chatreader / lore: their hook, not ours
+    mmalog.crash_hook(log)
 
 
 def _days(turns: list[dict], seps: list[tuple[int, str]]) -> None:
@@ -153,7 +152,7 @@ class Recorder:
         try:
             fanstore.keep_crops(rgb, acct, handle, turns)
         except Exception as e:                  # a picture is never worth a lost read
-            log(f"crops failed: {e.__class__.__name__}: {e}")
+            log.warn(f"crops failed: {e.__class__.__name__}: {e}")
         rec["turns"] = [{k: v for k, v in t.items() if k not in ("box", "repaired")} for t in turns]
         why = fanstore.record(acct, handle, rec)
         if why:
@@ -162,7 +161,7 @@ class Recorder:
             try:
                 self.on_filed(acct, handle)
             except Exception as e:
-                log(f"autonote hook failed: {e.__class__.__name__}: {e}")
+                log.warn(f"autonote hook failed: {e.__class__.__name__}: {e}")
         return "" if fanstore.is_provisional(handle) else handle
 
     def on_frame(self, rgb) -> None:

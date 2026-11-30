@@ -296,8 +296,9 @@ def typelog_running() -> bool:
 
 
 class _MmaLog:
-    """Headless under pythonw there is no console, so stdout goes to MMA's log —
-    the same error_log.txt format the pinger and automation listener write."""
+    """Headless under pythonw there is no console, so stdout goes to the shared
+    logger (src/services/mmalog.py): debuglogs\\typelog.log, in mma.log's shape.
+    Crashes alone go to error_log.txt (mmalog.crash_hook)."""
 
     def __init__(self, tag=LOG_TAG):
         self.tag, self._buf = tag, ""
@@ -311,12 +312,8 @@ class _MmaLog:
     def _emit(self, line):
         if not line.strip():
             return
-        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
-        try:
-            with open(MMA_LOG, "a", encoding="utf-8") as f:
-                f.write(f"{stamp}  [{self.tag}]  {line.rstrip()}\n")
-        except OSError:
-            pass                                   # a log write must never kill it
+        import mmalog                              # debuglogs\typelog.log, mma.log's shape
+        mmalog.get("typelog").info(self.tag, line.rstrip())
 
     def flush(self):
         if self._buf.strip():
@@ -692,6 +689,8 @@ def main(argv=None) -> int:
 
     if args.listen:
         sys.stdout = sys.stderr = _MmaLog()
+        import mmalog
+        mmalog.crash_hook(mmalog.get("typelog"))
 
     if not claim_single_instance():
         print("another typelog is already running — exiting")

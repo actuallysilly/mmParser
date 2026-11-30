@@ -80,8 +80,6 @@ try:
 except ImportError:                       # headless: say so in MMA's log, give up
     keyboard = mouse = None
 
-MMA_LOG = cfgmod.MMA_DEBUGLOGS / "error_log.txt"
-LOG_TAG = "autoword"
 MODEL_PATH = UD.AUTOWORD / "model.json"
 DICT_CACHE = UD.AUTOWORD / "dictionary.json"
 
@@ -196,16 +194,12 @@ def ctrl_down() -> bool:
     return held(VK_CONTROL)
 
 
-def log(message: str) -> None:
-    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    line = f"[{stamp}] [{LOG_TAG}] {message}"
-    try:
-        cfgmod.MMA_DEBUGLOGS.mkdir(exist_ok=True)
-        with MMA_LOG.open("a", encoding="utf-8") as fh:
-            fh.write(line + "\n")
-    except OSError:
-        pass
-    print(line)
+# The shared logger (src/services/mmalog.py): debuglogs\autoword.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("autoword")
+mmalog.crash_hook(log)
 
 
 # ── window scope ──────────────────────────────────────────────────────────────
@@ -304,7 +298,7 @@ class CachedDictionary:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(json.dumps(self.known), encoding="utf-8")
         except OSError as exc:
-            log(f"! could not write the dictionary cache: {exc}")
+            log.warn(f"! could not write the dictionary cache: {exc}")
 
 
 # ── model ─────────────────────────────────────────────────────────────────────
@@ -941,7 +935,7 @@ def main(argv=None) -> int:
     try:
         Service(cfg).run()
     except Exception as exc:                       # never die silently
-        log(f"! crashed: {exc!r}")
+        log.fail(f"! crashed: {exc!r}")
         return 1
     return 0
 

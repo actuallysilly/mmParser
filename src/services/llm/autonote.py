@@ -34,7 +34,6 @@ import fanstore                                   # noqa: E402
 import mmacfg                                     # noqa: E402
 
 PROMPT = Path(__file__).resolve().parent / "prompts" / "lore.md"
-LOG = Path(__file__).resolve().parents[3] / "debuglogs" / "autonote.log"
 CARD_TOKENS = 600
 CHAT_CHARS = 24000       # the newest this-many characters of chat go to the LLM
 MIN_TURNS = 6            # fewer messages than this is not worth a note yet
@@ -42,13 +41,13 @@ MIN_NEW = 3              # ...and a refresh needs at least this many new ones
 TICK_S = 20
 
 
-def log(msg: str) -> None:
-    try:
-        LOG.parent.mkdir(parents=True, exist_ok=True)
-        with LOG.open("a", encoding="utf-8") as f:
-            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\autonote.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("autonote")
+if __name__ == "__main__":       # imported by chatreader / lore: their hook, not ours
+    mmalog.crash_hook(log)
 
 
 def render(turns: list[dict]) -> str:
@@ -124,7 +123,7 @@ def all_due() -> list[tuple[str, str]]:
             if due(acct, handle):
                 out.append((f.stat().st_mtime, acct, handle))
         except Exception as e:
-            log(f"{acct}/{handle}: check failed: {e}")
+            log.warn(f"{acct}/{handle}: check failed: {e}")
     return [(a, h) for _t, a, h in sorted(out, reverse=True)]
 
 
@@ -178,7 +177,7 @@ class AutoNote:
                 if fanstore.fan_dir(acct, handle).exists() and due(acct, handle):
                     return acct, handle
             except Exception as e:
-                log(f"{acct}/{handle}: check failed: {e}")
+                log.warn(f"{acct}/{handle}: check failed: {e}")
             with self.lock:                              # promoted, or nothing new: forget him
                 self.last.pop((acct, handle), None)
         return None

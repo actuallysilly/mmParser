@@ -36,14 +36,12 @@ TITLE = "MMA Live Trainer"
 POLL_S = 0.4
 
 
-def log(msg: str) -> None:
-    try:
-        f = TR.MMA_ROOT / "debuglogs" / "error_log.txt"
-        f.parent.mkdir(exist_ok=True)
-        with f.open("a", encoding="utf-8") as fh:
-            fh.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [livetrainer] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\livetrainer.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmalog  # noqa: E402
+log = mmalog.get("livetrainer")
+mmalog.crash_hook(log)
 
 
 def single_instance() -> bool:
@@ -103,7 +101,7 @@ def main() -> int:
             try:
                 t.tick(CR.running())
             except Exception as e:          # one bad read must not stop the loop
-                log(f"tick failed: {e.__class__.__name__}: {e}")
+                log.warn(f"tick failed: {e.__class__.__name__}: {e}")
                 time.sleep(2)
             time.sleep(POLL_S)
 
@@ -118,5 +116,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as e:
-        log(f"crashed: {e.__class__.__name__}: {e}")
+        log.fail(f"crashed: {e.__class__.__name__}: {e}")
         raise

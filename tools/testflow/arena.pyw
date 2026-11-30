@@ -33,14 +33,12 @@ MUTEX = "Global\\MMA.testflow.arena.mutex"
 TITLE = "TestFlow Arena"
 
 
-def log(msg: str) -> None:
-    try:
-        f = arena.ai.MMA_ROOT / "debuglogs" / "error_log.txt"
-        f.parent.mkdir(exist_ok=True)
-        with f.open("a", encoding="utf-8") as fh:
-            fh.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [arena] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\arena.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmalog  # noqa: E402
+log = mmalog.get("arena")
+mmalog.crash_hook(log)
 
 
 def main(argv=None) -> int:

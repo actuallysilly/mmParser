@@ -51,14 +51,12 @@ STALE_S = 24 * 3600                 # a one-time folder older than this was orph
 NO_WINDOW = 0x08000000              # CREATE_NO_WINDOW
 
 
-def log(msg: str) -> None:
-    try:
-        f = MMA_ROOT / "debuglogs" / "error_log.txt"
-        f.parent.mkdir(exist_ok=True)
-        with f.open("a", encoding="utf-8") as fh:
-            fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [videoimport] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\videoimport.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmalog  # noqa: E402
+log = mmalog.get("videoimport")
+mmalog.crash_hook(log)
 
 
 def console_python() -> str:

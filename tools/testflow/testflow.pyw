@@ -46,14 +46,12 @@ CLONE_TITLE = "Infloww Messages - TestFlow"
 LAB_TITLE = "TestFlow Lab"
 
 
-def log(msg: str) -> None:
-    try:
-        f = server.ai.MMA_ROOT / "debuglogs" / "error_log.txt"
-        f.parent.mkdir(exist_ok=True)
-        with f.open("a", encoding="utf-8") as fh:
-            fh.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [testflow] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\testflow.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmalog  # noqa: E402
+log = mmalog.get("testflow")
+mmalog.crash_hook(log)
 
 
 def single_instance() -> bool:
@@ -96,7 +94,7 @@ def _show_lab(lab) -> None:
     try:
         lab.show()
     except Exception as e:
-        log(f"lab.show failed: {e}")
+        log.warn(f"lab.show failed: {e}")
     time.sleep(0.8)
     try:
         u32 = ctypes.windll.user32
@@ -115,7 +113,7 @@ def _show_lab(lab) -> None:
             u32.ShowWindow(ctypes.c_void_p(found[0]), 5)       # SW_SHOW
             log("lab was still hidden after show(); shown with ShowWindow")
     except Exception as e:
-        log(f"lab visibility check failed: {e}")
+        log.warn(f"lab visibility check failed: {e}")
 
 
 def main(argv=None) -> int:

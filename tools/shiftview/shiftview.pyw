@@ -57,14 +57,12 @@ TITLE = "MMA Fan Viewer" if TEMP is None else f"MMA One-time View — {TEMP.name
 MUTEX = "Global\\MMA.shiftview.mutex" if TEMP is None else ""
 
 
-def log(msg: str) -> None:
-    try:
-        f = MMA_ROOT / "debuglogs" / "error_log.txt"
-        f.parent.mkdir(exist_ok=True)
-        with f.open("a", encoding="utf-8") as fh:
-            fh.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [shiftview] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\shiftview.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "services"))
+import mmalog  # noqa: E402
+log = mmalog.get("shiftview")
+mmalog.crash_hook(log)
 
 
 def _spend_value(s: str) -> float:
@@ -257,7 +255,7 @@ class Api:
             log(f"rebuilt from {n} reads")
             return {"ok": True, "reads": n}
         except Exception as e:                   # show it, never crash the viewer
-            log(f"rebuild failed: {e.__class__.__name__}: {e}")
+            log.warn(f"rebuild failed: {e.__class__.__name__}: {e}")
             return {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
 
 

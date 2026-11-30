@@ -50,7 +50,6 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services
 import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
-LOG_FILE = MMA_ROOT / "debuglogs" / "lore.log"
 STATE = UD.LORE_LAST
 
 u32 = ctypes.windll.user32
@@ -74,13 +73,12 @@ RULES = [("ai", "AI decides it has enough (default)"),
          ("events", "Last N spending events (6h apart)")]
 
 
-def log(msg: str) -> None:
-    try:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with LOG_FILE.open("a", encoding="utf-8") as f:
-            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\lore.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("lore")
+mmalog.crash_hook(log)
 
 
 class Stop(Exception):
@@ -389,7 +387,7 @@ class Run:
             log(f"stopped: {e}")
             self.q.put(("card", f"Stopped: {e}"))
         except Exception as e:                   # the window must always say something
-            log(f"crashed: {e.__class__.__name__}: {e}")
+            log.fail(f"crashed: {e.__class__.__name__}: {e}")
             self.q.put(("card", f"Lore gatherer crashed: {e.__class__.__name__}: {e}"))
 
     def _go(self) -> None:
@@ -506,7 +504,7 @@ def account_of(rgb, layout) -> str:
         if name:
             return name
     except Exception as e:
-        log(f"account via Screen Map failed: {e}")
+        log.warn(f"account via Screen Map failed: {e}")
     return fanid.account(rgb, layout) or "unknown"
 
 

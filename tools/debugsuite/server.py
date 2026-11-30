@@ -204,7 +204,7 @@ def log_files() -> list[dict]:
     return out
 
 
-LEVEL_RX = re.compile(r"^\S+ \S+\s+(INFO|VERB|WARN|ERROR|BAIL|BOOT|EXIT|DEBUG)\s")
+LEVEL_RX = re.compile(r"^\S+ \S+\s+(INFO|VERB|WARN|FAIL|ERROR|BAIL|DONE|DEVL|BOOT|EXIT|DEBUG)\s")
 
 
 def read_log(fid: str, n: int, q: str, lv: str) -> dict:
@@ -224,7 +224,7 @@ def read_log(fid: str, n: int, q: str, lv: str) -> dict:
             continue
         m = LEVEL_RX.match(line)
         level = m.group(1) if m else ""
-        if lv == "problems" and level not in ("WARN", "ERROR", "BAIL") and \
+        if lv == "problems" and level not in ("WARN", "FAIL", "ERROR", "BAIL") and \
                 not re.search(r"error|traceback|exception|failed", line, re.I):
             continue
         if lv == "noverb" and level == "VERB":

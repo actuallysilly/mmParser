@@ -998,7 +998,8 @@ class _MmaLog:
     Under pythonw.exe there is no console and `sys.stdout` is None, so a bare
     print() raises AttributeError — every print in this module would be a landmine
     in the background. Swapping stdout for this keeps the existing prints working
-    and lands them in the same error_log.txt the AHK side already writes to.
+    and lands them in debuglogs\\automation.log through the shared logger
+    (src/services/mmalog.py). Crashes alone go to error_log.txt.
     Re-opened per line (like AHK's FileAppend) so the log stays tailable.
     """
 
@@ -1015,12 +1016,8 @@ class _MmaLog:
     def _emit(self, line: str) -> None:
         if not line.strip():
             return
-        ts = time.strftime("%Y-%m-%d %H:%M:%S")
-        try:
-            with open(self.path, "a", encoding="utf-8") as f:
-                f.write(f"{ts}  [{self.tag}]  {line.rstrip()}\n")
-        except OSError:
-            pass                                   # a log write must never kill the listener
+        import mmalog                              # debuglogs\automation.log, mma.log's shape
+        mmalog.get("automation").info(self.tag, line.rstrip())
 
     def flush(self) -> None:
         if self._buf.strip():
@@ -1281,6 +1278,8 @@ def listen(args) -> int:
     headless = sys.stdout is None
     if headless or args.log:
         sys.stdout = sys.stderr = _MmaLog(MMA_LOG, LOG_TAG)
+        import mmalog
+        mmalog.crash_hook(mmalog.get("automation"))
     else:
         try:
             sys.stdout.reconfigure(line_buffering=True)

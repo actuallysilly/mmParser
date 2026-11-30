@@ -44,7 +44,6 @@ TITLE = "MMA Settings"
 MUTEX = "Global\\MMA.hub.settings.mutex"
 PAGE = UD.MMA_ROOT / "src" / "ui" / "webview" / "settings.html"
 AHK = Path(r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe")
-LOG = UD.MMA_ROOT / "debuglogs" / "hub.log"
 
 # The page sends everything through one function, post(m), which calls
 # window.chrome.webview.postMessage. In this window that object is Edge's own and
@@ -73,13 +72,12 @@ ERR_HOOK = """<script>
 </script>"""
 
 
-def log(msg: str) -> None:
-    try:
-        LOG.parent.mkdir(parents=True, exist_ok=True)
-        with open(LOG, "a", encoding="utf-8") as f:
-            f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "  " + msg + "\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\hub.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("hub")
+mmalog.crash_hook(log)
 
 
 class Api:
@@ -96,7 +94,7 @@ class Api:
                 m = json.loads(m)
             cmd = m.get("cmd", "")
             if cmd == "jserror":
-                log(f"page error: {m.get('msg', '')}")
+                log.warn(f"page error: {m.get('msg', '')}")
                 return
             if cmd == "ready":
                 self.sync()
@@ -130,7 +128,7 @@ class Api:
             elif cmd == "action":                     # a tool's own button
                 self.tool_action(m.get("id", ""), int(m.get("n", -1)))
         except Exception as e:  # never let one bad message kill the window
-            log(f"handling {m!r:.80} failed: {type(e).__name__}: {e}")
+            log.warn(f"handling {m!r:.80} failed: {type(e).__name__}: {e}")
             self.js("window.mma.toast(" + json.dumps(f"Error: {e}") + ")")
 
     def sync(self) -> None:
@@ -244,7 +242,7 @@ class HotkeysApi:
                 m = json.loads(m)
             cmd, id_ = m.get("cmd", ""), m.get("id", "")
             if cmd == "jserror":
-                log(f"page error: {m.get('msg', '')}")
+                log.warn(f"page error: {m.get('msg', '')}")
                 return
             if id_ and id_ not in self._page.reg.meta:
                 log(f"hotkeys: '{cmd}' named an id the registry does not have: {id_}")
@@ -285,7 +283,7 @@ class HotkeysApi:
             elif cmd == "openIni":
                 os.startfile(str(self._page.reg.ini))
         except Exception as e:
-            log(f"hotkeys: handling {m!r:.80} failed: {type(e).__name__}: {e}")
+            log.warn(f"hotkeys: handling {m!r:.80} failed: {type(e).__name__}: {e}")
             self.toast(f"Error: {e}")
 
     def _capture(self, id_: str) -> None:
@@ -295,7 +293,7 @@ class HotkeysApi:
             key = keygrab.grab(on_prompt=lambda t: self.js("window.mma.prompt(" + json.dumps(t) + ")"),
                                suspend=lambda on: sp.broadcast(HP.HK_MSG_SUSPEND, on))
         except Exception as e:
-            log(f"hotkeys: the key capture failed: {type(e).__name__}: {e}")
+            log.warn(f"hotkeys: the key capture failed: {type(e).__name__}: {e}")
         finally:
             self._capturing = False
             self.js("window.mma.capture(" + json.dumps({"on": 0}) + ")")
@@ -368,7 +366,7 @@ class HotstringsApi:
                 m = json.loads(m)
             cmd = m.get("cmd", "")
             if cmd == "jserror":
-                log(f"page error: {m.get('msg', '')}")
+                log.warn(f"page error: {m.get('msg', '')}")
                 return
             i = m.get("i", -1)
             P = self._page
@@ -464,7 +462,7 @@ class HotstringsApi:
                     time.sleep(0.6)
                     self.js("window.mma.scripts(" + json.dumps(P.scripts()) + ")")
         except Exception as e:
-            log(f"hotstrings: handling {m!r:.80} failed: {type(e).__name__}: {e}")
+            log.warn(f"hotstrings: handling {m!r:.80} failed: {type(e).__name__}: {e}")
             self.toast(f"Error: {e}")
 
     def _capture(self, i: int) -> None:
@@ -474,7 +472,7 @@ class HotstringsApi:
             key = keygrab.grab(on_prompt=lambda t: self.js("window.mma.prompt(" + json.dumps(t) + ")"),
                                suspend=lambda on: sp.broadcast(HP.HK_MSG_SUSPEND, on))
         except Exception as e:
-            log(f"hotstrings: the key capture failed: {type(e).__name__}: {e}")
+            log.warn(f"hotstrings: the key capture failed: {type(e).__name__}: {e}")
         finally:
             self._capturing = False
             self.js("window.mma.capture(" + json.dumps({"on": 0}) + ")")
@@ -514,7 +512,7 @@ class ActivityApi:
                 m = json.loads(m)
             cmd = m.get("cmd", "")
             if cmd == "jserror":
-                log(f"page error: {m.get('msg', '')}")
+                log.warn(f"page error: {m.get('msg', '')}")
             elif cmd == "ready":
                 dark = AP.theme_dark()
                 if dark is not None:      # classic: the page follows Windows itself
@@ -533,7 +531,7 @@ class ActivityApi:
             else:
                 log(f"activity: unknown command {cmd!r}")
         except Exception as e:                # one bad message must not kill the window
-            log(f"activity: {cmd} failed: {e!r}")
+            log.warn(f"activity: {cmd} failed: {e!r}")
 
 
 class CalcApi:
@@ -559,7 +557,7 @@ class CalcApi:
             log(f"calc: USD→EUR {rate} ({day})")
         except Exception as e:
             self._page.fetch_failed()
-            log(f"calc: could not fetch the USD→EUR rate ({e!r}) — using {self._page.rate}")
+            log.warn(f"calc: could not fetch the USD→EUR rate ({e!r}) — using {self._page.rate}")
         self.sync()
 
     def post(self, m):
@@ -569,7 +567,7 @@ class CalcApi:
                 m = json.loads(m)
             cmd = m.get("cmd", "")
             if cmd == "jserror":
-                log(f"page error: {m.get('msg', '')}")
+                log.warn(f"page error: {m.get('msg', '')}")
             elif cmd == "ready":
                 self._page.fetching()
                 self.sync()
@@ -585,7 +583,7 @@ class CalcApi:
             elif cmd == "close":
                 self._window.destroy()
         except Exception as e:
-            log(f"calc: {cmd} failed: {e!r}")
+            log.warn(f"calc: {cmd} failed: {e!r}")
 
 
 class ChatSimApi:
@@ -612,7 +610,7 @@ class ChatSimApi:
         try:
             self._page.save_mass()
         except OSError as e:
-            log(f"chatsim: could not write masses.json — the edits are NOT on disk: {e}")
+            log.warn(f"chatsim: could not write masses.json — the edits are NOT on disk: {e}")
             self.toast("could not write masses.json — your edit is not saved")
             return False
         import settings_page as sp
@@ -622,7 +620,7 @@ class ChatSimApi:
 
     def _warn_unreadable(self) -> None:
         if self._page.error:
-            log("chatsim: " + self._page.error)
+            log.warn("chatsim: " + self._page.error)
             self.js("alert(" + json.dumps(self._page.error + "\n\nThe simulator will not save over it."
                                           " Fix that file, then press Reload.") + ")")
 
@@ -634,7 +632,7 @@ class ChatSimApi:
             cmd = m.get("cmd", "")
             pg = self._page
             if cmd in ("jserror", "pageerror"):
-                log(f"chatsim page error: {m.get('msg', '')} {m.get('at', '')}".rstrip())
+                log.warn(f"chatsim page error: {m.get('msg', '')} {m.get('at', '')}".rstrip())
             elif cmd == "ready":
                 dark = AP.theme_dark()
                 if dark is not None:
@@ -684,7 +682,7 @@ class ChatSimApi:
             else:
                 log(f"chatsim: unknown command {cmd!r}")
         except Exception as e:
-            log(f"chatsim: {cmd} failed: {e!r}")
+            log.warn(f"chatsim: {cmd} failed: {e!r}")
 
     def closing(self):
         # Every edit is already written on the page's debounce; this is the one in flight.
@@ -692,7 +690,7 @@ class ChatSimApi:
             self._save_mass()
             self._page.save_notes()
         except Exception as e:
-            log(f"chatsim: saving on close failed: {e!r}")
+            log.warn(f"chatsim: saving on close failed: {e!r}")
 
 
 # page name -> window title, host class, size, minimum size, extra window options

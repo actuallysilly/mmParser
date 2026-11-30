@@ -60,7 +60,6 @@ import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[3]
 OUT = UD.CHAT_NOW
-LOG_FILE = MMA_ROOT / "debuglogs" / "error_log.txt"
 
 MUTEX_NAME = "Global\\MMA.chatreader.mutex"
 STOP_EVENT_NAME = "Global\\MMA.chatreader.stop"
@@ -81,13 +80,12 @@ _mutex = None
 _stop = threading.Event()
 
 
-def log(msg: str) -> None:
-    try:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with LOG_FILE.open("a", encoding="utf-8") as f:
-            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [chatreader] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\chatreader.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("chatreader")
+mmalog.crash_hook(log)
 
 
 def write_state(state: dict) -> None:
@@ -147,7 +145,7 @@ def sale_popup(popups: purchase_alert.ToastWatch, rgb: np.ndarray) -> None:
     try:
         s = popups.step(rgb)
     except Exception as e:
-        log(f"purchase popup failed: {e.__class__.__name__}: {e}")
+        log.warn(f"purchase popup failed: {e.__class__.__name__}: {e}")
         return
     if s:
         log(f"purchase: {s['fan'] or s['handle'] or '?'} ${s['amount'] or '?'} (popup)")
@@ -161,7 +159,7 @@ def scan_modals(fans) -> None:
             if not T.WC.u32.IsIconic(hwnd):
                 fans.on_frame(T.WC.print_window(hwnd))
     except Exception as e:
-        log(f"fan recorder modal failed: {e.__class__.__name__}: {e}")
+        log.warn(f"fan recorder modal failed: {e.__class__.__name__}: {e}")
 
 
 def run() -> None:
@@ -198,7 +196,7 @@ def run() -> None:
                     log(f"unread ping: {n} unread (at {at})")
                     unread_ping.play()
             except Exception as e:
-                log(f"unread ping failed: {e.__class__.__name__}: {e}")
+                log.warn(f"unread ping failed: {e.__class__.__name__}: {e}")
         try:
             rgb, layout, title = T.capture_conversation()
             sale_popup(popups, rgb)
@@ -227,7 +225,7 @@ def run() -> None:
                             state["handle"] = fans.on_read(rgb, layout, state)
                             state["account"] = fans.acct      # the real one ("CIN"), not the title's "333"
                         except Exception as e:
-                            log(f"fan recorder failed: {e.__class__.__name__}: {e}")
+                            log.warn(f"fan recorder failed: {e.__class__.__name__}: {e}")
                     write_state(state)
                     last_note = None
                     try:
@@ -239,12 +237,12 @@ def run() -> None:
                         if new and shiftlog.feat("PurchaseSound"):
                             purchase_alert.play()
                     except Exception as e:
-                        log(f"purchase alert failed: {e.__class__.__name__}: {e}")
+                        log.warn(f"purchase alert failed: {e.__class__.__name__}: {e}")
                     if recording:
                         try:
                             shiftlog.record(state, rgb=rgb)   # keep every read for training
                         except Exception as e:
-                            log(f"shiftlog failed: {e.__class__.__name__}: {e}")
+                            log.warn(f"shiftlog failed: {e.__class__.__name__}: {e}")
                 # The fan panel: re-read when it changes, or when the fan does
                 # (two new subs can have identical panels). ~1.5s of OCR, rarely.
                 if recording and shiftlog.feat("ShiftPanel") and fan \
@@ -253,7 +251,7 @@ def run() -> None:
                     try:
                         shiftlog.record_panel(title, fan, T.read_panel(rgb, layout))
                     except Exception as e:
-                        log(f"shiftlog panel failed: {e.__class__.__name__}: {e}")
+                        log.warn(f"shiftlog panel failed: {e.__class__.__name__}: {e}")
         except T.A.WindowNotReady as e:
             # No chat open, but the sale popup shows on any page.
             try:
@@ -261,7 +259,7 @@ def run() -> None:
                 if rgb is not None:
                     sale_popup(popups, rgb)
             except Exception as e2:
-                log(f"purchase popup failed: {e2.__class__.__name__}: {e2}")
+                log.warn(f"purchase popup failed: {e2.__class__.__name__}: {e2}")
             # A name modal covers the chat (its overlay hides the dividers): the
             # fan recorder reads his @handle off it.
             if shiftlog.feat("FanRecorder"):
@@ -275,7 +273,7 @@ def run() -> None:
                 last_pane = last_head = prev = None
                 still = 0
         except Exception as e:                       # never die on one bad frame
-            log(f"read failed: {e.__class__.__name__}: {e}")
+            log.warn(f"read failed: {e.__class__.__name__}: {e}")
             time.sleep(2)
         _stop.wait(POLL_S)
     log("stopped")

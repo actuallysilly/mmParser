@@ -34,7 +34,6 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "services"))
 import mmapaths as UD  # noqa: E402  every userdata path, named once
 
-LOG_FILE = S.MMA_ROOT / "debuglogs" / "error_log.txt"
 MUTEX_NAME = "Global\\MMA.screenmap.mutex"
 STOP_EVENT_NAME = "Global\\MMA.screenmap.stop"
 ERROR_ALREADY_EXISTS = 183
@@ -56,13 +55,12 @@ _stop = threading.Event()
 _poke = threading.Event()
 
 
-def log(msg: str) -> None:
-    try:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with LOG_FILE.open("a", encoding="utf-8") as f:
-            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [screenmap] {msg}\n")
-    except OSError:
-        pass
+# The shared logger (src/services/mmalog.py): debuglogs\screenmap.log in mma.log's
+# line shape; crashes alone go to error_log.txt.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import mmalog  # noqa: E402
+log = mmalog.get("screenmap")
+mmalog.crash_hook(log)
 
 
 # ------------------------------------------------------------------ windows --
@@ -219,7 +217,7 @@ class Map:
                 try:
                     self.look(w, force=force or rec is None or rec.get("rect") != w["rect"])
                 except Exception as e:                    # one bad frame never kills it
-                    log(f"{h:#x} look failed: {e.__class__.__name__}: {e}")
+                    log.warn(f"{h:#x} look failed: {e.__class__.__name__}: {e}")
         self.publish(now)
 
     def publish(self, now: float) -> None:
@@ -334,7 +332,7 @@ def _serve_readchat(m: "Map") -> None:
             try:
                 _read_chat_now(m)
             except Exception as e:
-                log(f"read chat failed: {e.__class__.__name__}: {e}")
+                log.warn(f"read chat failed: {e.__class__.__name__}: {e}")
             k32.SetEvent(done)
 
     threading.Thread(target=serve, daemon=True).start()
@@ -350,7 +348,7 @@ def run() -> None:
         try:
             m.tick(force=force)
         except Exception as e:
-            log(f"tick failed: {e.__class__.__name__}: {e}")
+            log.warn(f"tick failed: {e.__class__.__name__}: {e}")
             time.sleep(1)
         _poke.wait(TICK_S)
     S.write_map({"schema": S.SCHEMA, "focus_hwnd": 0, "windows": [], "updated": 0})
