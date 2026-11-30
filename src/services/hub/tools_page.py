@@ -282,6 +282,8 @@ def default_sound() -> None:
 
 
 def open_tool(name: str) -> None:
+    import usage
+    usage.note("tool", name, "tools window")
     py = Path(sys.executable)
     pyw = py.with_name("pythonw.exe")
     subprocess.Popen([str(pyw if pyw.exists() else py),

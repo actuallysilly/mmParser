@@ -9,7 +9,9 @@
 ;    2026-11-28 16:42:30   main_window  tool       lore
 ;
 ;  kinds: key (a hotkey or an Actions-menu run, after the anti-fumble guards),
-;  hotstring, typed (a shortcut trigger), tool (a Python tool opened).
+;  hotstring, typed (a shortcut trigger), tool (a Python tool asked to open, from
+;  AHK or the Tools window), window (a Python hub window actually opened, written
+;  by hub.pyw itself: see src\services\usage.py).
 ;
 ;  Why its own file and not mma.log: mma.log rotates every few hours, so it can
 ;  never answer "what did I use in the last two weeks?" (2026-11-28). This file

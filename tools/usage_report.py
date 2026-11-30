@@ -83,7 +83,7 @@ def main(argv=None) -> int:
     for t, _proc, kind, ident in data:
         count[(kind, ident)] += 1
         last[(kind, ident)] = max(t, last.get((kind, ident), t))
-    for kind in ("key", "hotstring", "typed", "tool"):
+    for kind in ("key", "hotstring", "typed", "tool", "window"):
         items = [(k, n) for k, n in count.items() if k[0] == kind]
         if not items:
             continue

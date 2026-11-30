@@ -714,6 +714,9 @@ def main() -> int:
     page_name = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv[:-1] else "settings"
     if page_name not in PAGES:
         raise SystemExit(f"unknown page {page_name!r}; one of: {', '.join(PAGES)}")
+    if os.environ.get("MMA_HUB_OFFSCREEN") != "1":     # tests are not use
+        import usage
+        usage.note("window", page_name, "hub.pyw")
     title, api_class, (w, h), min_size, extra = PAGES[page_name]
     hotkeys = page_name == "hotkeys"
     k32 = ctypes.windll.kernel32
