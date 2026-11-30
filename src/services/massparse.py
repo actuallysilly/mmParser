@@ -25,6 +25,7 @@ tabs, and the regexes' \\s, \\S and \\d are ASCII (re.ASCII), as in AHK's PCRE.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -435,3 +436,31 @@ def parse(raw: str) -> list[tuple[dict, list[str]]]:
     if len(chunks) >= 2:
         return [fill(c.split("\n")) for c in chunks[:M.SLOTS]]
     return [fill(raw.split("\n"))]
+
+
+# ─── the Parse button's door in ──────────────────────────────────────────────
+# The main window (AHK) asks for a parse in one of two ways, both through files
+# so a long paste never meets a pipe or command-line limit:
+#   * the runner's `parse <in>|<out>` command, which calls parse_file() in the
+#     runner's own process (no Python start-up per press), or
+#   * when no runner is up, `pythonw massparse.py <in> <out>`.
+# <in> is the paste (UTF-8); <out> gets {"masses": [{"rec": {...}, "warn": [...]}], "total": n}, where
+# total counts every mass in the paste, including any past the slot cap.
+
+def parse_file(src: str, dst: str) -> int:
+    """Parse the paste in `src`, write the answer to `dst`; returns the mass count."""
+    raw = Path(src).read_text(encoding="utf-8-sig")
+    norm = raw.replace("\r\n", "\n").replace("\r", "\n")
+    out = {"masses": [{"rec": rec, "warn": warn} for rec, warn in parse(raw)],
+           "total": max(1, len(split_masses(norm)))}     # masses in the paste, before the cap
+    tmp = Path(dst + ".tmp")
+    tmp.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(dst)
+    return len(out["masses"])
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.stderr.write("usage: massparse.py <paste.txt> <answer.json>\n")
+        sys.exit(2)
+    parse_file(sys.argv[1], sys.argv[2])

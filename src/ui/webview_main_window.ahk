@@ -63,6 +63,7 @@
 #Include "..\core\active_model.ahk"
 #Include "..\mass\archive.ahk"
 #Include "..\mass\parser.ahk"
+#Include "..\mass\parse_py.ahk"
 #Include "..\core\processes.ahk"
 #Include "settings_window.ahk"
 #Include "..\screen\ocr_grab.ahk"

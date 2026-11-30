@@ -120,6 +120,20 @@ check(f"{nreal} archived masses parse the same", not [b for b in bad if ahk_case
 check(f"{len(ahk_cases) - nreal} made-up pastes parse the same", not [b for b in bad if ahk_cases[b[0]] not in real],
       "; ".join(f"#{i} {ahk_cases[i][:30]!r}: {d}" for i, d in bad if ahk_cases[i] not in real)[:900])
 
+# The Parse button's own path: mass/parse_py.ahk -> pythonw massparse.py -> boxes.
+# Same cases, and the boxes must match what the AHK parser filled.
+(tmp / "door").mkdir()
+p = subprocess.run([AHK, "/ErrorStdOut", str(ROOT / "tools/test/parse_door_dump.ahk"),
+                    str(tmp / "cases.json"), str(tmp / "door.json"), str(tmp / "door")],
+                   capture_output=True, timeout=900)
+door = json.loads((tmp / "door.json").read_text(encoding="utf-8")) if (tmp / "door.json").exists() else None
+if door is None:
+    check("the Parse button's Python path ran", False, p.stdout.decode("utf-8", "replace")[-400:])
+else:
+    diff = [i for i, (a, b) in enumerate(zip(ahk, door)) if a != b]
+    check(f"the Parse button's Python path fills the same boxes ({len(door)} pastes)",
+          len(door) == len(ahk) and not diff, f"{len(diff)} differ, first #{diff[:5]}")
+
 # the tooltip case, Python only
 rec, warn = P.parse("!mm x\nf1: a\nf1.4: skipped part")[0]
 check("an f1.4 line is skipped with a warning", rec["fu1"] == "a" and any("SKIPPED" in w for w in warn))

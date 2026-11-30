@@ -1847,11 +1847,23 @@ ParseCurrent(*) {
         ; old text out of the boxes before filling them.
         if SubStr(k, 1, StrLen(pfx)) = pfx
             c.Value := ""
-    chunks := SplitMasses(raw)
-    if (chunks.Length >= 2)
-        ParseIntoSlots(chunks, mNo)          ; several masses: slots 1, 2, 3
-    else
-        FillTab(StrSplit(raw, "`n"), mNo)
+    ; The Python parser (mass/parse_py.ahk) first; the AHK one if it is switched
+    ; back on (MassParser=ahk) or Python gave no answer.
+    py := (PARSE_Engine() = "python") ? PARSE_Python(raw) : 0
+    if py {
+        if (py.total >= 2)
+            ParseIntoSlots(py, mNo)          ; several masses: slots 1, 2, 3
+        else
+            PARSE_Apply(py.masses[1], mNo)
+    } else {
+        if (PARSE_Engine() = "python")
+            LOGW("gui.parse", "the Python parser gave no answer — parsed with the AHK one instead")
+        chunks := SplitMasses(raw)
+        if (chunks.Length >= 2)
+            ParseIntoSlots(chunks, mNo)
+        else
+            FillTab(StrSplit(raw, "`n"), mNo)
+    }
     VarRefresh()                ; alts and branches never surface in the main panel
     ; Archiving is silent in both directions now. It used to raise a Yes/No dialog
     ; on every duplicate — mid-parse, with the fields already filled, for the most
@@ -1923,9 +1935,14 @@ PickMassSlot(modelNo, slot, *) {
 ; model's slot 1, 2, 3 in order, and is saved, because slots 2 and 3 are not on
 ; screen to be saved by hand. Slot 1 is then shown and made live. More masses
 ; than slots: the extra ones are left out, and the tooltip says so.
+;
+; `chunks` is either the AHK parser's split paste (an Array of texts) or the
+; Python parser's answer ({masses, total}), whose masses are already parsed.
 ParseIntoSlots(chunks, mNo) {
     global edCtrls, massNoCurrent, MASS_SLOTS
-    n := Min(chunks.Length, MASS_SLOTS)
+    fromPy := !(chunks is Array)
+    total := fromPy ? chunks.total : chunks.Length
+    n := Min(fromPy ? chunks.masses.Length : chunks.Length, MASS_SLOTS)
     pfx := "m" mNo "_"
     doc := MASS_Load()
     Loop n {
@@ -1933,7 +1950,10 @@ ParseIntoSlots(chunks, mNo) {
         for k, c in edCtrls
             if SubStr(k, 1, StrLen(pfx)) = pfx
                 c.Value := ""
-        FillTab(StrSplit(chunks[i], "`n"), mNo)
+        if fromPy
+            PARSE_Apply(chunks.masses[i], mNo)
+        else
+            FillTab(StrSplit(chunks[i], "`n"), mNo)
         rec := MASS_Blank()
         for field in MASS_Fields() {
             ck := pfx field
@@ -1947,7 +1967,7 @@ ParseIntoSlots(chunks, mNo) {
     FillTabFromSlot(mNo, 1, doc)             ; show mass 1 (moves the radio too)
     if (mNo >= 1 && mNo <= massNoCurrent.Length)
         massNoCurrent[mNo] := 1
-    extra := chunks.Length - n
+    extra := total - n
     msg := "Parsed " n " masses into " ModelNameForSlot(mNo) " mass 1-" n " (saved)"
          . (extra > 0 ? "`n" extra " more in the paste: only " MASS_SLOTS " slots, left out" : "")
     LOGI("gui.parse", "triple parse: " msg)

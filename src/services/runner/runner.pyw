@@ -533,6 +533,8 @@ class Runner:
         if verb == "quit":
             threading.Thread(target=self.quit, name="quit").start()
             return "ok bye"
+        if verb == "parse":
+            return parse_command(line.strip()[len("parse"):].strip())
         if verb not in ("start", "stop", "restart"):
             return f"err unknown command {verb!r}"
         s = self.slots.get(arg.lower())
@@ -608,6 +610,24 @@ class Runner:
 # ─── the control pipe ─────────────────────────────────────────────────────────
 
 PIPE_LISTENERS = 2
+
+
+# ─── parse: the main window's Parse button ───────────────────────────────────
+
+def parse_command(arg: str) -> str:
+    """`parse <paste.txt>|<answer.json>`: run the Python mass parser here, in the
+    runner's process, so a Parse press costs no Python start-up. The paste and the
+    answer go through files (a pipe message is capped at 4 KB), and `|` separates
+    the two paths because a path may hold spaces."""
+    src, sep, dst = arg.partition("|")
+    if not sep or not src.strip() or not dst.strip():
+        return "err usage: parse <paste.txt>|<answer.json>"
+    services = str(MMA_ROOT / "src" / "services")
+    if services not in sys.path:
+        sys.path.insert(0, services)
+    import massparse          # settings are read per call, so a long-lived import is fine
+    n =massparse.parse_file(src.strip(), dst.strip())
+    return f"ok {n}"
 
 
 def serve_pipe(runner: Runner) -> None:

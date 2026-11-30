@@ -11,6 +11,7 @@
 #Include "../core/active_model.ahk"
 #Include "../mass/archive.ahk"
 #Include "../mass/parser.ahk"
+#Include "../mass/parse_py.ahk"
 #Include "../core/processes.ahk"
 ; Every setting in one window: the tabs, the feature registry's checkboxes and the
 ; hotkey editor that used to be a separate process.
