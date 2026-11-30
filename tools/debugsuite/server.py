@@ -6,6 +6,8 @@ debugsuite/server.py — the data behind the Debug Suite window (127.0.0.1 only)
                                the active-model file + stale-tab guard, restarts
     GET  /api/logs             the log files there are
     GET  /api/log?f=&n=&q=&lv= the end of one log, filtered
+    GET  /api/timeline?h=&q=&p=&lv=&until=
+                               every log merged by time, filtered, + a 48-bar strip
     GET  /api/shot?hwnd=       a capture of that Infloww window with Screen Map's
                                regions drawn on it (JPEG)
     GET  /api/usage?days=      tools/usage_report.py's output
@@ -196,7 +198,8 @@ def status() -> dict:
 
 # -------------------------------------------------------------------- logs --
 def log_files() -> list[dict]:
-    files = [p for p in LOGS.glob("*.log")] + [p for p in LOGS.glob("*.txt")] + \
+    files = [p for p in LOGS.glob("*.log")] + [p for p in LOGS.glob("*.log.1")] + \
+            [p for p in LOGS.glob("*.txt")] + \
             [p for p in (LOGS / "runner").glob("*.log")]
     out = [{"id": str(p.relative_to(LOGS)).replace("\\", "/"), "size": p.stat().st_size,
             "mtime": p.stat().st_mtime} for p in files if p.is_file()]
@@ -233,6 +236,117 @@ def read_log(fid: str, n: int, q: str, lv: str) -> dict:
         if len(out) >= n:
             break
     return {"lines": out, "size": size}
+
+
+# --------------------------------------------------------------- timeline --
+# Every log in debuglogs\ merged into one list by time (Silly said yes to the
+# mockup, 2026-11-30). Lines in mma.log's shape (every log, once the work-copy
+# logger is in) are read column by column; the older Python shapes still in the
+# files are read as well as they can be, with the file's name as the program.
+# Lines with no time of their own (tracebacks) join the line above them.
+AHK_RX = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)(?:\.(\d{3}))?\s{2}(\w{4})\s{2}(\S+)\s+(\d+)\s+(\S+)\s+(.*)$")
+STD_RX = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),(\d{3}) \[([^\]]+)\] (\w+) (.*)$")       # old runner.log
+RUN_RX = re.compile(r"^=== (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) start")                  # runner\<program>.log
+OLD_RX = re.compile(r"^\[?(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)(?:[.,](\d{3}))?\]?\s+(?:\[([^\]]+)\]\s+)?(.*)$")
+STD_LV = {"ERROR": "FAIL", "CRITICAL": "FAIL", "WARNING": "WARN", "INFO": "INFO", "DEBUG": "VERB"}
+_tl_cache: dict[str, tuple] = {}
+
+
+def _guess_level(msg: str) -> str:
+    if re.search(r"traceback|exception|crash|\bError\b", msg, re.I):
+        return "FAIL"
+    if re.search(r"fail|could not|couldn't|^! |warn", msg, re.I):
+        return "WARN"
+    return "INFO"
+
+
+def _parse_log(path: Path, fid: str) -> list[dict]:
+    st = path.stat()
+    hit = _tl_cache.get(fid)
+    if hit and hit[0] == (st.st_size, st.st_mtime):
+        return hit[1]
+    with open(path, "rb") as fh:
+        fh.seek(max(0, st.st_size - 6_000_000))
+        lines = fh.read().decode("utf-8", errors="replace").lstrip("\ufeff").splitlines()
+    prog_default = Path(fid).stem + (".log" if fid.startswith("runner/") else "")
+    recs: list[dict] = []
+    for ln in lines:
+        if not ln.strip():
+            continue
+        m = AHK_RX.match(ln)
+        if m:
+            t, ms, lv, prog, pid, tag, msg = m.groups()
+            recs.append({"t": t + "." + (ms or "000"), "lv": lv, "p": prog, "tag": tag, "m": msg, "f": fid})
+            continue
+        m = RUN_RX.match(ln)
+        if m:                                 # one run of a program; what it printed follows
+            recs.append({"t": m.group(1) + ".000", "lv": "INFO", "p": prog_default, "tag": "output",
+                         "m": "run started; anything it printed follows", "f": fid})
+            continue
+        m = STD_RX.match(ln)
+        if m:
+            t, ms, name, lv, msg = m.groups()
+            recs.append({"t": t + "." + ms, "lv": STD_LV.get(lv, lv[:4]), "p": "runner.pyw", "tag": name, "m": msg, "f": fid})
+            continue
+        m = OLD_RX.match(ln)
+        if m:
+            t, ms, tag, msg = m.groups()
+            if fid == "error_log.txt" and tag and tag.endswith(".ahk"):
+                continue                      # LOGE's mirror: the same line is in mma.log
+            recs.append({"t": t + "." + (ms or "000"), "lv": _guess_level(msg), "p": tag or prog_default,
+                         "tag": prog_default if tag else "", "m": msg, "f": fid})
+            continue
+        if recs:                              # a traceback line: belongs to the line above
+            r = recs[-1]
+            if len(r["m"]) < 4000:
+                r["m"] += " ¶ " + ln.strip()
+            if "Traceback" in ln:
+                r["lv"] = "FAIL"
+    _tl_cache[fid] = ((st.st_size, st.st_mtime), recs)
+    return recs
+
+
+def timeline(hours: float, q: str, progs: str, levels: str, limit: int, until: str = "") -> dict:
+    """Every log merged by time: the last `hours` (0 = all that the files hold),
+    filtered by program, level and words; plus a 48-bar strip of lines over time."""
+    allrecs: list[dict] = []
+    for f in log_files():
+        if f["id"] == "AHK_engine.log":
+            continue                          # the syntax checker's notes, not a timeline
+        try:
+            allrecs += _parse_log(LOGS / f["id"], f["id"])
+        except OSError:
+            continue
+    allrecs.sort(key=lambda r: r["t"])
+    if not allrecs:
+        return {"rows": [], "programs": [], "strip": [], "from": "", "to": "", "total": 0}
+    import datetime as dt
+    end = dt.datetime.strptime(allrecs[-1]["t"][:19], "%Y-%m-%d %H:%M:%S")
+    if until:
+        end = min(end, dt.datetime.strptime(until[:19], "%Y-%m-%d %H:%M:%S"))
+    start = end - dt.timedelta(hours=hours) if hours > 0 else \
+        dt.datetime.strptime(allrecs[0]["t"][:19], "%Y-%m-%d %H:%M:%S")
+    lo, hi = start.strftime("%Y-%m-%d %H:%M:%S"), end.strftime("%Y-%m-%d %H:%M:%S") + ".999"
+    win = [r for r in allrecs if lo <= r["t"] <= hi]
+    programs = sorted({r["p"] for r in win})
+    want_p = set(progs.split(",")) if progs else None
+    want_l = set(levels.split(",")) if levels else None
+    ql = q.lower()
+    rows = [r for r in win
+            if (want_p is None or r["p"] in want_p)
+            and (want_l is None or r["lv"] in want_l or r["lv"] in ("BOOT", "EXIT", "MARK"))
+            and (not ql or ql in (r["m"] + " " + r["tag"] + " " + r["p"]).lower())]
+    # the strip: 48 bars across the window, problems counted apart
+    span = max((end - start).total_seconds(), 1)
+    strip = [[0, 0] for _ in range(48)]
+    for r in rows:
+        i = int((dt.datetime.strptime(r["t"][:19], "%Y-%m-%d %H:%M:%S") - start).total_seconds() / span * 48)
+        i = min(max(i, 0), 47)
+        strip[i][0] += 1
+        if r["lv"] in ("FAIL", "WARN"):
+            strip[i][1] += 1
+    return {"rows": rows[-limit:], "matched": len(rows), "total": len(win), "programs": programs,
+            "strip": strip, "from": lo, "to": hi[:19]}
 
 
 # ------------------------------------------------------------------ screens --
@@ -350,6 +464,10 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/log":
                 return self._send(200, read_log(q.get("f", ""), min(int(q.get("n", 400)), 3000),
                                                 q.get("q", ""), q.get("lv", "")))
+            if u.path == "/api/timeline":
+                return self._send(200, timeline(float(q.get("h", 6)), q.get("q", ""), q.get("p", ""),
+                                                q.get("lv", ""), min(int(q.get("n", 1500)), 5000),
+                                                q.get("until", "")))
             if u.path == "/api/shot":
                 return self._send(200, shot(int(q.get("hwnd", 0))), "image/jpeg")
             if u.path == "/api/usage":

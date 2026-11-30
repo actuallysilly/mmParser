@@ -49,6 +49,22 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 Consola
 .test pre{max-height:260px;overflow:auto;background:var(--panel2);padding:8px;border-radius:6px;margin-top:6px}
 details summary{cursor:pointer;color:var(--mute)}
 .hint{color:var(--mute);font-size:12.5px;margin:4px 0 0}
+.chip{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font:600 12.5px "Segoe UI",sans-serif;cursor:pointer}
+.chip[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tlstrip{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:2px;align-items:end;height:70px;background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:8px 10px 4px}
+.tlstrip span{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer}
+.tlstrip span b{display:block;background:var(--acc);border-radius:1px 1px 0 0}
+.tlstrip span b.p{background:var(--bad);border-radius:0}
+.tlstrip span:hover b{opacity:.75}
+.tlaxis{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;padding:2px 10px 6px;margin-bottom:10px}
+.tlrows div{display:grid;grid-template-columns:7.2em 3.4em 11em 11em minmax(0,1fr);gap:8px}
+.tlrows div>span:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlrows div>span:nth-child(3) i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tlrows div>span:nth-child(4){color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlrows .lv-FAIL{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.lv-FAIL{color:var(--bad)}.lv-DONE{color:var(--ok)}.lv-DEVL{color:var(--mute)}
+@media(max-width:800px){.tlrows div{grid-template-columns:6.6em 3.2em minmax(0,1fr)}.tlrows div>span:nth-child(4){display:none}.tlrows div>span:nth-child(5){grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -56,6 +72,7 @@ details summary{cursor:pointer;color:var(--mute)}
   <h1>MMA Debug Suite</h1>
   <nav>
     <button data-tab="status" class="on">Status</button>
+    <button data-tab="timeline">Timeline</button>
     <button data-tab="logs">Logs</button>
     <button data-tab="screens">Screens</button>
     <button data-tab="tests">Tests &amp; usage</button>
@@ -72,6 +89,22 @@ details summary{cursor:pointer;color:var(--mute)}
   <div class="card" style="margin-top:12px"><h2>Infloww windows (Screen Map)</h2><div id="windows"></div></div>
   <div class="card" style="margin-top:12px"><h2>MMA processes <small id="cpuTotal"></small></h2><div id="procs"></div>
     <p class="hint">CPU is % of the whole PC. Refreshes every 2 s.</p></div>
+</section>
+
+<section id="timeline">
+  <div class="row">
+    <input type="search" id="tlQ" placeholder="search every log: a word, a model, a tag…">
+    <select id="tlH"><option value="1">last hour</option><option value="6" selected>last 6 hours</option>
+      <option value="24">last 24 hours</option><option value="168">last 7 days</option><option value="0">everything</option></select>
+    <button class="b" id="tlGo">Refresh</button>
+    <label class="mute"><input type="checkbox" id="tlAuto"> auto</label>
+  </div>
+  <div class="row" id="tlLv"></div>
+  <div class="row" id="tlPg"></div>
+  <div class="tlstrip" id="tlStrip" title="lines per slice of time; red = problems. Click a bar to see up to that moment."></div>
+  <div class="tlaxis"><span id="tlFrom"></span><span id="tlInfo" class="mute"></span><span id="tlTo"></span></div>
+  <div class="log tlrows" id="tlRows"></div>
+  <p class="hint">Every file in debuglogs\, merged by time. Older Python files without levels are guessed (a "failed" line counts as WARN). Each program has its own colour.</p>
 </section>
 
 <section id="logs">
@@ -121,7 +154,64 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
   if (b.dataset.tab === "logs" && !$("#logBox").childElementCount) loadLog();
+  if (b.dataset.tab === "timeline" && !$("#tlRows").childElementCount) loadTimeline();
 });
+
+// -------------------------------------------------------------- timeline --
+// Levels as chips (VERB off by default: Max-logging detail). Programs as chips,
+// built from what the window holds; a program you switched off stays off.
+const TL_LV = ["FAIL", "WARN", "BAIL", "INFO", "DONE", "VERB", "DEVL"];
+const tlLvOn = new Set(["FAIL", "WARN", "BAIL", "INFO", "DONE"]);
+const tlPgOff = new Set();
+let tlUntil = "";
+const PALETTE = ["#a993ff", "#3fcf97", "#f0a93a", "#6fa2ff", "#ff7aa3", "#5cc3cc", "#e0965f", "#c3d35a", "#d58cff", "#9ca3af"];
+const colourOf = name => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+function chip(label, on, toggle, colour) {
+  const b = document.createElement("button");
+  b.className = "chip"; b.setAttribute("aria-pressed", on);
+  b.innerHTML = (colour ? `<i style="background:${colour}"></i>` : "") + esc(label);
+  b.onclick = () => { const now = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", now); toggle(now); loadTimeline(); };
+  return b;
+}
+TL_LV.forEach(l => $("#tlLv").appendChild(chip(l, tlLvOn.has(l), on => on ? tlLvOn.add(l) : tlLvOn.delete(l))));
+async function loadTimeline() {
+  const pg = [...document.querySelectorAll("#tlPg .chip")].filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.textContent);
+  const known = document.querySelectorAll("#tlPg .chip").length;
+  const url = `/api/timeline?h=${$("#tlH").value}&q=${encodeURIComponent($("#tlQ").value)}&lv=${[...tlLvOn].join(",")}`
+            + (known && tlPgOff.size ? `&p=${encodeURIComponent(pg.join(","))}` : "") + (tlUntil ? `&until=${encodeURIComponent(tlUntil)}` : "");
+  let d;
+  try { d = await get(url); } catch { return; }
+  if (d.error) { $("#tlRows").innerHTML = `<div class="bad">${esc(d.error)}</div>`; return; }
+  // program chips: rebuilt when the set changes, keeping what was switched off
+  const have = [...document.querySelectorAll("#tlPg .chip")].map(c => c.textContent).join("|");
+  if (have !== d.programs.join("|")) {
+    $("#tlPg").innerHTML = "";
+    d.programs.forEach(p => $("#tlPg").appendChild(chip(p, !tlPgOff.has(p), on => on ? tlPgOff.delete(p) : tlPgOff.add(p), colourOf(p))));
+  }
+  const max = Math.max(1, ...d.strip.map(s => s[0]));
+  $("#tlStrip").innerHTML = d.strip.map(([n, p], i) =>
+    `<span data-i="${i}" title="${n} lines, ${p} problems"><b style="height:${(n - p) / max * 100}%"></b><b class="p" style="height:${p / max * 100}%"></b></span>`).join("");
+  $("#tlStrip").querySelectorAll("span").forEach(s => s.onclick = () => {
+    const a = new Date(d.from.replace(" ", "T")), b = new Date(d.to.replace(" ", "T"));
+    const t = new Date(a.getTime() + (b - a) * (+s.dataset.i + 1) / 48);
+    const pad = x => String(x).padStart(2, "0");
+    tlUntil = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
+    loadTimeline();
+  });
+  $("#tlFrom").textContent = d.from;
+  $("#tlTo").textContent = d.to + (tlUntil ? "  (clicked: press Refresh for now)" : "");
+  $("#tlInfo").textContent = `${d.matched.toLocaleString()} of ${d.total.toLocaleString()} lines` + (d.matched > d.rows.length ? `, newest ${d.rows.length.toLocaleString()} shown` : "");
+  const box = $("#tlRows");
+  box.innerHTML = d.rows.length ? d.rows.map(r => `<div class="lv-${esc(r.lv)}" title="${esc(r.f)}"><span>${esc(r.t.slice(11, 23))}</span><span>${esc(r.lv)}</span>`
+    + `<span><i style="background:${colourOf(r.p)}"></i>${esc(r.p)}</span><span>${esc(r.tag)}</span><span>${esc(r.m)}</span></div>`).join("")
+    : "<div class='mute'>Nothing matches.</div>";
+  box.scrollTop = box.scrollHeight;               // newest at the bottom, in view
+}
+{ const t = document.querySelector(`nav button[data-tab="${location.hash.slice(1)}"]`); if (t) t.click(); }   // #timeline opens that tab
+$("#tlGo").onclick = () => { tlUntil = ""; loadTimeline(); };
+$("#tlH").onchange = () => { tlUntil = ""; loadTimeline(); };
+let tlT; $("#tlQ").oninput = () => { clearTimeout(tlT); tlT = setTimeout(loadTimeline, 300); };
+setInterval(() => { if ($("#tlAuto").checked && !tlUntil && $("#timeline").classList.contains("on")) loadTimeline(); }, 3000);
 
 // ---------------------------------------------------------------- status --
 async function status() {
