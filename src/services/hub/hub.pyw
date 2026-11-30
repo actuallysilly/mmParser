@@ -14,6 +14,10 @@ is not changed, so both hosts can run side by side until the AHK ones go.
     pythonw hub.pyw --page calc                 the payout calculator (calc.html)
     pythonw hub.pyw --page chatsim              the chat simulator (chat_sim.html)
 
+One process shows all of them (the window host, at the bottom of this file): the
+first hub.pyw opens its window and listens on \\.\pipe\MMA.hub; every later one
+hands its page to it and exits. tools/test/hub_host_test.py checks it.
+
 Never "Infloww Messages" in a window title (the detectors look for it).
 """
 from __future__ import annotations
@@ -41,7 +45,6 @@ import calc_page as CP                  # noqa: E402
 import chatsim_page as CSP              # noqa: E402
 
 TITLE = "MMA Settings"
-MUTEX = "Global\\MMA.hub.settings.mutex"
 PAGE = UD.MMA_ROOT / "src" / "ui" / "webview" / "settings.html"
 AHK = Path(r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe")
 
@@ -156,7 +159,7 @@ class Api:
             # Main window not running: the windows that exist in Python open from here.
             page = {2: "hotstrings", 3: "calc", 4: "chatsim"}.get(arg)
             if page:
-                subprocess.Popen([sys.executable, str(Path(__file__)), "--page", page], cwd=str(UD.MMA_ROOT))
+                open_page(page)
             else:
                 self.toast("That opens from MMA's main window, which is not running")
         elif kind == "sound":
@@ -194,7 +197,7 @@ class Api:
 
     def open_external(self, what: str) -> None:
         if what == "hotkeys":                 # the Python hotkey editor (this file, --page hotkeys)
-            subprocess.Popen([sys.executable, str(Path(__file__)), "--page", "hotkeys"], cwd=str(UD.MMA_ROOT))
+            open_page("hotkeys")
             log("opened the hotkey editor")
             return
         if what == "classic":
@@ -708,54 +711,204 @@ PAGES = {
 PAGE_FILES = {"chatsim": "chat_sim.html"}
 
 
+# ─── the window host ──────────────────────────────────────────────────────────
+# One process shows every MMA window. The first `hub.pyw --page X` becomes the
+# host: it opens X and listens on a named pipe. Every later `hub.pyw --page Y`
+# (from the runner, AHK, or a button in another window) hands Y to the host over
+# that pipe and exits, so a second window is a page load, not a new Python and a
+# new Edge. The host ends when its last window closes; the next open starts one.
+#
+# A page asked for while it is already open is brought to the front (and Settings
+# goes to the asked-for section). Nothing on screen differs from one process per
+# window: same titles, sizes and pages.
+#
+# MMA_HUB_PIPE overrides the pipe name (tests run their own host beside MMA's).
+HUB_PIPE = os.environ.get("MMA_HUB_PIPE") or r"\\.\pipe\MMA.hub"
+HOST_MUTEX = "Global\\MMA.hub.host." + HUB_PIPE.rsplit("\\", 1)[-1]
+HUB_AUTH = b"MMA.hub"
+_HOST = None          # the Host, in the process that is the host
+
+
+def _away() -> bool:
+    """MMA_HUB_OFFSCREEN=1: tests open windows off-screen and unfocused."""
+    return os.environ.get("MMA_HUB_OFFSCREEN") == "1"
+
+
+def _bring_forward(title: str) -> None:
+    u32 = ctypes.windll.user32
+    h = u32.FindWindowW(None, title)
+    if h:
+        u32.ShowWindow(h, 9)                       # SW_RESTORE
+        if not _away():
+            u32.SetForegroundWindow(h)
+
+
+class Host:
+    def __init__(self) -> None:
+        self.windows: dict[str, object] = {}       # page name -> its Api
+        self.lock = threading.Lock()
+        self.ending = False                        # last window gone: refuse new ones
+        self.listener = None
+
+    def show(self, page_name: str, section: str = "") -> str:
+        if page_name not in PAGES:
+            return f"err unknown page {page_name!r}"
+        if not _away():                            # tests are not use
+            import usage
+            usage.note("window", page_name, "hub.pyw")
+        title, api_class, (w, h), min_size, extra = PAGES[page_name]
+        with self.lock:
+            if self.ending:
+                return "err ending"                # the asker starts a new host
+            api = self.windows.get(page_name)
+            if api is not None:
+                _bring_forward(title)
+                if section and page_name == "settings":
+                    end = section.endswith("!")
+                    api.js(f"window.mma.go({json.dumps(section.rstrip('!'))}, {'true' if end else 'false'})")
+                log.verb("host", f"{page_name} is already open: brought forward")
+                return "ok"
+            import webview
+            page = PAGE.with_name(PAGE_FILES.get(page_name, f"{page_name}.html"))
+            api = api_class() if api_class else Api(section)
+            html = page.read_text(encoding="utf-8-sig")
+            if PAGE_POST not in html:
+                log.fail("host", f"{page.name} no longer has the post() this window replaces")
+                return "err page has no post()"
+            html = html.replace(PAGE_POST, SHIM_POST, 1)
+            html = html.replace("<head>", "<head>" + ERR_HOOK, 1)
+            away = _away()
+            api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
+                                               x=-4000 if away else None, y=0 if away else None,
+                                               focus=not away, min_size=min_size,
+                                               **{"background_color": "#121316", **extra})
+            if hasattr(api, "closing"):
+                api._window.events.closing += api.closing
+            api._window.events.closed += lambda p=page_name: self.forget(p)
+            self.windows[page_name] = api
+        log(f"{page_name.capitalize()} opened")
+        return "ok"
+
+    def forget(self, page_name: str) -> None:
+        with self.lock:
+            self.windows.pop(page_name, None)
+            if not self.windows:
+                # The GUI loop ends now; a window created after this would never
+                # show. Stop taking requests so the next asker becomes the host.
+                self.ending = True
+                try:
+                    self.listener.close()
+                except Exception:
+                    pass
+        log.verb("host", f"{page_name} closed")
+
+    def serve(self, listener) -> None:
+        """Answer `("open", page, section)` from other hub.pyw processes."""
+        while True:
+            try:
+                conn = listener.accept()
+            except Exception:
+                return                             # the listener was closed: host is ending
+            try:
+                msg = conn.recv()
+                if isinstance(msg, tuple) and len(msg) == 3 and msg[0] == "open":
+                    conn.send(self.show(str(msg[1]), str(msg[2] or "")))
+                else:
+                    conn.send("err bad request")
+            except Exception as e:
+                log.warn("host", f"a request failed: {type(e).__name__}: {e}")
+            finally:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+
+def open_page(page_name: str, section: str = "") -> None:
+    """Open an MMA window from inside a window: in this host if we are one,
+    otherwise through a new hub.pyw (which finds the host)."""
+    if _HOST is not None:
+        _HOST.show(page_name, section)
+        return
+    args = [sys.executable, str(Path(__file__)), "--page", page_name]
+    if section:
+        args += ["--section", section]
+    subprocess.Popen(args, cwd=str(UD.MMA_ROOT))
+
+
+def ask_host(page_name: str, section: str) -> str | None:
+    """Hand a page to a running host. Its reply, or None when no host answered."""
+    from multiprocessing.connection import Client
+    try:
+        ctypes.windll.user32.AllowSetForegroundWindow(-1)   # ASFW_ANY: let the host come forward
+    except Exception:
+        pass
+    try:
+        conn = Client(HUB_PIPE, family="AF_PIPE", authkey=HUB_AUTH)
+    except (OSError, EOFError):
+        return None
+    try:
+        conn.send(("open", page_name, section))
+        return conn.recv()
+    except (OSError, EOFError):
+        return None
+    finally:
+        conn.close()
+
+
 def main() -> int:
+    global _HOST
     page_name = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv[:-1] else "settings"
     if page_name not in PAGES:
         raise SystemExit(f"unknown page {page_name!r}; one of: {', '.join(PAGES)}")
-    if os.environ.get("MMA_HUB_OFFSCREEN") != "1":     # tests are not use
-        import usage
-        usage.note("window", page_name, "hub.pyw")
-    title, api_class, (w, h), min_size, extra = PAGES[page_name]
-    hotkeys = page_name == "hotkeys"
-    k32 = ctypes.windll.kernel32
-    k32.CreateMutexW(None, True, f"Global\\MMA.hub.{page_name}.mutex" if page_name != "settings" else MUTEX)
-    if k32.GetLastError() == 183:          # already open: bring it forward
-        u32 = ctypes.windll.user32
-        h = u32.FindWindowW(None, title)
-        if h:
-            u32.ShowWindow(h, 9)
-            u32.SetForegroundWindow(h)
-        return 0
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
-    except Exception:
-        pass
     section = ""
     if "--section" in sys.argv:
         i = sys.argv.index("--section")
         section = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
+
+    reply = ask_host(page_name, section)
+    if reply is not None and reply != "err ending":
+        return 0 if reply == "ok" else 1
+
+    # No host answered: become it. The mutex settles two first opens at once;
+    # the loser waits for the winner's pipe (or for it to end) and asks again.
+    k32 = ctypes.windll.kernel32
+    k32.WaitForSingleObject.restype = ctypes.c_uint32
+    mutex = k32.CreateMutexW(None, True, HOST_MUTEX)
+    if k32.GetLastError() == 183:                  # ERROR_ALREADY_EXISTS: not ours yet
+        for _ in range(100):
+            reply = ask_host(page_name, section)
+            if reply is not None and reply != "err ending":
+                return 0 if reply == "ok" else 1
+            if k32.WaitForSingleObject(mutex, 100) in (0, 0x80):   # the old host ended
+                break
+        else:
+            log.fail("host", f"no window host answered and none ended in 10 s; {page_name} not opened")
+            return 1
+
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        pass
     import webview
-    page = PAGE.with_name(PAGE_FILES.get(page_name, f"{page_name}.html"))
-    api = api_class() if api_class else Api(section)
-    html = page.read_text(encoding="utf-8-sig")
-    if PAGE_POST not in html:
-        raise SystemExit(f"{page.name} no longer has the post() this window replaces")
-    html = html.replace(PAGE_POST, SHIM_POST, 1)
-    html = html.replace("<head>", "<head>" + ERR_HOOK, 1)
-    # MMA_HUB_OFFSCREEN=1: tests open the window off-screen and unfocused, so it
-    # never lands in front of someone working.
-    away = os.environ.get("MMA_HUB_OFFSCREEN") == "1"
-    api._window = webview.create_window(title, html=html, js_api=api, width=w, height=h,
-                                       x=-4000 if away else None, y=0 if away else None, focus=not away,
-                                       min_size=min_size, **{"background_color": "#121316", **extra})
-    if hasattr(api, "closing"):
-        api._window.events.closing += api.closing
+    from multiprocessing.connection import Listener
+    _HOST = Host()
+    listener = _HOST.listener = Listener(HUB_PIPE, family="AF_PIPE", authkey=HUB_AUTH)
+    threading.Thread(target=_HOST.serve, args=(listener,), daemon=True, name="hub-pipe").start()
+    log.boot("host", f"window host up on {HUB_PIPE}")
+    if _HOST.show(page_name, section) != "ok":
+        return 1
     store = UD.CACHE / "hub" / "webview"
     store.mkdir(parents=True, exist_ok=True)
-    log(page_name.capitalize() + " opened")
     webview.start(gui="edgechromium", private_mode=False, storage_path=str(store))
+    try:
+        listener.close()
+    except Exception:
+        pass
+    log.exit("host", "last window closed: window host ends")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
