@@ -21,10 +21,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mmaini                 # noqa: E402
 import mmapaths as UD         # noqa: E402
+import mmamsg               # noqa: E402  the message table + sender (src/core/messages.ahk)
 import registry               # noqa: E402
 import settings_schema as SS  # noqa: E402
 
-MSG_SETTINGS_CHANGED = 0x8012          # src/core/messages.ahk MMA_MSG_SETTINGS_CHANGED
+MSG_SETTINGS_CHANGED = mmamsg.number("MMA_MSG_SETTINGS_CHANGED")   # from src/core/messages.ahk
 MASS_MODELS = SS.saved_model_count
 
 
@@ -160,31 +161,12 @@ _ENUM = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 
 def _mma_ahk_windows() -> list[int]:
     """Every AutoHotkey script window whose title is a file under the MMA folder."""
-    root = str(UD.MMA_ROOT).lower() + "\\"
-    found = []
-
-    def cb(hwnd, _):
-        cls = ctypes.create_unicode_buffer(64)
-        _u32.GetClassNameW(hwnd, cls, 64)
-        if cls.value == "AutoHotkey":
-            n = _u32.GetWindowTextLengthW(hwnd)
-            t = ctypes.create_unicode_buffer(n + 1)
-            _u32.GetWindowTextW(hwnd, t, n + 1)
-            if t.value.lower().startswith(root):
-                found.append(hwnd)
-        return True
-
-    _u32.EnumWindows(_ENUM(cb), 0)
-    return found
+    return mmamsg.ahk_windows()
 
 
 def broadcast(msg: int, wparam: int = 0) -> int:
-    """HK_Broadcast: post `msg` to every MMA script. Returns how many got it."""
-    n = 0
-    for h in _mma_ahk_windows():
-        if _u32.PostMessageW(h, msg, wparam, 0):
-            n += 1
-    return n
+    """HK_Broadcast: post `msg` to every MMA script, logged (mmamsg). Returns how many got it."""
+    return mmamsg.broadcast(msg, wparam)
 
 
 def screenmap_running() -> bool:

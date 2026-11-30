@@ -7,7 +7,7 @@ its state, On / Off / Restart for a background service, one line on what it
 does, its buttons, and its settings rows (the rows tagged with it).
 
 What only the main window can do (switch a service through the SVC registry,
-open one of its own AHK windows) is asked for with MMA_MSG_TOOLS (0x8014,
+open one of its own AHK windows) is asked for with MMA_MSG_TOOLS (see
 CORE_ToolsFromMsg in src/ui/main_core.ahk). Everything else happens here.
 """
 from __future__ import annotations
@@ -23,9 +23,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mmapaths as UD      # noqa: E402
+import mmamsg               # noqa: E402  the message table + sender (src/core/messages.ahk)
 import registry            # noqa: E402
 
-MSG_TOOLS = 0x8014
+MSG_TOOLS = mmamsg.number("MMA_MSG_TOOLS")   # from src/core/messages.ahk
 _k32 = ctypes.windll.kernel32
 _u32 = ctypes.windll.user32
 
@@ -227,14 +228,7 @@ def tools_state(easy: bool) -> list[dict]:
 # ── doing things ──────────────────────────────────────────────────────────────
 def main_window() -> int:
     """The running MMA main window (either kind), or 0."""
-    import settings_page as sp
-    for h in sp._mma_ahk_windows():
-        n = _u32.GetWindowTextLengthW(h)
-        b = ctypes.create_unicode_buffer(n + 1)
-        _u32.GetWindowTextW(h, b, n + 1)
-        if b.value.lower().endswith(("\\main_window.ahk", "\\webview_main_window.ahk")):
-            return h
-    return 0
+    return mmamsg.main_window()
 
 
 def ask_main(code: int, arg: int = 0) -> bool:
@@ -292,11 +286,5 @@ def open_tool(name: str) -> None:
 
 
 def ask_main_msg(msg: int, wparam: int = 0, lparam: int = 0) -> bool:
-    """Post any MMA message to the running main window (e.g. MMA_MSG_ADD_HOTKEY 0x8011)."""
-    h = main_window()
-    if not h:
-        return False
-    pid = ctypes.c_ulong()
-    _u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
-    _u32.AllowSetForegroundWindow(pid.value)
-    return bool(_u32.PostMessageW(h, msg, wparam, lparam))
+    """Post any MMA message to the running main window, logged (mmamsg)."""
+    return mmamsg.to_main(msg, wparam, lparam)

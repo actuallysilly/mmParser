@@ -23,8 +23,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import masslib as M    # noqa: E402
 import mmaini          # noqa: E402
+import mmamsg          # noqa: E402  the message table + sender (src/core/messages.ahk)
 
-MSG_MASSES_CHANGED = 0x8006
+MSG_MASSES_CHANGED = mmamsg.number("MMA_MSG_MASSES_CHANGED")   # from src/core/messages.ahk
 
 
 def _int(v, fallback: int, lo: int, hi: int) -> int:

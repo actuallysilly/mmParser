@@ -27,7 +27,7 @@ WH_KEYBOARD_LL, WH_MOUSE_LL = 13, 14
 WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP = 0x100, 0x101, 0x104, 0x105
 WM_LBUTTONDOWN, WM_RBUTTONDOWN, WM_MBUTTONDOWN, WM_XBUTTONDOWN = 0x201, 0x204, 0x207, 0x20B
 WM_MOUSEWHEEL, WM_QUIT = 0x20A, 0x12
-HK_MSG_SUSPEND = 0x8021            # src/core/messages.ahk
+HK_MSG_SUSPEND = 0x8021            # src/core/messages.ahk (mmamsg_test.py checks it)
 
 MODS = {0xA2: "^", 0xA3: "^", 0x11: "^", 0xA4: "!", 0xA5: "!", 0x12: "!",
         0xA0: "+", 0xA1: "+", 0x10: "+", 0x5B: "#", 0x5C: "#"}

@@ -21,10 +21,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mmaini            # noqa: E402
 import mmapaths as UD    # noqa: E402
+import mmamsg               # noqa: E402  the message table + sender (src/core/messages.ahk)
 import registry          # noqa: E402
 
-HK_MSG_RELOAD = 0x8020
-HK_MSG_SUSPEND = 0x8021
+HK_MSG_RELOAD = mmamsg.number("HK_MSG_RELOAD")      # from src/core/messages.ahk
+HK_MSG_SUSPEND = mmamsg.number("HK_MSG_SUSPEND")
 HK_SCHEMA = "3"
 SEP = " | "
 UNSET = None
