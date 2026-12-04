@@ -350,6 +350,34 @@ def recommend_now(lib: dict, n: int = 5) -> tuple[dict, list[dict]]:
                             highest=high if high is not None else highest_spend(chat))
 
 
+def library(account: str = "", n: int = 2000) -> list[dict]:
+    """Every PPV you have sent, from mma.db (duplicates already merged there), for
+    the picker's search line and its customs. A custom = sent to one fan only.
+    [] when there is no mma.db yet."""
+    try:
+        import mmadb
+        import os
+        if not Path(os.environ.get("MMA_DB") or UD.MMA_DB).exists():    # connect()'s rule
+            return []
+        db = mmadb.connect()
+        rows = mmadb.search_ppv(db, "", account or None, n=n)
+        db.close()
+    except Exception:
+        return []
+    out = []
+    for r in rows:
+        prices = [p for p in (r.get("prices") or "").split(",") if p]
+        try:
+            price = float(Counter(prices).most_common(1)[0][0]) if prices else 0.0
+        except ValueError:
+            price = 0.0
+        out.append({"id": f"db{r['id']}", "text": r["text"], "price": price,
+                    "bought": int(r.get("bought") or 0), "sent": int(r.get("sent") or 0),
+                    "fans": int(r.get("fans") or 0), "custom": int((r.get("fans") or 0) <= 1),
+                    "saved": int(r.get("saved") or 0), "last": float(r.get("last_sent") or 0)})
+    return out
+
+
 # ---------------------------------------------------------------------- tests --
 def _test() -> int:
     fails = 0
@@ -445,10 +473,11 @@ if __name__ == "__main__":
             state, recs = recommend_now(lib, n=int(sys.argv[sys.argv.index("--n") + 1])
                                         if "--n" in sys.argv else 8)
             ans = {"fan": state.get("fan") or "", "title": state.get("title") or "",
-                   "note": state.get("note") or "", "built": lib["built"], "recs": recs}
+                   "note": state.get("note") or "", "built": lib["built"], "recs": recs,
+                   "library": library(state.get("account") or "")}
         except Exception as e:              # no chat_now.json yet, a bad read
             ans = {"fan": "", "title": "", "note": f"{e.__class__.__name__}: {e}",
-                   "built": lib["built"], "recs": []}
+                   "built": lib["built"], "recs": [], "library": library()}
         if out:
             out.with_suffix(".tmp").write_text(json.dumps(ans, ensure_ascii=False), encoding="utf-8")
             out.with_suffix(".tmp").replace(out)

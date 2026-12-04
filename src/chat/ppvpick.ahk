@@ -17,18 +17,30 @@
 ;  down, ones he already got are left out. Only captions sent to 2+ fans are
 ;  offered: a caption sent once was a custom for that fan.
 ;
+;  SEARCH + CUSTOMS (Silly, 2026-12-04: "a search line on top, and customs shown
+;  under the scripts"). Every PPV you send is saved in mma.db, near-duplicates
+;  merged (a name change or a few words is the same caption). The search line
+;  filters ALL of them as you type, scripts and customs alike; with it empty you
+;  get the scripts above, then your newest customs (sent to one fan only).
+;  Down moves from the search line into the list.
+;
 ;  Enter, double-click or Alt+1..8 puts the caption on the CLIPBOARD and closes.
 ;  Nothing is typed or sent. Esc closes. The price is yours to set in Infloww.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
 PPVPICK_PY := MMA_SRC "\services\llm\ppvlib.py"
-PPVPICK_N  := 8
+PPVPICK_N  := 8         ; Alt+1..8
+PPVPICK_ROWS := 14      ; rows the list shows
+PPVPICK_CUSTOMS := 8    ; newest customs under the scripts
 
 _ppvGui   := 0
 _ppvList  := 0
 _ppvFull  := 0
 _ppvState := 0
 _ppvRecs  := []
+_ppvLib   := []         ; every PPV from mma.db (ppvlib.library)
+_ppvRows  := []         ; what the list shows right now
+_ppvSearch := 0
 _ppvFan   := ""
 _ppvOut   := ""
 _ppvPid   := 0
@@ -43,12 +55,15 @@ PpvPickOpen() {
 }
 
 _PpvPickBuild() {
-    global _ppvGui, _ppvList, _ppvFull, _ppvState, PPVPICK_N
+    global _ppvGui, _ppvList, _ppvFull, _ppvState, _ppvSearch, PPVPICK_N, PPVPICK_ROWS
     W := 760, PAD := 10
     g := Gui("+AlwaysOnTop +ToolWindow", "MMA PPV scripts")
     g.SetFont("s10", "Segoe UI")
     _ppvState := g.Add("Text", "x" PAD " y" PAD " w" (W - 2 * PAD), "reading the chat…")
-    _ppvList := g.Add("ListView", "x" PAD " y+6 w" (W - 2 * PAD) " r" PPVPICK_N
+    _ppvSearch := g.Add("Edit", "x" PAD " y+6 w" (W - 2 * PAD) " r1 -Multi")
+    try SendMessage(0x1501, 1, StrPtr("Search all your PPVs…  (Down = into the list)"), _ppvSearch)  ; EM_SETCUEBANNER
+    _ppvSearch.OnEvent("Change", (*) => SetTimer(_PpvFill, -120))
+    _ppvList := g.Add("ListView", "x" PAD " y+6 w" (W - 2 * PAD) " r" PPVPICK_ROWS
                     . " -Multi Grid NoSortHdr", ["#", "Sold", "Price", "$/send", "Caption", "Why"])
     _ppvList.OnEvent("ItemSelect", _PpvPickShow)
     _ppvList.OnEvent("DoubleClick", _PpvPickDouble)
@@ -60,6 +75,7 @@ _PpvPickBuild() {
         . " (shift recorder). Esc closes.")
     loop PPVPICK_N
         HotIfWinActive("ahk_id " g.Hwnd), Hotkey("!" A_Index, _PpvPickAlt, "On")
+    HotIfWinActive("ahk_id " g.Hwnd), Hotkey("$Down", _PpvPickDown, "On")
     HotIfWinActive()
     g.OnEvent("Escape", _PpvPickClose)
     g.OnEvent("Close",  _PpvPickClose)
@@ -73,7 +89,19 @@ _PpvPickBuild() {
     MouseGetPos &mx, &my
     MonitorGetWorkArea(_SuggestMonitorAt(mx, my), &l, &t, &r, &bt)
     g.Show("x" Min(Max(mx - gw // 2, l), r - gw) " y" Min(Max(my + 20, t), bt - gh))
-    _ppvList.Focus()
+    _ppvSearch.Focus()
+}
+
+; Down in the search line goes into the list; anywhere else it is just Down.
+_PpvPickDown(*) {
+    global _ppvList, _ppvSearch
+    if (ControlGetFocus("A") = _ppvSearch.Hwnd) {
+        _ppvList.Focus()
+        if (_ppvList.GetCount() > 1 && _ppvList.GetNext(0) <= 1)
+            _ppvList.Modify(2, "Select Focus Vis")
+        return
+    }
+    Send("{Down}")
 }
 
 _PpvPickRun() {
@@ -92,7 +120,7 @@ _PpvPickRun() {
 }
 
 _PpvPickPoll() {
-    global _ppvOut, _ppvPid, _ppvRecs, _ppvFan, _ppvList, _ppvStart
+    global _ppvOut, _ppvPid, _ppvRecs, _ppvLib, _ppvFan, _ppvList, _ppvStart
     if !FileExist(_ppvOut) {
         ; Still thinking — unless the process died without an answer.
         if _ppvPid && !ProcessExist(_ppvPid) {
@@ -119,27 +147,99 @@ _PpvPickPoll() {
     try FileDelete(_ppvOut)
     _ppvFan := res["fan"]
     _ppvRecs := res["recs"]
-    if !_ppvRecs.Length {
+    _ppvLib := res.Has("library") ? res["library"] : []
+    if !_ppvRecs.Length && !_ppvLib.Length {
         _PpvPickStatus(res["note"] != "" ? "nothing to suggest: " res["note"]
                                          : "nothing to suggest for " _ppvFan)
         return
     }
-    _ppvList.Opt("-Redraw")
-    for i, r in _ppvRecs {
-        why := ""
-        for w in r["hits"]
-            why .= (why = "" ? "his words: " : ", ") w
-        if r["over"]
-            why .= (why = "" ? "" : "; ") "over his usual price"
-        _ppvList.Add(, i, r["bought"] "/" r["sent"], "$" _PpvMoney(r["price"]),
-                     _PpvMoney(r["per_send"]), r["text"], why)
+    _PpvFill()
+}
+
+; The list, from the search line: empty = scripts for him, then your newest
+; customs; words = every saved PPV that has all of them (word starts: "show"
+; finds "shower"), best sellers first.
+_PpvFill() {
+    global _ppvList, _ppvRows, _ppvRecs, _ppvLib, _ppvSearch, _ppvFan, PPVPICK_CUSTOMS
+    if !_ppvList
+        return
+    q := Trim(StrLower(_ppvSearch.Value))
+    rows := []
+    if (q = "") {
+        for r in _ppvRecs {
+            why := ""
+            for w in r["hits"]
+                why .= (why = "" ? "his words: " : ", ") w
+            if r["over"]
+                why .= (why = "" ? "" : "; ") "over his usual price"
+            rows.Push({text: r["text"], price: r["price"], sold: r["bought"] "/" r["sent"],
+                       per: _PpvMoney(r["per_send"]), why: why, id: r["id"]})
+        }
+        customs := []
+        for r in _ppvLib
+            if r["custom"]
+                customs.Push(r)
+        customs := _PpvSortBy(customs, "last")
+        loop Min(PPVPICK_CUSTOMS, customs.Length)
+            rows.Push(_PpvLibRow(customs[A_Index], "custom, " _PpvDay(customs[A_Index]["last"])))
+    } else {
+        words := StrSplit(RegExReplace(q, "\s+", " "), " ")
+        hits := []
+        for r in (_ppvLib.Length ? _ppvLib : _ppvRecs)
+            if _PpvMatches(r["text"], words)
+                hits.Push(r)
+        for r in _PpvSortBy(hits, "bought")
+            rows.Push(r.Has("custom") ? _PpvLibRow(r, r["custom"] ? "custom" : "sent to " r["fans"] " fans")
+                                      : {text: r["text"], price: r["price"], sold: r["bought"] "/" r["sent"],
+                                         per: _PpvMoney(r["per_send"]), why: "script", id: r["id"]})
     }
+    _ppvRows := rows
+    _ppvList.Opt("-Redraw")
+    _ppvList.Delete()
+    for i, r in rows
+        _ppvList.Add(, i <= 8 ? i : "", r.sold, r.price ? "$" _PpvMoney(r.price) : "", r.per,
+                     StrReplace(r.text, "`n", " "), r.why)
     _ppvList.ModifyCol(1, "30"), _ppvList.ModifyCol(2, "50"), _ppvList.ModifyCol(3, "64")
     _ppvList.ModifyCol(4, "56"), _ppvList.ModifyCol(5, "370"), _ppvList.ModifyCol(6, "AutoHdr")
     _ppvList.Opt("+Redraw")
-    _ppvList.Modify(1, "Select Focus")
-    _PpvPickStatus("PPV scripts for " (_ppvFan != "" ? _ppvFan : "this chat")
-                 . " — best first, " _ppvRecs.Length " shown")
+    if rows.Length
+        _ppvList.Modify(1, "Select Focus Vis")
+    _PpvPickStatus(q = ""
+        ? "PPV scripts for " (_ppvFan != "" ? _ppvFan : "this chat") " — best first, then your newest customs"
+        : rows.Length " of your " _ppvLib.Length " saved PPVs have '" q "'")
+}
+
+; Does `text` have every word as the START of one of its words? ("show" -> "shower")
+_PpvMatches(text, words) {
+    for w in words
+        if !RegExMatch(text, "i)(?<![a-z0-9])\Q" w "\E")
+            return false
+    return true
+}
+
+_PpvLibRow(r, why) {
+    per := r["sent"] ? _PpvMoney(r["price"] * r["bought"] / r["sent"]) : ""
+    return {text: r["text"], price: r["price"], sold: r["bought"] "/" r["sent"], per: per,
+            why: why, id: r["id"]}
+}
+
+; Highest `key` first. A plain insertion sort: the list is a few hundred long.
+_PpvSortBy(arr, key) {
+    out := []
+    for r in arr {
+        i := out.Length + 1
+        while (i > 1 && out[i - 1][key] < r[key])
+            i--
+        out.InsertAt(i, r)
+    }
+    return out
+}
+
+_PpvDay(epoch) {
+    if !epoch
+        return "?"
+    t := DateAdd("19700101000000", Integer(epoch), "Seconds")
+    return FormatTime(DateAdd(t, -DateDiff(A_NowUTC, A_Now, "Seconds"), "Seconds"), "MMM d")
 }
 
 _PpvMoney(v) {
@@ -147,9 +247,9 @@ _PpvMoney(v) {
 }
 
 _PpvPickShow(lv, row, selected) {
-    global _ppvFull, _ppvRecs
-    if selected && row >= 1 && row <= _ppvRecs.Length
-        _ppvFull.Value := StrReplace(_ppvRecs[row]["text"], "`n", "`r`n")
+    global _ppvFull, _ppvRows
+    if selected && row >= 1 && row <= _ppvRows.Length
+        _ppvFull.Value := StrReplace(_ppvRows[row].text, "`n", "`r`n")
 }
 
 _PpvPickDouble(lv, row) {
@@ -166,18 +266,19 @@ _PpvPickAlt(hk) {
 }
 
 _PpvPick(n) {
-    global _ppvRecs, _ppvFan
-    if n < 1 || n > _ppvRecs.Length
+    global _ppvRows, _ppvFan, _ppvSearch
+    if n < 1 || n > _ppvRows.Length
         return
-    r := _ppvRecs[n]
+    r := _ppvRows[n]
     ; Which caption was taken, against what was offered: later this says whether
     ; the ranking is any good (did the top one get picked, did it sell).
-    try FileAppend(JSON.Stringify(Map("at", A_Now, "fan", _ppvFan, "n", n, "id", r["id"],
-                                      "price", r["price"], "text", r["text"])) "`n",
+    try FileAppend(JSON.Stringify(Map("at", A_Now, "fan", _ppvFan, "n", n, "id", r.id,
+                                      "price", r.price, "text", r.text,
+                                      "search", _ppvSearch ? _ppvSearch.Value : "")) "`n",
                    MMA_PPV_PICKS, "UTF-8-RAW")
-    A_Clipboard := StrReplace(StrReplace(r["text"], "`r`n", "`n"), "`n", "`r`n")
+    A_Clipboard := StrReplace(StrReplace(r.text, "`r`n", "`n"), "`n", "`r`n")
     _PpvPickClose()
-    ToolTip("PPV caption copied (usually $" _PpvMoney(r["price"]) ") — Ctrl+V to paste")
+    ToolTip("PPV caption copied" (r.price ? " (usually $" _PpvMoney(r.price) ")" : "") " — Ctrl+V to paste")
     SetTimer(_SuggestTipOff, -2500)
 }
 
@@ -197,8 +298,9 @@ _PpvPickClose(*) {
         HotIfWinActive("ahk_id " _ppvGui.Hwnd)
         loop PPVPICK_N
             try Hotkey("!" A_Index, "Off")
+        try Hotkey("$Down", "Off")
         HotIfWinActive()
         _ppvGui.Destroy()
     }
-    _ppvGui := 0
+    _ppvGui := 0, _ppvList := 0, _ppvSearch := 0
 }
