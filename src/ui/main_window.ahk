@@ -18,6 +18,7 @@
 #Include "settings_window.ahk"
 #Include "../screen/ocr_grab.ahk"
 #Include "actions_menu.ahk"
+#Include "revolver.ahk"
 ; Triggers that RUN an action instead of typing a message. Registered from this
 ; process because it is the one that is always up, and because actions_menu.ahk
 ; is here — the two are the same idea reached two ways, and only one of them can
