@@ -74,6 +74,7 @@
 ; you compare them. Nothing else here calls into it.
 #Include "tools_window.ahk"
 #Include "tools_settings.ahk"
+#Include "payout_calc.ahk"
 #Include "alt_fu_window.ahk"
 ; Only for CREDIT_On() and CRED_FindFile() — which file the corner picture comes
 ; from, honouring Settings ▸ GUI ▸ Corner picture. None of the GDI+ half of that
@@ -961,10 +962,30 @@ CORE_BootWindowTasks()
 ; itself when the Edge runtime will not start; the only case left for here is
 ; the file being absent outright.
 HWV_Open() {
-    ; The Python editor (src\services\hub, 2026-11-29). The AHK editors (Win32
-    ; and WebView) are in retired\ahk\.
-    LOGI("wv.hotkeys", "opening the hotkey editor")
-    if !RUN_Open("hotkeys")
-        LOGE("wv.hotkeys", "the hotkey editor would not start — is Python installed?")
+    ; The Python editor (src\services\hub, 2026-11-29), when chosen. If Python
+    ; will not start, the AHK one below opens instead.
+    if (MMA_ShellFor("hotkeys") = "python") {
+        LOGI("wv.hotkeys", "opening the Python hotkey editor")
+        if RUN_Open("hotkeys")
+            return
+        LOGW("wv.hotkeys", "the Python hotkey editor would not start — opening the AHK one")
+    }
+    ; Settings ▸ Interface ▸ Hotkey editor. Both kinds are runnable scripts here,
+    ; so this is a straight choice of file — and MMA_ShellFor has already dropped
+    ; to legacy if the WebView one is missing.
+    path := (MMA_ShellFor("hotkeys") = "webview") ? MMA_SRC_HOTKEYS_WV
+                                                  : MMA_SRC_HOTKEYS_GUI
+    if !FileExist(path) {
+        LOGE("wv.hotkeys", "no hotkey editor to open", path)
+        return
+    }
+    ; #SingleInstance Force would replace a running one, which throws away any
+    ; unsaved captures. Raise the one that is up instead.
+    if WinExist("MMA Hotkeys ahk_class AutoHotkeyGUI") {
+        WinActivate("MMA Hotkeys ahk_class AutoHotkeyGUI")
+        return
+    }
+    LOGI("wv.hotkeys", "opening the hotkey editor: " path)
+    LOG_Try("wv.hotkeys", "Run the hotkey editor", () => Run(A_AhkPath ' "' path '"'))
 }
 

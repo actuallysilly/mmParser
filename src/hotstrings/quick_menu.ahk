@@ -43,8 +43,6 @@
 ; core\log.ahk. Saying it out loud is what stops the next person deleting one
 ; side of it as "redundant".
 #Include "../core/utils.ahk"
-#Include "../core/usage.ahk"
-#Include "../core/runner.ahk"   ; RUN_Open: the Hotstrings manager is Python
 
 ; How many recent rows the menu offers. Chosen to keep the whole popup readable
 ; without scrolling once the pins are on top of it — a menu you have to scroll is
@@ -239,7 +237,12 @@ HSQ_Flat(s) {
 ; #SingleInstance, so a second press refreshes the one that is up rather than
 ; stacking windows.
 HSQ_OpenManager() {
-    ; The Python manager (2026-11-30); the AHK window is in retired\ahk\.
-    if !RUN_Open("hotstrings")
-        LOGE("hs.menu", "the Hotstrings manager would not start — is Python installed?")
+    path := MMA_SRC "\ui\hotstrings_window.ahk"
+    if !FileExist(path) {
+        LOGE("hs.menu", "the Hotstrings manager is not where it should be, so the"
+                      . " menu's last row does nothing",
+                      "expected " path)
+        return
+    }
+    try Run(A_AhkPath ' "' path '"')
 }
