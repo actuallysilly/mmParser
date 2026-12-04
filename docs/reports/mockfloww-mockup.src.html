@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockfloww: window + control panel (mockup)</title>
+<style>
+/* VOICE: a design question for Silly; the mockup is the argument.
+   PICTURE: the real Infloww clone (same renderer Fan Viewer uses) + the control panel beside it.
+   COLOUR: the clone's own greys; MMA pink for the panel's one accent. TYPE: Inter, as the clone. */
+:root{color-scheme:dark;--bg:#0f0f10;--card:#1b1b1d;--line:#303033;--ink:#ececec;--mute:#9a9aa0;--pink:#ff5fa2;--gold:#e8b64c;--green:#5cc38a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1620px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:80ch}
+.mute{color:var(--mute)}
+.desk{display:flex;gap:10px;align-items:stretch;margin-top:18px;overflow-x:auto;padding-bottom:6px}
+.win{flex:0 0 1150px;height:760px;border:1px solid #2a2a2a;border-radius:6px;overflow:hidden;background:#151515}
+.win iframe{width:100%;height:100%;border:0;display:block}
+.panel{flex:0 0 340px;height:760px;background:#18181a;border:1px solid #2a2a2a;border-radius:6px;display:flex;flex-direction:column;font-size:13px;overflow:hidden}
+.ph{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.ph b{font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.sec{padding:10px 12px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--ink);padding:7px 4px;font:600 12.5px Inter,sans-serif;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--pink);color:#111}
+.row{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:center;margin:5px 0}
+select,input[type=text],textarea{width:100%;background:#101011;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:12.5px Inter,sans-serif}
+textarea{resize:none;height:44px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{background:#242427;border:1px solid var(--line);color:var(--ink);border-radius:5px;padding:6px 10px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.btn.p{background:var(--pink);border-color:var(--pink);color:#111}
+.stars{font-size:20px;letter-spacing:2px;cursor:pointer;user-select:none}
+.stars span{color:#444}.stars span.on{color:var(--gold)}
+.chip{display:inline-block;font:600 11px Inter,sans-serif;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--mute)}
+.chip.ai{color:var(--pink);border-color:var(--pink)}.chip.real{color:var(--green);border-color:var(--green)}.chip.ed{color:var(--gold);border-color:var(--gold)}
+.quote{background:#101011;border:1px solid var(--line);border-radius:5px;padding:6px 8px;margin:6px 0;max-height:62px;overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair div{background:#101011;border:1px solid var(--line);border-radius:5px;padding:6px 7px}
+.pair div.win2{border-color:var(--gold)}
+.pair small{display:block;color:var(--mute);font-size:11px;margin-bottom:3px}
+.grow{flex:1;overflow:auto}
+.forks{margin:0;padding:0;list-style:none}
+.forks li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;color:var(--mute)}
+.foot{padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:22px}
+.dec>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.dec ol{margin:6px 0 0;padding-left:20px}.dec li{margin-bottom:6px}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.92em}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mockfloww: the window and the panel beside it</h1>
+  <p class="mute">Mockup. The left side is the real Infloww clone (the renderer Fan Viewer and TestFlow use today), drawing sample chats. The panel on the right is new. Everything here clicks: switch the source, click a message to grade it, try the stars, pick a side of the pair. Names and messages are samples, not your fans.</p>
+
+  <div class="desk">
+    <div class="win"><iframe id="clone" title="Mockfloww window (the Infloww clone)"></iframe></div>
+
+    <div class="panel" aria-label="Mockfloww control panel">
+      <div class="ph"><b>Mockfloww</b><span class="mute"><span class="dot"></span>artemis · localhost:11434/v1</span></div>
+
+      <div class="sec">
+        <h3>Source</h3>
+        <div class="seg" id="src">
+          <button data-s="real" aria-pressed="true">Real chat</button>
+          <button data-s="bots" aria-pressed="false">Bot vs bot</button>
+          <button data-s="fork" aria-pressed="false">Fork</button>
+        </div>
+        <p class="mute" id="srcnote" style="margin:7px 0 0">Your recorded chats, read-only. Pick a fan on the left. Click any message, then <b>Fork here</b> to let the AI take over from it.</p>
+      </div>
+
+      <div class="sec" id="bots">
+        <h3>Who plays whom</h3>
+        <div class="row"><label for="fanbot">Fan</label><select id="fanbot"><option>Bot: regular (buys now and then)</option><option>Bot: whale</option><option>Bot: time-waster</option><option>You type as him</option></select></div>
+        <div class="row"><label for="herbot">Her</label><select id="herbot"><option>Bot: co-chatter (cochatter.md)</option><option>Bot: agent (older)</option><option>You type as her</option></select></div>
+        <div class="row"><label for="mdl">Model</label><select id="mdl"><option>artemis-31b (Ollama)</option><option>mistral-nemo:12b</option><option>rented pod (vLLM)</option></select></div>
+      </div>
+
+      <div class="sec">
+        <h3>Run</h3>
+        <div class="btns"><button class="btn" id="step">Step ▸ 1 message</button><button class="btn p" id="run">Run ▸▸</button><button class="btn" id="stop">Stop</button><button class="btn" id="forkhere">Fork here</button></div>
+        <p class="mute" id="runnote" style="margin:7px 0 0">Real chats don't run; Step and Run light up for Bot vs bot and Fork.</p>
+      </div>
+
+      <div class="grow">
+        <div class="sec" id="pairsec">
+          <h3>At the fork point</h3>
+          <p class="mute" style="margin:0 0 6px">Which reply is better? Your pick is training data.</p>
+          <div class="pair" id="pair">
+            <div data-c="real"><small>What she really sent</small>thinking of u ngl</div>
+            <div data-c="ai"><small>What the AI sent</small>honestly? lying here wishing u were next to me</div>
+          </div>
+          <div class="btns" style="margin-top:6px"><button class="btn" data-pick="real">Real is better</button><button class="btn" data-pick="ai">AI is better</button></div>
+        </div>
+
+        <div class="sec">
+          <h3>Selected message</h3>
+          <div id="selnone" class="mute">Click a message in the chat.</div>
+          <div id="selbox" class="hidden">
+            <div><span class="chip" id="selorigin">real</span> <span class="mute" id="selwho"></span></div>
+            <div class="quote" id="seltext"></div>
+            <div class="stars" id="stars" role="radiogroup" aria-label="Stars"><span data-n="1">★</span><span data-n="2">★</span><span data-n="3">★</span><span data-n="4">★</span><span data-n="5">★</span></div>
+            <input type="text" id="note" placeholder="Note (why)" style="margin:5px 0">
+            <textarea id="rewrite" placeholder="What it should have said (optional)"></textarea>
+            <div class="btns" style="margin-top:6px"><button class="btn p" id="save">Save grade</button><button class="btn" id="edit">Edit message</button></div>
+          </div>
+        </div>
+
+        <div class="sec" id="forksec">
+          <h3>Forks of this chat</h3>
+          <ul class="forks">
+            <li><span>at #14 · artemis</span><span style="color:var(--gold)">★★★★ kept</span></li>
+            <li><span>at #14 · nemo</span><span>not graded: goes when the run ends</span></li>
+            <li><span>at #9 · artemis</span><span>picked: real better · kept</span></li>
+          </ul>
+        </div>
+
+        <div class="sec">
+          <h3>Read it again</h3>
+          <div class="btns"><button class="btn">Summarize this chat</button><button class="btn">What happened at the fork</button></div>
+        </div>
+      </div>
+
+      <div class="foot"><span class="mute">Overnight: 50 bot-vs-bot chats</span><button class="btn">Start batch…</button></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div>
+      <h2>What's on screen</h2>
+      <p><b>Left:</b> the Mockfloww window. It is the clone you already know, unchanged: same list, chat, fan panel and message box. AI messages carry a small footer mark (<i>AI · artemis</i>), edited ones <i>edited</i>, so you can always tell what was real. A fork shows the real part, a line, then what the AI wrote.</p>
+      <p><b>Right:</b> the control panel, a separate window that sits against Mockfloww's right edge. It never draws chats; it only drives them. Close it and Mockfloww still works as a viewer.</p>
+      <p class="mute">The window title is "Mockfloww", never "Infloww Messages", so your real chat reader ignores it unless you point MMA at it on purpose (step 8).</p>
+    </div>
+    <div>
+      <h2>Decide</h2>
+      <ol>
+        <li>Panel as shown, docked on the right? Or on the left, or a drawer inside the window?</li>
+        <li>Grading where shown (panel, after clicking the message)? Or also stars right on the bubble when you hover it?</li>
+        <li>Star meanings, proposed: 1 harmful or obvious bot · 2 wrong move · 3 sendable after edits · 4 good, would send · 5 perfect. Training copies 4 and 5. OK?</li>
+        <li>Anything missing from the panel, or anything you'd never touch?</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script id="clonecss" type="text/plain">__CLONE_CSS__</script>
+<script id="clonejs" type="text/plain">__CLONE_JS__</script>
+<script>
+(function () {
+  "use strict";
+  var frame = document.getElementById("clone");
+  var doc = '<!doctype html><html><head><meta charset="utf-8"><style>' + document.getElementById("clonecss").textContent +
+    '</style></head><body style="margin:0;background:#151515"><div id="root"></div><script>' +
+    document.getElementById("clonejs").textContent.replace(/<\/script/gi, "<\\/script") + '<\/script></body></html>';
+  frame.srcdoc = doc;
+
+  // ---- sample data (not real fans) ----
+  var FANS = [
+    { id: "f1", name: "sample_fan_01", spend: "$84", preview: "what u doing", time: "1:02 am" },
+    { id: "f2", name: "sample_fan_02", spend: "$12", preview: "lol ok", time: "12:40 am" },
+    { id: "f3", name: "sample_fan_03", spend: "$230", preview: "sent you a tip", time: "Yesterday" },
+    { id: "f4", name: "sample_fan_04", spend: "$0", preview: "hey", time: "Dec 2" }
+  ];
+  var REAL = [
+    ["fan", "heyy", "12:58 am"], ["her", "hiii babe", "12:59 am"], ["fan", "what u doing", "1:00 am"],
+    ["her", "thinking of u ngl", "1:01 am"], ["fan", "oh yeah? what about me", "1:01 am"],
+    ["her", "if i tell u ill have to show u 😇", "1:02 am", { price: "25.00", paid: true, media: true, border: "opened" }],
+    ["fan", "worth it", "1:05 am"]
+  ];
+  var BOTS = [
+    ["her", "do you want it kissed or sunkissed?", "2:10 am", { ann: "mass" }],
+    ["fan", "kissed obviously", "2:11 am", { ai: true }],
+    ["her", "good answer… i was hoping u'd say that", "2:11 am", { ann: "AI · artemis" }],
+    ["fan", "so what do i win", "2:12 am", { ai: true }],
+    ["her", "depends how patient u are tonight 😏", "2:12 am", { ann: "AI · artemis" }]
+  ];
+  var FORK_AI = [
+    ["her", "honestly? lying here wishing u were next to me", "1:01 am", { ann: "AI · artemis" }],
+    ["fan", "damn. i wish too", "1:02 am", { ai: true }],
+    ["her", "then tell me what u'd do first", "1:02 am", { ann: "edited" }]
+  ];
+  var S = { src: "real", sel: null, stars: 0 };
+
+  function msgs(rows, prefix) {
+    return rows.map(function (r, i) {
+      var x = r[3] || {};
+      return { who: r[0], text: r[1], time: r[2], date: "Today", sender: r[0] === "her" ? (x.ann && x.ann !== "mass" ? "Mockfloww" : "silly") : "",
+        price: x.price, paid: x.paid, media: x.media, border: x.border, ai: x.ai, ann: x.ann, ids: prefix + i };
+    });
+  }
+  function chat() {
+    if (S.src === "bots") return { fan: { name: "Bot: regular", handle: "@bot_regular", status: "Online" }, readonly: false,
+      placeholder: "Type as her, or let the bots run…", sections: [{ label: "Bot vs bot · started from a mass", messages: msgs(BOTS, "b") }] };
+    if (S.src === "fork") return { fan: { name: "sample_fan_01", handle: "@sample01", status: "Online" }, readonly: false,
+      placeholder: "Type as her to take over the fork…", sections: [
+        { label: "Real chat, up to #3", messages: msgs(REAL.slice(0, 3), "r") },
+        { label: "Fork · AI from here (artemis)", messages: msgs(FORK_AI, "k") }] };
+    return { fan: { name: "sample_fan_01", handle: "@sample01", status: "Last seen 2h" }, readonly: true,
+      sections: [{ label: "", messages: msgs(REAL, "r") }] };
+  }
+  function model() {
+    return {
+      accounts: [{ id: "CIN", name: "CIN" }, { id: "HAIL", name: "HaIL" }], account: "CIN",
+      tabs: [{ id: "home", name: "Home", home: true }, { id: "fan", name: S.src === "bots" ? "Bot: regular" : "sample_fan_01" }], tab: "fan",
+      title: "CIN", herName: "CIN", mark: "MOCKFLOWW",
+      banner: { text: S.src === "real" ? "Real chats · 656 fans · read-only" : S.src === "bots" ? "Bot vs bot · run 3 of 50" : "Fork of sample_fan_01 at #3",
+        sub: "Source and bots are set in the panel →", actions: [] },
+      filters: [{ id: "all", label: "All" }, { id: "ai", label: "AI chats", count: 12 }, { id: "graded", label: "Graded", count: 5 }],
+      filter: "all", sort: "Newest first", search: "",
+      list: FANS.map(function (f) { return { id: f.id, name: f.name, spend: f.spend, preview: f.preview, time: f.time, unread: false }; }),
+      sel: "f1", chat: chat(),
+      panel: { tab: "insights", fields: { "Total spend": "$84.00", "Last spend": "2d ago PPV | $25", "Spending power": "Top 20%", "Status": "Active" }, at: "" }
+    };
+  }
+  var HOOKS = {
+    message: function (ids) { select(ids); }, select: function () {}, account: function () {}, tab: function () {},
+    filter: function () {}, sort: function () {}, search: function () {}, banner: function () {}, panelTab: function () {}, send: function () {}
+  };
+  function draw() {
+    var w = frame.contentWindow;
+    if (!w || !w.IC) return;
+    w.IC.render(w.document.getElementById("root"), model(), HOOKS);
+  }
+  frame.addEventListener("load", draw);
+
+  // ---- the panel ----
+  var NOTES = {
+    real: "Your recorded chats, read-only. Pick a fan on the left. Click any message, then <b>Fork here</b> to let the AI take over from it.",
+    bots: "An AI fan against her AI, from an opener. Type in the chat as either side whenever you want to step in.",
+    fork: "The real chat up to the message you picked, then the AI. Graded forks are kept; the rest go when the run ends."
+  };
+  function setSrc(s) {
+    S.src = s; S.sel = null;
+    Array.prototype.forEach.call(document.querySelectorAll("#src button"), function (b) { b.setAttribute("aria-pressed", b.dataset.s === s); });
+    document.getElementById("srcnote").innerHTML = NOTES[s];
+    document.getElementById("bots").classList.toggle("hidden", s === "real");
+    document.getElementById("pairsec").classList.toggle("hidden", s !== "fork");
+    document.getElementById("forksec").classList.toggle("hidden", s === "bots");
+    ["step", "run", "stop"].forEach(function (id) { document.getElementById(id).disabled = s === "real"; document.getElementById(id).style.opacity = s === "real" ? .4 : 1; });
+    document.getElementById("forkhere").classList.toggle("hidden", s !== "real");
+    document.getElementById("runnote").textContent = s === "real" ? "Real chats don't run; Step and Run light up for Bot vs bot and Fork." :
+      "Step = one message from whoever's turn it is. Run = until Stop or 40 messages.";
+    showSel(); draw();
+  }
+  function rowsFor(ids) {
+    var all = { r: REAL, b: BOTS, k: FORK_AI }, p = ids.charAt(0), i = +ids.slice(1);
+    return all[p] && all[p][i];
+  }
+  function select(ids) { S.sel = ids; S.stars = 0; showSel(); }
+  function showSel() {
+    var r = S.sel && rowsFor(S.sel);
+    document.getElementById("selnone").classList.toggle("hidden", !!r);
+    document.getElementById("selbox").classList.toggle("hidden", !r);
+    if (!r) return;
+    var x = r[3] || {}, origin = x.ann === "edited" ? "human_edited" : (x.ai || (x.ann && x.ann.indexOf("AI") === 0)) ? "ai" : "real";
+    var c = document.getElementById("selorigin");
+    c.textContent = origin; c.className = "chip " + (origin === "ai" ? "ai" : origin === "real" ? "real" : "ed");
+    document.getElementById("selwho").textContent = (r[0] === "her" ? "her" : "fan") + " · " + r[2] + (origin === "ai" ? " · artemis · cochatter.md" : "");
+    document.getElementById("seltext").textContent = r[1];
+    paintStars();
+  }
+  function paintStars() {
+    Array.prototype.forEach.call(document.querySelectorAll("#stars span"), function (s) { s.classList.toggle("on", +s.dataset.n <= S.stars); });
+  }
+  document.getElementById("src").addEventListener("click", function (e) { if (e.target.dataset.s) setSrc(e.target.dataset.s); });
+  document.getElementById("stars").addEventListener("click", function (e) { if (e.target.dataset.n) { S.stars = +e.target.dataset.n; paintStars(); } });
+  document.getElementById("forkhere").addEventListener("click", function () { setSrc("fork"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll("#pair div"), function (d) { d.classList.toggle("win2", d.dataset.c === b.dataset.pick); });
+    });
+  });
+  document.getElementById("save").addEventListener("click", function () { this.textContent = S.stars ? "Saved ★" + S.stars : "Pick stars first"; var b = this; setTimeout(function () { b.textContent = "Save grade"; }, 1200); });
+  setSrc("real");
+})();
+</script>
+</body>
+</html>
