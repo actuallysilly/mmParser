@@ -130,6 +130,7 @@ ol li{margin-bottom:8px}
 
 <section class="band" id="db"><div class="wrap">
   <h2>mma.db: what's in it, and what could move in</h2>
+  <p><a href="2026-12-04-mma-db-er.html" style="color:var(--pink);font-weight:700">Full ER diagram: every table, column and key →</a></p>
   <p>One SQLite file at <code>userdata\data\mma.db</code>. Today it holds sales and every PPV you send; the chat reader writes both as it reads. The dashed tables are a proposal, not built: things that live in separate files now and would gain from being joined.</p>
   <figure>
     <svg viewBox="0 0 980 520" role="img" aria-label="mma.db tables: accounts and fans at the centre; sales, ppv captions and ppv sends reference them; the chat reader writes sales and PPVs, __sales and the PPV picker read them; dashed future tables for messages, masses, notes and usage.">
