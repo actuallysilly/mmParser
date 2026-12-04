@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "llm"))
 
 import mmapaths as UD  # noqa: E402
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -146,35 +146,77 @@ CREATE TABLE IF NOT EXISTS mass_parts (
     norm        TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS mass_parts_norm ON mass_parts(norm);
+-- Schema 3 (2026-12-04, Mockfloww step 1): CONVERSATIONS. Imported by fandb.py
+-- from the fan files (D:/FanData) and the shift log; Rec2Chat, the synthetic and
+-- the forked sources write here too (later steps). A re-import updates messages by
+-- their stable `key`, so anything pointing at a message survives it.
+CREATE TABLE IF NOT EXISTS conversations (
+    id          INTEGER PRIMARY KEY,
+    source      TEXT NOT NULL,                      -- fanfile | shiftlog (| video | synthetic | fork, later)
+    src         TEXT NOT NULL,                      -- the file it came from, relative to its root
+    account_id  INTEGER REFERENCES accounts(id),
+    fan_id      INTEGER REFERENCES fans(id),        -- NULL when no @handle is known (the shift log)
+    fan_name    TEXT,                               -- the name as read
+    first_seen  REAL,
+    last_seen   REAL,
+    meta        TEXT,                               -- every other top-level field of the file, JSON
+    sig         TEXT,                               -- size:mtime of the file at import; unchanged = skipped
+    UNIQUE (source, src)
+);
 CREATE TABLE IF NOT EXISTS messages (
     id          INTEGER PRIMARY KEY,
-    fan_id      INTEGER NOT NULL REFERENCES fans(id),
-    seq         INTEGER NOT NULL,                   -- order in his chat, top = 1
-    who         TEXT NOT NULL,                      -- model | fan
-    text        TEXT NOT NULL,
-    day         TEXT,                               -- as Infloww showed it ("Today", "Dec 2"); no year, so no epoch
+    conv_id     INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    key         TEXT NOT NULL,                      -- stable: hash of who/text/time/day + occurrence
+    island      INTEGER NOT NULL DEFAULT 0,         -- 0 = the chat; n = the n-th unjoined fragment
+    seq         INTEGER NOT NULL,                   -- order within the chat or the fragment, from 1
+    who         TEXT,                               -- model | fan
+    text        TEXT,
+    reply_to    TEXT,
+    day         TEXT,                               -- the separator above it ("Nov 21"), fan files
+    date        TEXT,
     time        TEXT,                               -- the footer clock ("8:13 am")
-    sender      TEXT,                               -- silly, a mass account, ...
+    at          REAL,                               -- epoch when the reader first saw it
+    sender      TEXT,
     price       TEXT,
     paid        INTEGER,
+    liked       INTEGER,
+    gap_before  INTEGER,
+    media       TEXT,
+    media_img   TEXT,
+    ppv_border  TEXT,
+    verdict     TEXT,
+    shift       TEXT,
+    footer      TEXT,
+    extra       TEXT,                               -- any field not above, JSON (so the file rebuilds exactly)
     caption_id  INTEGER REFERENCES ppv_captions(id),
-    UNIQUE (fan_id, seq)
+    UNIQUE (conv_id, key)
 );
+CREATE INDEX IF NOT EXISTS messages_conv ON messages(conv_id, island, seq);
 CREATE INDEX IF NOT EXISTS messages_caption ON messages(caption_id);
+CREATE TABLE IF NOT EXISTS panel_reads (
+    id          INTEGER PRIMARY KEY,
+    conv_id     INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    n           INTEGER NOT NULL,                   -- order in the file's panel_log
+    at          REAL,
+    tab         TEXT,                               -- insights | sales | notes
+    fields      TEXT,                               -- JSON {"Total spend": "$962.91", ...}
+    text        TEXT,
+    shift       TEXT,
+    extra       TEXT
+);
+CREATE INDEX IF NOT EXISTS panel_reads_conv ON panel_reads(conv_id);
 CREATE TABLE IF NOT EXISTS mass_sends (
     id          INTEGER PRIMARY KEY,
     part_id     INTEGER NOT NULL REFERENCES mass_parts(id) ON DELETE CASCADE,
-    fan_id      INTEGER NOT NULL REFERENCES fans(id),
     message_id  INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
     UNIQUE (message_id)
 );
-CREATE INDEX IF NOT EXISTS mass_sends_fan ON mass_sends(fan_id);
 CREATE TABLE IF NOT EXISTS notes (
     id          INTEGER PRIMARY KEY,
-    fan_id      INTEGER NOT NULL REFERENCES fans(id),
+    conv_id     INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
     text        TEXT NOT NULL,
     written_at  REAL,
-    by          TEXT                                -- autonote | fan file
+    by          TEXT                                -- autonote (summary.md) | fan file
 );
 CREATE TABLE IF NOT EXISTS typed (
     id          INTEGER PRIMARY KEY,
@@ -216,10 +258,22 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("PRAGMA foreign_keys=ON")
+    _migrate(db)
     db.executescript(SCHEMA)
     db.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
     db.commit()
     return db
+
+
+def _migrate(db) -> None:
+    """Schema 2 -> 3: schema 2's messages / mass_sends / notes were rebuilt from the
+    fan files on every --build and keyed on fan + position. Schema 3 keeps
+    conversations (fandb.py) with a stable key per message, so those three derived
+    tables are dropped and made again by the next import. Nothing else is touched."""
+    cols = {r[1] for r in db.execute("PRAGMA table_info(messages)")}
+    if cols and "conv_id" not in cols:
+        db.executescript("DROP TABLE IF EXISTS mass_sends; DROP TABLE IF EXISTS messages;"
+                         " DROP TABLE IF EXISTS notes;")
 
 
 def money(v) -> str | None:
@@ -626,7 +680,7 @@ def main(argv=None) -> int:
         caps = db.execute("SELECT count(*) FROM ppv_captions").fetchone()[0]
         print(f"{s} new sales, {p} PPV sends -> {caps} captions in {time.time() - t:.1f}s ({db_path()})")
         import mmadb_build             # the schema-2 tables: masses, messages, typed, usage ...
-        print(mmadb_build.build(db, fandata=Path(a.fandata)))
+        print(mmadb_build.build(db, fandata=a.fandata))
     if a.search is not None:
         _print_ppv(search_ppv(db, a.search, a.account))
     if a.sales:

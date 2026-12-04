@@ -138,69 +138,7 @@ def build_masses(db, masses_json, archive, dug) -> int:
     return len(merged)
 
 
-# ------------------------------------------------------------ messages + notes --
-def build_messages(db, fandata: Path) -> tuple[int, int]:
-    P = mmadb._ppvlib()
-    files = sorted(Path(fandata).glob("*/*/fan.json")) if fandata and Path(fandata).exists() else []
-    loaded = []
-    for f in files:
-        try:
-            loaded.append((f, json.loads(f.read_text(encoding="utf-8"))))
-        except (OSError, ValueError):
-            continue
-    tags = P.learn_tags([t.get("text") or "" for _f, d in loaded for t in d.get("turns", []) if t.get("price")])
-    by_norm = {r["norm"]: r["id"] for r in db.execute("SELECT id, norm FROM ppv_captions")}
-    memo: dict[str, int | None] = {}
-
-    def caption(text: str) -> int | None:
-        text = P.strip_overlay(text, tags)
-        if text in memo:
-            return memo[text]
-        cid = by_norm.get(P.norm(text))
-        if cid is None:
-            row = mmadb.find_caption(db, text)
-            cid = row["id"] if row else None
-        memo[text] = cid
-        return cid
-
-    n_msg = n_note = 0
-    for f, d in loaded:
-        acct = mmadb.account_id(db, d.get("account") or f.parent.parent.name)
-        fid = mmadb.fan_id(db, acct, d.get("handle") or f.parent.name, (d.get("names") or [None])[-1],
-                           d.get("last_seen"))
-        if fid is None:
-            continue
-        rows = []
-        for seq, t in enumerate(d.get("turns", []), 1):
-            price = mmadb.money(t.get("price")) if t.get("price") else None
-            paid = None if t.get("paid") is None else int(bool(t.get("paid")))
-            cid = caption(t.get("text") or "") if (price and t.get("who") == "model") else None
-            rows.append((fid, seq, t.get("who") or "?", t.get("text") or "", t.get("day"), t.get("time"),
-                         t.get("sender"), price, paid, cid))
-        db.executemany("INSERT INTO messages(fan_id, seq, who, text, day, time, sender, price, paid, caption_id)"
-                       " VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
-        n_msg += len(rows)
-        # AutoNote writes summary.md and stamps note.json; fan.json "notes" is a hand note.
-        note = (d.get("notes") or "").strip()
-        if note:
-            db.execute("INSERT INTO notes(fan_id, text, written_at, by) VALUES (?,?,?,?)",
-                       (fid, note, d.get("last_seen"), "fan file"))
-            n_note += 1
-        sm = f.parent / "summary.md"
-        if sm.exists():
-            at = sm.stat().st_mtime
-            try:
-                at = json.loads((f.parent / "note.json").read_text(encoding="utf-8")).get("at") or at
-            except (OSError, ValueError):
-                pass
-            text = sm.read_text(encoding="utf-8", errors="replace").strip()
-            if text:
-                db.execute("INSERT INTO notes(fan_id, text, written_at, by) VALUES (?,?,?,?)",
-                           (fid, text, at, "autonote"))
-                n_note += 1
-    return n_msg, n_note
-
-
+# ------------------------------------------------------------------ mass sends --
 def build_mass_sends(db) -> int:
     """A model message whose letters+digits equal a mass part's was that part going out.
     The same words in two masses: the one on the fan's own account wins, then the newest."""
@@ -209,14 +147,14 @@ def build_mass_sends(db) -> int:
                         " JOIN masses m ON m.id = p.mass_id WHERE length(p.norm) >= ?", (MIN_SEND_NORM,)):
         parts.setdefault(r["norm"], []).append(r)
     rows = []
-    for r in db.execute("SELECT m.id, m.fan_id, m.text, f.account_id FROM messages m JOIN fans f ON f.id = m.fan_id"
+    for r in db.execute("SELECT m.id, m.text, c.account_id FROM messages m JOIN conversations c ON c.id = m.conv_id"
                         " WHERE m.who = 'model'"):
         hits = parts.get(norm(r["text"]))
         if not hits:
             continue
         best = max(hits, key=lambda h: (h["account_id"] == r["account_id"], h["ls"]))
-        rows.append((best["id"], r["fan_id"], r["id"]))
-    db.executemany("INSERT INTO mass_sends(part_id, fan_id, message_id) VALUES (?,?,?)", rows)
+        rows.append((best["id"], r["id"]))
+    db.executemany("INSERT INTO mass_sends(part_id, message_id) VALUES (?,?)", rows)
     return len(rows)
 
 
@@ -284,8 +222,8 @@ def build_usage(db, folder: Path) -> int:
 
 
 # ----------------------------------------------------------------------- build --
-def build(db, fandata=Path(r"D:\FanData"), masses_json=None, archive=None, dug=None,
-          typelog=None, usage=None) -> dict:
+def build(db, fandata=None, masses_json=None, archive=None, dug=None,
+          typelog=None, usage=None, shiftlog=None) -> dict:
     t = time.time()
     masses_json = masses_json or UD.MASSES
     archive = archive or UD.MASS_ARCHIVE
@@ -294,12 +232,13 @@ def build(db, fandata=Path(r"D:\FanData"), masses_json=None, archive=None, dug=N
     usage = usage or UD.USAGE
     with db:
         db.execute("DELETE FROM mass_sends")
-        db.execute("DELETE FROM messages")
-        db.execute("DELETE FROM notes")
         db.execute("DELETE FROM mass_parts")
         db.execute("DELETE FROM masses")
         r = {"masses": build_masses(db, Path(masses_json), Path(archive), Path(dug))}
-        r["messages"], r["notes"] = build_messages(db, Path(fandata))
+    import fandb                       # conversations, messages, notes: updated by key, never wiped
+    r["conversations"] = fandb.import_all(db, fandata and Path(fandata), shiftlog and Path(shiftlog))
+    r["messages"] = db.execute("SELECT count(*) FROM messages").fetchone()[0]
+    with db:
         r["mass_sends"] = build_mass_sends(db)
         r["typed"] = build_typed(db, Path(typelog))
         r["usage"] = build_usage(db, Path(usage))
@@ -311,36 +250,38 @@ def build(db, fandata=Path(r"D:\FanData"), masses_json=None, archive=None, dug=N
 def fan_chat(db, handle: str, account: str | None = None) -> list[dict]:
     """His chat, top to bottom; a message that was a mass part says which."""
     q = ("SELECT a.name AS account, m.seq, m.who, m.text, m.day, m.time, m.sender, m.price, m.paid,"
-         " p.field, ms.mass AS mass_opener FROM messages m JOIN fans f ON f.id = m.fan_id"
-         " LEFT JOIN accounts a ON a.id = f.account_id"
+         " p.field, ms.mass AS mass_opener FROM messages m JOIN conversations c ON c.id = m.conv_id"
+         " JOIN fans f ON f.id = c.fan_id LEFT JOIN accounts a ON a.id = c.account_id"
          " LEFT JOIN mass_sends s ON s.message_id = m.id LEFT JOIN mass_parts p ON p.id = s.part_id"
          " LEFT JOIN masses ms ON ms.id = p.mass_id WHERE f.handle = ?")
     args = [handle.lstrip("@")]
     if account:
         q += " AND a.name = ?"
         args.append(account)
-    return [dict(r) for r in db.execute(q + " ORDER BY a.name, m.seq", args)]
+    return [dict(r) for r in db.execute(q + " AND m.island = 0 ORDER BY a.name, m.seq", args)]
 
 
-def mass_funnel(db, n: int = 30) -> list[dict]:
-    """Per mass: how many fans got the opener, f1, f2, f3, the PPV. Most-sent first."""
+def mass_funnel(db, n: int = 30, source: str = "fanfile") -> list[dict]:
+    """Per mass: how many fans got the opener, f1, f2, f3, the PPV. Most-sent first.
+    One source at a time: the fan files and the shift log hold the same fans twice."""
     rows = db.execute(
         "SELECT ms.id, a.name AS account, ms.mass, ms.source, ms.seen,"
-        " count(DISTINCT CASE WHEN p.field = 'mass' THEN s.fan_id END) AS opener,"
-        " count(DISTINCT CASE WHEN p.field LIKE 'fu1%' THEN s.fan_id END) AS f1,"
-        " count(DISTINCT CASE WHEN p.field LIKE 'fu2%' THEN s.fan_id END) AS f2,"
-        " count(DISTINCT CASE WHEN p.field LIKE 'fu3%' THEN s.fan_id END) AS f3,"
-        " count(DISTINCT CASE WHEN p.field LIKE 'ppv%' THEN s.fan_id END) AS ppv,"
-        " count(DISTINCT s.fan_id) AS fans"
+        " count(DISTINCT CASE WHEN p.field = 'mass' THEN c.id END) AS opener,"
+        " count(DISTINCT CASE WHEN p.field LIKE 'fu1%' THEN c.id END) AS f1,"
+        " count(DISTINCT CASE WHEN p.field LIKE 'fu2%' THEN c.id END) AS f2,"
+        " count(DISTINCT CASE WHEN p.field LIKE 'fu3%' THEN c.id END) AS f3,"
+        " count(DISTINCT CASE WHEN p.field LIKE 'ppv%' THEN c.id END) AS ppv,"
+        " count(DISTINCT c.id) AS fans"
         " FROM masses ms LEFT JOIN accounts a ON a.id = ms.account_id"
         " JOIN mass_parts p ON p.mass_id = ms.id JOIN mass_sends s ON s.part_id = p.id"
-        " GROUP BY ms.id ORDER BY fans DESC LIMIT ?", (n,))
+        " JOIN messages msg ON msg.id = s.message_id JOIN conversations c ON c.id = msg.conv_id"
+        " WHERE c.source = ? GROUP BY ms.id ORDER BY fans DESC LIMIT ?", (source, n))
     return [dict(r) for r in rows]
 
 
 def stats(db) -> dict:
     tabs = ["accounts", "fans", "sales", "ppv_captions", "ppv_sends", "masses", "mass_parts",
-            "messages", "mass_sends", "notes", "typed", "usage"]
+            "conversations", "messages", "panel_reads", "mass_sends", "notes", "typed", "usage"]
     return {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tabs}
 
 
@@ -357,7 +298,7 @@ def _test() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         d = Path(d)
         db = mmadb.connect(d / "t.db")
-        ok("schema 2", db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0], "2")
+        ok("schema 3", db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0], "3")
         # two masses: one archived for CIN, the same one dug from Discord, plus a different one
         (d / "arch.txt").write_text(
             "[2026-12-01 10:00:00] [CIN]\n!mm are you awake rn babe\nf1: i cant sleep thinking of u\n"
@@ -386,8 +327,9 @@ def _test() -> int:
         us = d / "us"
         us.mkdir()
         (us / "2026-12.tsv").write_text("2026-12-04 10:00:00\tengine.ahk\tkey\tmass.active.fu1\n", encoding="utf-8")
+        (d / "sl").mkdir()
         args = dict(fandata=d / "fd", masses_json=d / "none.json", archive=d / "arch.txt", dug=d / "dug.jsonl",
-                    typelog=tl, usage=us)
+                    typelog=tl, usage=us, shiftlog=d / "sl")
         r = build(db, **args)
         ok("same mass in archive twice + dug = one", r["masses"], 2)
         ok("seen 3 times", db.execute("SELECT seen FROM masses m JOIN accounts a ON a.id = m.account_id"
@@ -412,8 +354,8 @@ def _test() -> int:
         ok("funnel", (f[0]["opener"], f[0]["f1"], f[0]["f2"]), (1, 1, 0))
         ok("fan chat marks parts", [x["field"] for x in fan_chat(db, "@u1")], ["mass", None, "fu1", None])
         r2 = build(db, **args)
-        ok("rebuild: same counts, unchanged files skipped", (r2["masses"], r2["messages"], r2["typed"], r2["usage"]),
-           (2, 4, 0, 0))
+        ok("rebuild: same counts, unchanged files skipped", (r2["masses"], r2["messages"], r2["typed"], r2["usage"],
+                                                             r2["conversations"]["fanfile"]["same"]), (2, 4, 0, 0, 1))
         ok("rebuild keeps typed", db.execute("SELECT count(*) FROM typed").fetchone()[0], 3)
         db.close()
     print(f"{'all passed' if not fails else str(fails) + ' FAILED'}")
@@ -428,7 +370,8 @@ def main(argv=None) -> int:
     ap.add_argument("--fan")
     ap.add_argument("--account")
     ap.add_argument("--masses", action="store_true")
-    ap.add_argument("--fandata", default=r"D:\FanData")
+    ap.add_argument("--fandata", help="default: [FanData] Root in settings.cfg")
+    ap.add_argument("--shiftlog", help="the shift log's chats folder")
     ap.add_argument("--typelog", help="typelog messages folder (default userdata\\data\\typelog\\messages)")
     a = ap.parse_args(argv)
     if a.test:
@@ -447,7 +390,7 @@ def main(argv=None) -> int:
             print(f"{r['fans']:>5} {r['opener']:>5} {r['f1']:>4} {r['f2']:>4} {r['f3']:>4} {r['ppv']:>4}"
                   f"  {(r['account'] or '-'):5} {r['mass'][:60]}")
     else:
-        print(build(db, fandata=Path(a.fandata), typelog=a.typelog))
+        print(build(db, fandata=a.fandata, typelog=a.typelog, shiftlog=a.shiftlog))
     return 0
 
 
