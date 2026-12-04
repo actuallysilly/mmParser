@@ -116,6 +116,11 @@ class Tool:
                                     # FIRST window, so it is carried over exactly:
                                     # Shift Viewer's pywebview window opened
                                     # invisible under 0, which is why it had 1.
+    toggle: bool = False            # "start" while it runs = set stop_event: the
+                                    # tool's "run it again to stop" (__ghost, __dig).
+                                    # Without this the runner answered "ok running"
+                                    # and the second copy that would have said stop
+                                    # never started.
 
     @property
     def service(self) -> bool:
@@ -148,8 +153,12 @@ TOOLS = [
     Tool("videoimport", r"tools\videoimport\videoimport.pyw", restart="never", show=1),
     # lore_gatherer: read a fan's chat upwards in the background, keep it, brief you
     Tool("lore", r"src\services\llm\lore.pyw", restart="never"),
+    # MM Archeologist: every !mm mass out of Discord's search (run again = stop)
+    Tool("archeologist", r"src\services\archeologist\archeologist.pyw",
+         stop_event="Global\\MMA.archeologist.stop", restart="never", toggle=True),
     # Ghost-OCR: what MMA read, drawn beside each message (toggle: run it again)
-    Tool("ghost", r"src\services\ocr\ghost.pyw", restart="never"),
+    Tool("ghost", r"src\services\ocr\ghost.pyw",
+         stop_event="Global\\MMA.ghost.stop", restart="never", toggle=True),
     # OCR to clipboard: resident after the first press (gui.ocrClip signals it)
     Tool("ocrclip", r"src\services\ocr\ocrclip.pyw", restart="never"),
     # one window for debugging: status, logs, screens, tests (tools/debugsuite)
@@ -556,6 +565,9 @@ class Runner:
             if self.quitting:
                 return "err quitting"
             if s.alive():
+                if s.tool.toggle and s.tool.stop_event:
+                    set_event(s.tool.stop_event)
+                    return "ok stopping"
                 s.wanted = True
                 return "ok running"
             if not s.tool.service:
