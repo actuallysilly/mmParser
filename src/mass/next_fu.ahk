@@ -53,6 +53,12 @@ NFU_Cfg() {
         ; Shortest normalised needle worth trusting. Below this, a follow-up like
         ; "hey" would match half the conversation and pick a group at random.
         minNeedle: _IniInt(MMA_CFG, "NextFu", "MinNeedle", 12),
+        ; ... and for the MASS check only, a whole mass this long is enough.
+        minMass: _IniInt(MMA_CFG, "NextFu", "MinMass", 8),
+        ; More of your own letters than this after the mass, and no follow-up
+        ; out yet = you are off-script: f1 is refused. Measured on real chats:
+        ; 0-10 when you did send f1, 57 when you didn't.
+        maxAfterMass: _IniInt(MMA_CFG, "NextFu", "MaxAfterMass", 40),
         ; How much of a message to match on. Long enough to be distinctive,
         ; short enough that one OCR slip does not sink it — and three slices are
         ; taken at different offsets, so a slip has to hit all three.
@@ -237,6 +243,13 @@ NFU_ReadChat(cfg := 0) {
 ; still registers on its middle or tail.
 NFU_MassPresence(m, hay, cfg) {
     needles := NFU_Needles(m.mass, cfg)
+    ; A SHORT mass is matched whole. "titty = pretty?" is 11 letters, one under
+    ; MinNeedle, so f1 was refused on every chat it went to (the replay of real
+    ; chats, 2026-12-04: 4 of 4 refusals). The pane holds only YOUR bubbles, so a
+    ; whole short opener is far less ambiguous here than a short follow-up would be.
+    whole := NFU_Norm(m.mass)
+    if (!needles.Length && StrLen(whole) >= cfg.minMass)
+        needles := [whole]
     if !needles.Length
         return "uncheckable"
     for needle in needles
@@ -262,6 +275,83 @@ NFU_NextWithContent(m, after) {
             if (Trim(part) != "")
                 return g
     return 0
+}
+
+; ── the decision (pure) ────────────────────────────────────────────────────────
+;  Everything DoNextFu decides from the text it read, in one function with no
+;  screen and no keys, so the key and tools\test\nextfu_replay.py (your real
+;  chats, replayed) run the SAME code. Returns
+;    {send: 0..3, last: 0..3, why: log line, tip: toast text when send = 0}
+;
+;  Replay of real chats, 2026-12-04 (73 sends, 60 with a known screen):
+;  98.3% agree / 0 wrong before the improvising rule, and the one wrong pick it
+;  had is what that rule turns into a refusal.
+NFU_Decide(m, hay, cfg) {
+    r := NFU_LastGroup(m, hay, cfg)
+    ; Starting the sequence is the one move that needs corroboration. Once a
+    ; follow-up is on screen the thread speaks for itself; before that, the mass
+    ; being visible is the only thing separating "not started yet" from "cannot
+    ; see it from here". Refuse rather than guess — the numbered f1 key is right
+    ; there when you know better than MMA does.
+    if (r.group = 0) {
+        seen := NFU_MassPresence(m, hay, cfg)
+        if (seen != "seen")
+            return {send: 0, last: 0
+                , why: "no follow-up in this chat AND the mass is " seen
+                     . " — refusing to send f1, because that would either repeat a"
+                     . " follow-up scrolled out of view or open on a fan who was"
+                     . " never sent the mass"
+                , tip: seen = "absent"
+                     ? "No follow-up here, and the mass is not on screen either."
+                     . "`nScroll to it, or send f1 by hand if this chat is right."
+                     : (Trim(m.mass) = ""
+                        ? "This model has no mass text stored, so there is nothing to"
+                        . " check f1 against.`nSend it by hand."
+                        : "This mass is too short to recognise on screen, so f1 is"
+                        . " not sent blind.`nSend it by hand.")}
+        ; You wrote your own messages after the mass and no follow-up is out yet:
+        ; you are chatting off-script, and the mass's f1 may no longer fit. The
+        ; replay's one wrong pick was exactly this (her own line, then f2).
+        tail := NFU_AfterMass(m, hay, cfg)
+        if (tail > cfg.maxAfterMass)
+            return {send: 0, last: 0
+                , why: "you wrote " tail " letters of your own after the mass and no"
+                     . " follow-up is out — off-script, so f1 is not sent blind"
+                , tip: "You've written your own messages since the mass.`n"
+                     . "Send the follow-up you want by hand."}
+    }
+    next := NFU_NextWithContent(m, r.group)
+    if !next
+        ; The end of the line — either the last follow-up this mass HAS is already
+        ; in the chat, or the mass has none at all. Wrapping back to f1 would
+        ; re-send a message this fan has already had, which is worse than doing
+        ; nothing. Say which of the two it is, or the beep is just a mystery.
+        return {send: 0, last: r.group
+            , why: r.group
+                ? "f" r.group " is already in this chat and is the LAST follow-up this"
+                . " mass has — nothing sent, rather than re-sending it"
+                : "this mass has no follow-ups at all — nothing sent"
+            , tip: r.group
+                ? "f" r.group " is the last follow-up this mass has,"
+                . " and it is already in this chat.`nNothing sent."
+                : "This mass has no follow-ups to send.`nNothing sent."}
+    return {send: next, last: r.group, why: "", tip: ""}
+}
+
+; How many normalised letters of YOUR text come after the mass on screen
+; (-1 when the mass isn't there).
+NFU_AfterMass(m, hay, cfg) {
+    needles := NFU_Needles(m.mass, cfg)
+    whole := NFU_Norm(m.mass)
+    if (!needles.Length && StrLen(whole) >= cfg.minMass)
+        needles := [whole]
+    best := 0
+    for needle in needles {
+        at := InStr(hay, needle, true, -1)
+        if (at && at + StrLen(needle) > best)
+            best := at + StrLen(needle)
+    }
+    return best ? StrLen(hay) - best + 1 : -1
 }
 
 ; ── the key ───────────────────────────────────────────────────────────────────
@@ -307,62 +397,29 @@ DoNextFu() {
     }
 
     hay := NFU_Norm(text)
-    r   := NFU_LastGroup(m, hay, cfg)
+    d   := NFU_Decide(m, hay, cfg)
     LOGI("nextfu", "OCR returned " StrLen(text) " chars; last follow-up found in"
-                 . " the chat: " (r.group ? "f" r.group : "none"))
+                 . " the chat: " (d.last ? "f" d.last : "none"))
     LOGV("nextfu", "normalised chat text: " SubStr(hay, 1, 400))
 
-    ; Starting the sequence is the one move that needs corroboration. Once a
-    ; follow-up is on screen the thread speaks for itself; before that, the mass
-    ; being visible is the only thing separating "not started yet" from "cannot
-    ; see it from here". Refuse rather than guess — the numbered f1 key is right
-    ; there when you know better than MMA does.
-    if (r.group = 0) {
-        seen := NFU_MassPresence(m, hay, cfg)
-        if (seen != "seen") {
-            LOG_Bail("nextfu", "no follow-up in this chat AND the mass is " seen
-                             . " — refusing to send f1, because that would either"
-                             . " repeat a follow-up scrolled out of view or open on"
-                             . " a fan who was never sent the mass")
-            SoundBeep(300, 250)
-            _MassToast(seen = "absent"
-                ? "No follow-up here, and the mass is not on screen either."
-                  . "`nScroll to it, or send f1 by hand if this chat is right."
-                : "This model has no mass text stored, so there is nothing to"
-                  . " check f1 against.`nSend it by hand.")
-            return
-        }
-    }
-
-    next := NFU_NextWithContent(m, r.group)
-    if !next {
-        LOG_Bail("nextfu", r.group
-            ? "f" r.group " is already in this chat and is the LAST follow-up this"
-            . " mass has — nothing sent, rather than re-sending it"
-            : "this mass has no follow-ups at all — nothing sent")
-        ; The end of the line — either the last follow-up this mass HAS is already
-        ; in the chat, or the mass has none at all. Wrapping back to f1 would
-        ; re-send a message this fan has already had, which is worse than doing
-        ; nothing. Say which of the two it is, or the beep is just a mystery.
+    if !d.send {
+        LOG_Bail("nextfu", d.why)
         SoundBeep(300, 250)
-        _MassToast(r.group
-            ? "f" r.group " is the last follow-up this mass has,"
-              . " and it is already in this chat.`nNothing sent."
-            : "This mass has no follow-ups to send.`nNothing sent.")
+        _MassToast(d.tip)
         return
     }
 
     handlers := Map(1, DoFu1, 2, DoFu2, 3, DoFu3)
-    LOGI("nextfu", "decision: last seen " (r.group ? "f" r.group : "none")
-                 . " → sending f" next
-                 . ((next > r.group + 1) ? "  (skipped f" (r.group + 1)
-                                         . " — this mass has none)" : ""))
+    LOGI("nextfu", "decision: last seen " (d.last ? "f" d.last : "none")
+                 . " → sending f" d.send
+                 . ((d.send > d.last + 1) ? "  (skipped f" (d.last + 1)
+                                          . " — this mass has none)" : ""))
     ; Name the gap when there is one, so skipping f2 on a mass that has no f2
     ; reads as a decision rather than as the key losing count.
-    _MassToast((r.group ? "Last seen: f" r.group : "No follow-up in this chat")
-             . "  →  sending f" next
-             . ((next > r.group + 1) ? "   (this mass has no f" (r.group + 1) ")" : ""))
-    handlers[next]()
+    _MassToast((d.last ? "Last seen: f" d.last : "No follow-up in this chat")
+             . "  →  sending f" d.send
+             . ((d.send > d.last + 1) ? "   (this mass has no f" (d.last + 1) ")" : ""))
+    handlers[d.send]()
 }
 
 _NextFuFail(msg) {

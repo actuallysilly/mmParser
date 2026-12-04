@@ -263,5 +263,21 @@ n := NFU_Needles(M.fu1, CFG)
 Ck("needles are the tuned length", StrLen(n[1]), CFG.needleLen)
 Ck("needles differ", n[1] != n[2] && n[2] != n[3], 1)
 
+; ── the decision (2026-12-04, from the replay of real chats) ──────────────────
+SH := {mass: "titty = pretty?", fu1: "mommy noe has the cutest perkiest titties in the world",
+       fu1_5: "", fu1_7: "", fu2: "you do realize im going to ruin you for everyone else",
+       fu2_5: "", fu2_7: "", fu3: "", fu3_5: "", fu3_7: ""}
+Ck("a short mass is still recognised whole",
+   NFU_MassPresence(SH, NFU_Norm("chun li or black cat? titty = pretty?"), CFG), "seen")
+Ck("... so f1 goes", NFU_Decide(SH, NFU_Norm("titty = pretty?"), CFG).send, 1)
+Ck("off-script after the mass -> nothing",
+   NFU_Decide(SH, NFU_Norm("titty = pretty? haha i bet you say that to every girl"
+                         . " who sends you pictures this late"), CFG).send, 0)
+Ck("a word or two after it is fine",
+   NFU_Decide(SH, NFU_Norm("titty = pretty? lmao"), CFG).send, 1)
+Ck("once f1 is out, the next one goes whatever you wrote",
+   NFU_Decide(SH, NFU_Norm("titty = pretty? lots of my own words in here now"
+                         . " mommy noe has the cutest perkiest titties in the world"), CFG).send, 2)
+
 Out(pass " passed, " fail " failed")
 ExitApp(fail ? 1 : 0)
