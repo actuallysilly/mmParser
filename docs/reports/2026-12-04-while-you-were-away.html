@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While you were away</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;600;800&display=swap">
+<style>
+/* VOICE: a friend's handover after a long build day: warm, exact, proud of the numbers.
+   IDEA: MMA's own toy, the revolver drum, is the cover; the rest reads like a shift ledger.
+   PICTURE: a playable 3D drum of every feature (prev / current / next, curved).
+   COLOUR and TYPE: MMA charcoal, hot pink accent, gold support; DM Serif Display italic + Manrope.
+   LAYOUT: drum and headline share the first screen; then ledger, database, designs, bring-over. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3f1,#141317);--card:light-dark(#fff,#1d1b21);--ink:light-dark(#1b1820,#efe9ef);--mute:light-dark(#625b66,#a79fab);--line:light-dark(#e3dce1,#2e2a33);--pink:light-dark(#d81e6a,#ff5fa2);--gold:light-dark(#a06c00,#e8b64c);--drum:#16141a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(34px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+h2{font:400 clamp(26px,3vw,34px)/1.1 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+.scroll{display:flex;gap:18px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 0}
+.scroll a:hover,.scroll a:focus-visible{color:var(--pink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+.stats b{display:block;font:400 34px/1 "DM Serif Display",serif;color:var(--pink)}
+.stats span{font-size:13px;color:var(--mute)}
+/* the drum */
+.machine{background:var(--drum);border-radius:22px;padding:22px 22px 16px;box-shadow:0 30px 60px -30px #000a,inset 0 1px 0 #ffffff14;color:#efe9ef}
+.drum{position:relative;height:216px;perspective:700px;overflow:hidden;border-radius:14px;background:linear-gradient(#0d0c10,#1f1c24 50%,#0d0c10);cursor:pointer;outline:none}
+.drum:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:64px;z-index:2;pointer-events:none}
+.drum::before{top:0;background:linear-gradient(#0d0c10,#0d0c1000)}
+.drum::after{bottom:0;background:linear-gradient(#0d0c1000,#0d0c10)}
+.win{position:absolute;left:10px;right:10px;top:78px;height:60px;border-top:1px solid #e8b64c88;border-bottom:1px solid #e8b64c88;z-index:3;pointer-events:none}
+.cyl{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;left:0;right:0;top:78px;height:60px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font:italic 400 30px/1 "DM Serif Display",Georgia,serif;white-space:nowrap}
+.face.on{color:#ff7cb4}
+.readout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end;margin-top:14px;min-height:52px}
+.readout .what{font-size:15px}
+.readout .key{font-weight:800;color:#e8b64c;white-space:nowrap;font-size:15px}
+.ctrls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #ffffff26;background:#2a2630;color:#efe9ef;cursor:pointer}
+button.go{background:#ff5fa2;border-color:#ff5fa2;color:#1b0b13}
+button:focus-visible{outline:3px solid #e8b64c;outline-offset:2px}
+.hint{font-size:13px;color:#a79fab;margin-top:10px}
+/* ledger */
+.ledger{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px}
+.item .use{font-weight:700;color:var(--pink);white-space:nowrap}
+.item .proof{font-size:14px;color:var(--mute);margin:8px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.t-ok{background:light-dark(#e6f4ea,#173222);color:light-dark(#1d6b37,#7fd39b)}
+.t-live{background:light-dark(#fff1d6,#3a2c0e);color:var(--gold)}
+/* figure */
+figure{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:none}
+/* designs */
+.designs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.mock{background:#1e1e1e;color:#ddd;border-radius:10px;padding:12px;font:13px/1.45 "Segoe UI",system-ui,sans-serif;border:1px solid #333}
+.mock .in{background:#2b2b2b;border:1px solid #4a4a4a;border-radius:6px;padding:8px 10px;color:#fff}
+.mock .row{display:flex;gap:10px;padding:6px 8px;border-radius:5px}
+.mock .row.sel{background:#3a2a33}
+.mock .k{color:#ff7cb4;font-weight:600;flex:none;width:72px}
+.mock .n{color:#9a9a9a;margin-left:auto;flex:none}
+.q{font-size:14px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+code{font-size:.92em;background:light-dark(#efe7ec,#26222b);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+ol li{margin-bottom:8px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.face{font-size:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.cyl{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Sections">
+  <a href="#built">What's new</a><a href="#numbers">Proof</a><a href="#db">mma.db</a><a href="#designs">Needs your verdict</a><a href="#windows">Python windows?</a><a href="#bring">Bring it over</a>
+</nav>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>Nine things built while you were away. Nothing pushed.</h1>
+    <p>Every item on your list is done, skipped as you said, or drawn up below for you to decide. All of it is in the work copy (<code>MMA-work</code>, branch <code>python-port-work</code>). Your running MMA hasn't been touched.</p>
+    <p class="mute">The drum on the right is <code>__revolver</code>, the toy menu, playable here exactly as it spins in MMA. Click it or press Space.</p>
+    <div class="stats">
+      <div><b>95%</b><span>Next follow-up agreed with you<br>on 60 real sends, 0 wrong</span></div>
+      <div><b>7 / 7</b><span>of your messages found by Unsend<br>on your 3441×1381 window</span></div>
+      <div><b>289</b><span>PPV captions saved<br>to mma.db, searchable</span></div>
+    </div>
+  </div>
+  <div class="machine" aria-label="The feature revolver">
+    <div class="drum" id="drum" tabindex="0" role="listbox" aria-label="Every MMA feature. Space spins, arrows turn.">
+      <div class="cyl" id="cyl"></div><div class="win"></div>
+    </div>
+    <div class="readout"><div class="what" id="what"></div><div class="key" id="key"></div></div>
+    <div class="ctrls"><button class="go" id="spin">Spin</button><button id="up" aria-label="Previous feature">▲</button><button id="down" aria-label="Next feature">▼</button></div>
+    <div class="hint">In MMA: type <b>__revolver</b>. Enter runs the feature it lands on. Esc closes.</div>
+  </div>
+</div></header>
+
+<section class="band" id="built"><div class="wrap">
+  <h2>What's new</h2>
+  <p class="mute">Green = built and tested offline. Gold = built, and its first live run on your screen is the real test.</p>
+  <div class="ledger" id="ledger"></div>
+</div></section>
+
+<section class="band" id="numbers"><div class="wrap">
+  <h2>How Next follow-up was proven</h2>
+  <p>You said "do it", and "make it reliable, if it's unsure it does nothing". So I replayed your real chats from <code>D:\FanData</code> through the key's actual decision code. For every follow-up you sent from a mass MMA knows (254 masses: today's and the archive), it saw what was on your screen just before, and I checked whether it would have sent what you sent.</p>
+  <table class="stack">
+    <thead><tr><th>Result</th><th>Sends</th><th>Share</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Agrees with you</td><td>57</td><td>95.0%</td><td>Sends exactly the follow-up you sent</td></tr>
+      <tr><td>Refuses</td><td>3</td><td>5.0%</td><td>Sends nothing and tells you why: you'd written your own lines after the mass</td></tr>
+      <tr><td>Sends the wrong one</td><td>0</td><td>0%</td><td>The one it had is now a refusal (rule below)</td></tr>
+      <tr><td class="mute">Not countable</td><td class="mute">13</td><td></td><td class="mute">The fan file starts after the mass, so your screen at the time can't be rebuilt</td></tr>
+    </tbody>
+  </table>
+  <p class="mute" style="margin-top:12px">Two fixes came out of the replay. A short mass such as "titty = pretty?" was too short to recognise, so f1 was refused on every chat it went to; it is now matched whole. And when you've typed your own lines after the mass with no follow-up out yet, you're off-script, so it refuses instead of guessing. Rerun it any time: <code>python tools/test/nextfu_replay.py</code>.</p>
+</div></section>
+
+<section class="band" id="db"><div class="wrap">
+  <h2>mma.db: what's in it, and what could move in</h2>
+  <p>One SQLite file at <code>userdata\data\mma.db</code>. Today it holds sales and every PPV you send; the chat reader writes both as it reads. The dashed tables are a proposal, not built: things that live in separate files now and would gain from being joined.</p>
+  <figure>
+    <svg viewBox="0 0 980 520" role="img" aria-label="mma.db tables: accounts and fans at the centre; sales, ppv captions and ppv sends reference them; the chat reader writes sales and PPVs, __sales and the PPV picker read them; dashed future tables for messages, masses, notes and usage.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="Manrope,sans-serif" font-size="12" fill="currentColor">
+        <!-- writers -->
+        <g><rect x="10" y="70" width="150" height="56" rx="10" fill="none" stroke="currentColor" opacity=".5"/><text x="85" y="94" text-anchor="middle" font-weight="700">chat reader</text><text x="85" y="112" text-anchor="middle" opacity=".7">purchase popup</text></g>
+        <g><rect x="10" y="220" width="150" height="56" rx="10" fill="none" stroke="currentColor" opacity=".5"/><text x="85" y="244" text-anchor="middle" font-weight="700">chat reader</text><text x="85" y="262" text-anchor="middle" opacity=".7">priced messages</text></g>
+        <g><rect x="10" y="360" width="150" height="56" rx="10" fill="none" stroke="currentColor" opacity=".5"/><text x="85" y="384" text-anchor="middle" font-weight="700">one-time import</text><text x="85" y="402" text-anchor="middle" opacity=".7">old log + FanData</text></g>
+        <!-- tables -->
+        <g><rect x="240" y="60" width="190" height="104" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="256" y="82" font-weight="800">sales</text><text x="256" y="102" opacity=".75">when · amount (exact cents)</text><text x="256" y="120" opacity=".75">account · fan · name read</text><text x="256" y="138" opacity=".75">source: popup | log</text><text x="256" y="156" opacity=".55">1,131 rows from your log</text></g>
+        <g><rect x="240" y="205" width="190" height="104" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="256" y="227" font-weight="800">ppv_captions</text><text x="256" y="247" opacity=".75">text · account · saved?</text><text x="256" y="265" opacity=".75">first / last sent</text><text x="256" y="283" opacity=".75">+ word index (search)</text><text x="256" y="301" opacity=".55">289 captions so far</text></g>
+        <g><rect x="240" y="350" width="190" height="86" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="256" y="372" font-weight="800">ppv_sends</text><text x="256" y="392" opacity=".75">caption · fan · price</text><text x="256" y="410" opacity=".75">paid? · sent at · by whom</text></g>
+        <g><rect x="520" y="130" width="160" height="70" rx="10" fill="none" stroke="var(--pink)" stroke-width="2"/><text x="536" y="152" font-weight="800">accounts</text><text x="536" y="172" opacity=".75">CIN, HaIL, AW…</text><text x="536" y="190" opacity=".75">by name, never avatar</text></g>
+        <g><rect x="520" y="270" width="160" height="70" rx="10" fill="none" stroke="var(--pink)" stroke-width="2"/><text x="536" y="292" font-weight="800">fans</text><text x="536" y="312" opacity=".75">account + @handle</text><text x="536" y="330" opacity=".75">last name seen</text></g>
+        <g><rect x="520" y="400" width="160" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="536" y="422" font-weight="800">shifts</text><text x="536" y="442" opacity=".75">start · end · chatter</text></g>
+        <!-- readers -->
+        <g><rect x="790" y="70" width="180" height="56" rx="10" fill="none" stroke="var(--gold)" stroke-width="1.5"/><text x="880" y="94" text-anchor="middle" font-weight="700">__sales</text><text x="880" y="112" text-anchor="middle" opacity=".7">shift total, MPPV aside</text></g>
+        <g><rect x="790" y="220" width="180" height="56" rx="10" fill="none" stroke="var(--gold)" stroke-width="1.5"/><text x="880" y="244" text-anchor="middle" font-weight="700">PPV picker</text><text x="880" y="262" text-anchor="middle" opacity=".7">search · his words</text></g>
+        <!-- arrows: writers -> tables -->
+        <g stroke="currentColor" fill="none" stroke-width="1.3" marker-end="url(#ar)" opacity=".8">
+          <path d="M160 98H236"/><path d="M160 248H236"/><path d="M160 252Q200 300 236 380"/><path d="M160 380Q200 260 236 120"/><path d="M160 395Q200 330 236 270"/>
+          <path d="M430 110Q480 110 516 160"/><path d="M430 130Q480 220 516 300"/><path d="M430 240Q480 220 516 180"/><path d="M430 400Q480 360 516 320"/><path d="M430 380H470V230H430" marker-end="url(#ar)"/>
+        </g>
+        <g stroke="var(--gold)" fill="none" stroke-width="1.5" marker-end="url(#ar)"><path d="M430 92H786"/><path d="M430 250H786"/></g>
+        <text x="186" y="90" text-anchor="middle" opacity=".7">writes</text>
+        <text x="610" y="84" text-anchor="middle" opacity=".7">reads</text>
+        <!-- future -->
+        <g stroke-dasharray="5 5" fill="none" stroke="currentColor" opacity=".55"><rect x="740" y="330" width="230" height="170" rx="10"/></g>
+        <text x="756" y="354" font-weight="800" opacity=".75">later, if you want</text>
+        <text x="756" y="378" opacity=".65">messages (FanData chats today)</text>
+        <text x="756" y="400" opacity=".65">masses + who got which</text>
+        <text x="756" y="422" opacity=".65">notes (AutoNote)</text>
+        <text x="756" y="444" opacity=".65">usage (which keys you press)</text>
+        <text x="756" y="466" opacity=".65">typed (typelog)</text>
+        <path d="M736 400H684" stroke="currentColor" stroke-dasharray="5 5" opacity=".55" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+    <figcaption>Pink = the two tables everything else hangs on: an account by name and a fan by @handle, the same identity the fan recorder uses. Gold = what reads the database today. Amounts are stored as exact text ("75.00") so a total never drifts by a cent.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="designs"><div class="wrap">
+  <h2>Needs your verdict before I build</h2>
+  <p>These change a window or click inside Infloww, so by our rule they're designs first. The code under each is ready; only the screen part waits for you.</p>
+  <div class="designs">
+    <div class="item">
+      <h3>In-place hotstring search</h3>
+      <p class="mute">"The same as in the hotstring window, just smaller and in place." A one-line box at the text cursor: type to filter all ~117 messages, Enter types the picked one where you were.</p>
+      <div class="mock" aria-label="Mock-up of the in-place hotstring search">
+        <div class="in">edg|</div>
+        <div class="row sel"><span class="k">..edge1</span><span>why r u scared of edging?</span><span class="n">CIN</span></div>
+        <div class="row"><span class="k">..edge2</span><span>losers cum, legends edge right?</span><span class="n">CIN</span></div>
+        <div class="row"><span class="k">..tease</span><span>i want you to edge for me rn…</span><span class="n">all</span></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:6px 0 0">Sample rows, not your messages.</p>
+      <p class="q"><b>Decide:</b> open with a key or a typed trigger (e.g. <code>;;</code>)? Show 3 rows or 6?</p>
+    </div>
+    <div class="item">
+      <h3>PPV picker: a search box, and your customs</h3>
+      <p class="mute">"I write good PPVs but never save them." Every PPV you send is now saved (289 so far). The picker today hides captions you've sent to only one fan, which are exactly your customs. Proposal: a search line on top, and customs shown under the scripts.</p>
+      <div class="mock" aria-label="Mock-up of the PPV picker with search">
+        <div class="in">shower|</div>
+        <div class="row sel"><span class="k">$33 · 2/3</span><span>steam on the glass and nothing on me…</span></div>
+        <div class="row"><span class="k">custom</span><span>you asked for the shower one so here…</span><span class="n">Nov 30</span></div>
+        <div class="row"><span class="k">custom</span><span>soap, slow, and thinking of u</span><span class="n">Nov 28</span></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:6px 0 0">Sample captions, made up for the mock-up.</p>
+      <p class="q"><b>Decide:</b> should a custom you reuse twice become a saved script on its own, or only when you press "keep"?</p>
+    </div>
+    <div class="item">
+      <h3>Big sales: open as a new tab</h3>
+      <p class="mute">"Open any sale over X as a new tab… default_min 88." <code>__sales</code> already lists who spent $88+ this shift. Opening the tab means clicking inside Infloww (the notification, then "Open in new tab"), which I won't do without watching it work on your screen once.</p>
+      <div class="mock" aria-label="Mock-up of the sales readout">
+        <div>Shift 22:00–06:00 · <b>$1,258.70</b> (16 sales)</div>
+        <div style="color:#9a9a9a">MPPV set aside: $75.00 (3)</div>
+        <div style="margin-top:6px">Thank: <span style="color:#ff7cb4">Chris $130</span> · <span style="color:#ff7cb4">Remy $99</span></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin:6px 0 0">A sample readout, laid out like the real one.</p>
+      <p class="q"><b>Decide:</b> click each name to open his tab, or open them all at once at shift end?</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="windows"><div class="wrap">
+  <h2>"For what I'm getting, Python windows have no benefits?"</h2>
+  <p>Right. For a window you look at and click, a Python copy of an AHK window gains you nothing you'd notice. So, as the outline said, they stay AHK. Python earns its place only where the work behind the window is Python already: reading the screen, the AI, the database. That's why the stats overlay and reply timers move (their numbers come from the Python reader), and why the hotstring manager and archive browser are copied 1:1 only as part of the port, never redesigned.</p>
+  <p class="mute">The revolver is Python because it draws a real curved drum (Pillow); an AHK window can't do the 3D curve. It's a toy, and its own window, so nothing else changed shape.</p>
+</div></section>
+
+<section class="band" id="bring"><div class="wrap">
+  <h2>Bring it over</h2>
+  <ol>
+    <li>Merge <code>python-port-work</code> into <code>python-port</code> when you're off shift, then restart MMA. Nothing is pushed anywhere.</li>
+    <li>Your profile's <code>shortcuts.ini</code> isn't in git, so add these lines to it (they're already in the default): <code>__sales = util.sales</code>, <code>__revolver = gui.revolver</code>, <code>__scriptrec = gui.scriptRecord</code>, <code>__dig = tool:archeologist</code>.</li>
+    <li>First live checks, in this order:
+      <ul>
+        <li><code>python src\services\automation\automation.py --unsend --dry-run</code> with a chat open: it walks the whole unsend and cancels at the last click.</li>
+        <li>Search <code>!mm</code> in Discord, then <code>python src\services\archeologist\archeologist.pyw --probe</code>: it reads one screen and touches nothing.</li>
+        <li><code>__sales</code> during a shift.</li>
+      </ul></li>
+  </ol>
+  <table class="stack" style="margin-top:18px">
+    <thead><tr><th>Your call</th><th>What happened</th></tr></thead>
+    <tbody>
+      <tr><td>Ramp mode</td><td>Skipped, as you said.</td></tr>
+      <tr><td>Keyboard movement</td><td>Abandoned. The nav keys you already use stay as they are.</td></tr>
+      <tr><td>Autoword</td><td>Kept, untouched.</td></tr>
+      <tr><td>The first 3 categories</td><td>Unsend rebuilt on the Screen Map; sales, PPVs and profiles fed from one database.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<script>
+{
+const F=[["Next follow-up","reads the chat, sends the right next one","your send key"],["Auto anti-CC","a random 199.xx instead of 200","_200"],["Shift sales","your shift so far, MPPV aside, who to thank","__sales"],["PPV picker","captions that sold, best first","Ctrl+Win+P"],["Suggest","the AI drafts your next sexting line","util.suggest"],["Freestyle reword","a caption in his own words","util.reword"],["Fix grammar","casual, without the typos","util.fixGrammarCasual"],["Lore","who is he? read his whole chat","__lore"],["Fan Viewer","every fan: chats, spend, notes","util.shiftViewer"],["TestFlow","the AI training lab","util.testFlow"],["Arena","AI fan against her AI","util.arena"],["Live Trainer","grade the AI on real chats","util.liveTrainer"],["OCR to clipboard","drag a box, the text is copied","gui.ocrClip"],["Add hotstring (OCR)","a good message from the screen, kept","gui.ocrGrab"],["Clipboard history","your last copies, at the mouse","gui.clipboard"],["Actions menu","everything MMA can do, ranked by use","__menu"],["Hotstrings menu","pinned and recent messages","gui.hotstringMenu"],["Idea inbox","one line, saved for later","__idea"],["Profiles","whose keys, whose models","__profile"],["Stats overlay","sales and the PPV/fans ratio","..dostats"],["Reply timers","how long each fan has waited","gui.toggleReplyBox"],["Timer","a countdown that beeps","gui.timer"],["Unsend last","take back the last send","Ctrl+Win+U"],["Sales tally","the Purchases page, totalled","automation.countSales"],["MM Archeologist","every !mm mass out of Discord's search","__dig"],["Scripts","record your clicks, replay them by name","__scriptrec"],["Debug Suite","what just went wrong?","gui.debugSuite"],["Help","what every key does","gui.help"],["Purchase sound","rings the moment a fan buys","always on"],["Unread ping","beeps when X fans are waiting","always on"],["Triple parse","three !mm masses in one paste","Parse"],["Mass archive","every mass you ever loaded","main window"],["Click wall","no stray clicks mid-send","always on"]];
+const N=F.length,STEP=360/N,R=Math.round(30/Math.tan(Math.PI/N));
+const cyl=document.getElementById('cyl'),what=document.getElementById('what'),key=document.getElementById('key'),drum=document.getElementById('drum');
+cyl.innerHTML=F.map((f,i)=>'<div class="face" data-i="'+i+'"></div>').join('');
+const faces=[...cyl.children];faces.forEach((el,i)=>{el.textContent=F[i][0];el.style.transform='rotateX('+(-i*STEP)+'deg) translateZ('+R+'px)'});
+cyl.style.transform='translateZ('+(-R)+'px) rotateX(0deg)';
+let ang=0,busy=false;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function idx(){return((Math.round(ang/STEP)%N)+N)%N}
+function paint(){cyl.style.transform='translateZ('+(-R)+'px) rotateX('+ang+'deg)';const k=idx();faces.forEach((el,i)=>{const d=Math.min(Math.abs(i-k),N-Math.abs(i-k));el.classList.toggle('on',i===k);el.style.opacity=d===0?1:d===1?.55:d===2?.18:0});}
+function show(){const f=F[idx()];what.textContent=f[1];key.textContent=f[2];drum.setAttribute('aria-activedescendant','');drum.setAttribute('aria-label',f[0]+': '+f[1]+'. Key: '+f[2])}
+function go(to,ms){if(busy)return;if(still||!ms){ang=to;paint();show();return}busy=true;const from=ang,t0=performance.now();
+  function tick(t){const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,4);ang=from+(to-from)*e;paint();if(p<1)requestAnimationFrame(tick);else{busy=false;show()}}
+  what.textContent='';key.textContent='';requestAnimationFrame(tick)}
+function spin(){const land=Math.floor(Math.random()*N);const cur=Math.round(ang/STEP);let tgt=cur+2*N+((land-((cur%N)+N)%N)+N)%N;go(tgt*STEP,2400)}
+function step(d){go((Math.round(ang/STEP)+d)*STEP,220)}
+document.getElementById('spin').addEventListener('click',spin);
+document.getElementById('up').addEventListener('click',()=>step(-1));
+document.getElementById('down').addEventListener('click',()=>step(1));
+drum.addEventListener('click',spin);
+drum.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();spin()}else if(e.key==='ArrowUp'){e.preventDefault();step(-1)}else if(e.key==='ArrowDown'){e.preventDefault();step(1)}});
+drum.addEventListener('wheel',e=>{e.preventDefault();step(e.deltaY>0?1:-1)},{passive:false});
+paint();show();if(!still)setTimeout(spin,400);
+
+const L=[
+ ["Next follow-up, proven","your send key","ok","Reads your chat, sends the right next follow-up, refuses when unsure. Short masses recognised; off-script = nothing sent.","95% agree, 0 wrong on 60 real sends (above). 52 unit checks."],
+ ["Unsend last, fixed","Ctrl+Win+U","live","It refused every window that wasn't 1920×1032, which is all of yours. Now the Screen Map measures your window at any size. If it's unsure, nothing is clicked and a small note says why.","Finds 7 of 7 of your messages and the right last run on your real 3441×1381 captures; a popup open = refuses. Also fixed: the key died under a non-Latin keyboard layout."],
+ ["Shift sales","__sales","ok","Your shift so far from every purchase popup, MPPV amounts set aside per model, and who spent $88+ (to thank).","Your log imported: 1,131 sales. Today 08:00–13:00: 16 sales, $1,258.70."],
+ ["Auto anti-CC","_200","ok","Type _200 and a random amount between 199.00 and 200.00 is typed instead (whole cents, so the edges aren't favoured). __acc and its key still work too.","In your hotstrings (general.ahk), next to __acc."],
+ ["Every PPV saved","automatic","ok","Each priced message the reader sees goes into mma.db with price, paid and fan. Search by word, or let his own words pick (keyword extraction, no AI needed).","289 captions from your fan files; on real chats, his words found the captions that used them."],
+ ["MM Archeologist","__dig","live","Search !mm in Discord, type __dig. It reads every result card, page after page, and saves each mass once: a list, and one paste for MMA's parser. __dig again stops it.","12 checks on your screenshot: wrapped lines joined, blank lines kept, bot cards skipped, nothing saved half-read."],
+ ["Scripting tool","__scriptrec","ok","Scripts are steps by name (click composer, type ..rem1, key Enter), placed by the Screen Map so they survive a resize. Record by clicking; run with a shortcut: ..dorem = script:remind.","16 checks: parsing, positions, record then play back to the same pixel."],
+ ["Profiles remember models","__profile","ok","Switching profile now swaps the whole config too: model names, MPPV prices, AI settings. The menu shows which models each profile brings back.","9 checks on temp folders: switch away and back, nothing lost."],
+ ["The revolver","__revolver","ok","The toy menu: a curved drum of all 33 features, prev / current / next. Spin it, Enter runs what it lands on.","Shows your real keys from your profile. Playable at the top of this page."]
+];
+document.getElementById('ledger').innerHTML=L.map(r=>'<div class="item"><h3>'+r[0]+' <span class="tag '+(r[2]==='ok'?'t-ok">tested':'t-live">needs a live run')+'</span></h3><p><span class="use">'+r[1]+'</span>: '+r[3]+'</p><p class="proof">'+r[4]+'</p></div>').join('');
+}
+</script>
+</body>
+</html>

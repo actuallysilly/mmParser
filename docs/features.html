@@ -75,7 +75,7 @@ tr.hide{display:none}
 
 <section class="band sec"><div class="wrap">
   <h2>Unsolved: ask first, do not build</h2>
-  <p><b>Ramp mode.</b> Four failed designs. Before anyone touches it again: "Silly, teach me how you actually chat." The analysis (327 lines) is in git history as <code>docs/proposals/ramp.md</code>.</p>
+  <p><b>Ramp mode.</b> Skipped for now (Dec 4). Four failed designs. Before anyone touches it again: "Silly, teach me how you actually chat." The analysis (327 lines) is in git history as <code>docs/proposals/ramp.md</code>.</p>
   <h2 style="margin-top:18px">Removed, with notes kept on purpose</h2>
   <div class="note"><b>Branch builder</b> (removed 2026-11-28), in your words: <i>"There was a GUI feature named Branch builder that got discontinued for not working, the idea was to build branches in a gui, this idea could be revisited sometime."</i></div>
   <div class="note"><b>WebView windows</b> (removed 2026-12-04): the Edge-drawn main window, Settings, hotkey editor, Activity chart and Chat simulator, plus the Python hub that showed the same pages. <i>"forget every webview page, all trash."</i> The Activity chart and Chat simulator only ever existed as WebView pages, so their keys now show a tooltip until a new design is approved.</div>
@@ -105,13 +105,13 @@ const F=[
 ["send","Model select and lock","pick / cycle / lock the active model","half","i dont use this because the hotkey is too complicated","Rework: one easy way to say \"this is the model\" that you'll actually use.","AHK"],
 ["send","Discord Ctrl+click import","Ctrl+click a mass in Discord","core","","Keep. Its header OCR moves to the Python reader.","AHK + Python"],
 ["send","Branches and Variants","::name lines in a mass","works","this will be replaced with ai, ive never used it","Park. Leave as is until the AI agent replaces it.","AHK"],
-["send","Next follow-up (reads the chat)","one key sends the right next follow-up","unproven","make it reliable, if its unsure it does nothing and sends a tooltip","Built through Screen Map Nov 29, \"unsure = nothing + tooltip\" included. Needs to be seen live.","AHK + Python"],
+["send", "Next follow-up (reads the chat)", "one key sends the right next follow-up", "works", "make it reliable, if its unsure it does nothing and sends a tooltip", "Proven Dec 4 on your real chats: 95% agree, 0 wrong, 5% refuse (tools/test/nextfu_replay.py). Short masses fixed; off-script = nothing sent.", "AHK + Python"],
 ["send","Editable send","one-shot key: the next send waits for you to edit","half","there should be a button for sending editable … a hotkey","Built Nov 29 as a key; never pressed in week one. Rework so you remember it exists.","AHK"],
 ["send","Click wall","holds clicks on the chat list while sending","unproven","it works but is somewhat inconsistent","Moved onto Screen Map Nov 29. Needs a deliberate live test.","AHK + Python"],
-["send","Auto anti-CC","__acc, and the anti-CC key","half","TOP LEVEL FEATURE IMPORTANT … I NEED IT EVERY DAY","Built Nov 28. The key was never pressed in week one. Rework so it's where your hand already is.","AHK"],
-["send","MM Gatherer","in Discord: collect masses into a file","half","never tested we should test it","Test it with you, then fix what the test shows.","AHK + Python"],
-["send","Sales tally","totals the top chatter's shift from Purchases","half","its very imporant we develop this and it works","Rework into a number you can trust every shift.","Python"],
-["send","Unsend last","take back the last send","broken","doesnt work … part of the automation toolkit","Rebuild on Screen Map as the first piece of the Infloww automation toolkit.","Python"],
+["send", "Auto anti-CC", "_200, __acc, and the anti-CC key", "works", "TOP LEVEL FEATURE IMPORTANT … I NEED IT EVERY DAY", "Dec 4: type _200, as you asked. __acc and the key still work.", "AHK"],
+["send", "MM Archeologist", "__dig: every !mm mass out of Discord's search", "unproven", "never tested we should test it", "Built Dec 4 on Discord search (replaces the channel scroll). First live run: archeologist.pyw --probe.", "AHK + Python"],
+["send", "Sales tally", "totals the top chatter's shift from Purchases", "half", "its very imporant we develop this and it works", "Dec 4: __sales totals your shift from mma.db (every purchase popup, MPPV aside, $88+ to thank). Big sale → new tab waits for your design verdict.", "Python"],
+["send", "Unsend last", "take back the last send", "unproven", "doesnt work … part of the automation toolkit", "Rebuilt Dec 4 on Screen Map: any window size, unsure = nothing + a note. 7/7 on your captures. First live run: --unsend --dry-run.", "Python"],
 ["send","Branch builder","","gone","completely legacy and broken, remove it","Removed Nov 28. Note kept below.",""],
 ["send","Chat simulator","","gone","i need it to have multiple modes","Removed Dec 4 with the WebView pages. Its job goes to the Chat lab.",""],
 
@@ -125,16 +125,17 @@ const F=[
 ["type","OCR to clipboard","no window, straight to the clipboard","works","i need a quick OCR -> clipboard tool too that skips the gui!!!! FAST","Built Nov 28. Keep.","Python"],
 ["type","Clipboard history","your last copies, private","works","","Keep.","AHK"],
 ["type","Idea inbox","__idea","works","","Keep.","AHK"],
-["type","Profiles","__profile: whose keys","works","","Keep.","AHK + Python"],
+["type", "Profiles", "__profile: whose keys, whose models", "works", "", "Dec 4: a profile remembers the whole config, model names and MPPV prices included.", "AHK + Python"],
+["type", "Revolver", "__revolver: a slot machine of every feature", "works", "this is just a toy menu", "Built Dec 4. Enter runs what it lands on.", "Python"],
 ["type","Send + remember / Recover","get back a message you lost","broken","i think its broken","Find out what's broken, then fix or remove.","AHK"],
-["type","PPV picker","pick a PPV caption that sold","broken","broken, make it do something so i can decide if its broken","Rework so it visibly does something, then you decide.","AHK + Python"],
-["type","Autoword","next-word suggestions, Ctrl+Tab reword","half","whats wrong with it?","Explain what's wrong, then rework or retire.","Python"],
+["type", "PPV picker", "pick a PPV caption that sold", "broken", "broken, make it do something so i can decide if its broken", "Dec 4: every PPV you send is saved to mma.db (289 so far). Search box + your customs await your design verdict.", "AHK + Python"],
+["type", "Autoword", "next-word suggestions, Ctrl+Tab reword", "half", "whats wrong with it?", "Keep (Dec 4: \"i still want autoword\").", "Python"],
 ["type","Capitalizer","capital letter after Enter","works","deprecated, could be transformed into a little strtools lib","Park.","AHK"],
 ["type","General pitches","","gone","Hotstrings wearing hotkeys; could just be hotstrings","Done Nov 28: they are plain hotstrings now.",""],
 
-["nav","Navigation keys","focus top chat, unread, PPV …","broken","completely broken uses absolute positioning … design a keyboard movement workflow","Rework: a keyboard workflow on Screen Map positions.","AHK + Python"],
+["nav", "Navigation keys", "focus top chat, unread, PPV …", "broken", "completely broken uses absolute positioning … design a keyboard movement workflow", "Dec 4: keyboard movement abandoned. The nav keys you bound stay as they are.", "AHK + Python"],
 ["nav","AFK keep-alive","","half","infloww goes idle at 15 min … click round and do trivial actions … count unreads … if someone important answered","The old AFK click was removed Nov 28. Rebuild as described.","Python"],
-["nav","Recorded click sequences","recorder + composer","half","the idea is useful … we do need a scripting tool","Rework into a small scripting tool on Screen Map.","AHK + Python"],
+["nav", "Scripting tool", "__scriptrec records, script:<name> runs", "unproven", "the idea is useful … we do need a scripting tool", "Built Dec 4: steps by Screen Map region name, so a resize can't break them. Needs a live run.", "AHK + Python"],
 ["nav","Tab bars","dividers on the model strip","half","inconsistent and goofy … lots of resources … star a tab","Rework: cheap, steady, with starred tabs.","AHK"],
 ["nav","Timer","countdown, beep, repeat","half","underbaked!!!!","Never pressed in week one. Rework.","AHK"],
 ["nav","Payout calculator","main window ▸ Tools","half","underbaked!!!!","Rework.","AHK"],
