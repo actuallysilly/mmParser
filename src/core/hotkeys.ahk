@@ -408,6 +408,8 @@ HK_Def("gui.hotstringMenu",  "Hotstrings quick menu (pinned + recent)", ,   "gen
 HK_Def("gui.profile",        "Switch profile (whose keys; also __profile)", , "main_window.ahk")
 ; A slot-machine drum of every feature; lands on one, Enter runs it (ui/revolver.ahk).
 HK_Def("gui.revolver",       "Feature revolver (toy menu; also __revolver)", , "main_window.ahk")
+; Records your clicks on Infloww as a named-step script (sequences/scripts.ahk).
+HK_Def("gui.scriptRecord",   "Record a script (again = stop and save; also __scriptrec)", , "main_window.ahk")
 HK_Def("gui.idea",           "Write down an idea (one line; also __idea)", , "main_window.ahk")
 HK_Def("gui.debugSuite",     "Debug Suite (status, logs, screens, tests)", , "main_window.ahk")
 HK_Def("gui.ocrClip",        "OCR to clipboard (drag a box, text is copied)", , "main_window.ahk")

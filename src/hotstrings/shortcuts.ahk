@@ -1,6 +1,8 @@
 #Requires AutoHotkey v2.0
 ; tool: targets open through the Python runner.
 #Include "../core/runner.ahk"
+; script: targets run a named-step script.
+#Include "../sequences/scripts.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  shortcuts.ahk — type a trigger, run an MMA action.
 ; ───────────────────────────────────────────────────────────────────────────────
@@ -63,6 +65,7 @@
 ; opening Settings ▸ Debug to press a button.
 global SC_RUN_PREFIX := "run:"
 global SC_TOOL_PREFIX := "tool:"
+global SC_SCRIPT_PREFIX := "script:"   ; a script in userdata\config\scripts (sequences\scripts.ahk)
 
 ; Read the file, register every trigger. Called once at startup.
 ;
@@ -144,10 +147,11 @@ SHORTCUTS_Lines() {
 ; you rename an action, this file still says the old one — and the alternative to
 ; catching it now is a trigger that swallows your keystrokes and does nothing.
 SHORTCUTS_Register(trigger, target) {
-    global SC_RUN_PREFIX, SC_TOOL_PREFIX
+    global SC_RUN_PREFIX, SC_TOOL_PREFIX, SC_SCRIPT_PREFIX
 
     if (SubStr(target, 1, StrLen(SC_RUN_PREFIX)) != SC_RUN_PREFIX
-        && SubStr(target, 1, StrLen(SC_TOOL_PREFIX)) != SC_TOOL_PREFIX) {
+        && SubStr(target, 1, StrLen(SC_TOOL_PREFIX)) != SC_TOOL_PREFIX
+        && SubStr(target, 1, StrLen(SC_SCRIPT_PREFIX)) != SC_SCRIPT_PREFIX) {
         if !HK_META.Has(target) {
             LOGE("shortcut.read", "'" trigger "' names the action '" target "',"
                                 . " which is not in the registry — nothing is"
@@ -182,8 +186,12 @@ SHORTCUTS_Fire(target) {
 }
 
 _SC_Run(target) {
-    global SC_RUN_PREFIX, SC_TOOL_PREFIX, MMA_ROOT
+    global SC_RUN_PREFIX, SC_TOOL_PREFIX, SC_SCRIPT_PREFIX, MMA_ROOT
     USAGE_Note("typed", target)
+    if (SubStr(target, 1, StrLen(SC_SCRIPT_PREFIX)) = SC_SCRIPT_PREFIX) {
+        SCRIPT_Run(Trim(SubStr(target, StrLen(SC_SCRIPT_PREFIX) + 1)))
+        return
+    }
     if (SubStr(target, 1, StrLen(SC_RUN_PREFIX)) = SC_RUN_PREFIX) {
         _SC_Launch(Trim(SubStr(target, StrLen(SC_RUN_PREFIX) + 1)))
         return

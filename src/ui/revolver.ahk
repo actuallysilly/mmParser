@@ -4,7 +4,7 @@
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Opens services\revolver\revolver.pyw: a slot-machine drum of every feature.
 ;  It spins, lands on one, and Enter hands back its target ("util.sales",
-;  "tool:lore"), which is fired exactly like a typed shortcut (SHORTCUTS_Fire),
+;  "tool:lore"), which is fired exactly like a typed shortcut (_SC_Run, the typed-shortcut route),
 ;  so whatever it lands on runs through the same route as its own key.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
@@ -44,6 +44,6 @@ _RevolverPoll() {
     try FileDelete(_revOut)
     if (target != "") {
         LOGI("revolver", "landed on " target)
-        SHORTCUTS_Fire(target)
+        _SC_Run(target)
     }
 }

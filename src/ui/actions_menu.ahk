@@ -58,6 +58,7 @@ global _qaPins    := []      ; ids currently on the buttons, parallel to _qaBtns
 
 HK_Bind("gui.actions", ActionsToggle)
 HK_Bind("gui.revolver", RevolverOpen)
+HK_Bind("gui.scriptRecord", SCRIPT_RecordToggle)
 ; Silly, 2026-11-29: "a lot of the features got buried because I forgot the
 ; hotkey." The menu's own key is the first one forgotten, so it also opens from a
 ; typed trigger: __menu, in shortcuts.ini (hotstrings\shortcuts.ahk).
