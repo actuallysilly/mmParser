@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMA windows and gadgets: AHK or Python?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#5b524d,#b3a79f);--line:light-dark(#e8cfc6,#3a2f2a);--card:light-dark(#ffffff,#251c18);--teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#ff7aa3);--amber:light-dark(#8a5a00,#f0b54a);--tealbg:light-dark(#dff1f2,#123a3e);--clabg:light-dark(#f9dde6,#4a1a2a);--ambbg:light-dark(#fbeccd,#3d2c0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Libre Franklin",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,42px);max-width:26ch}
+h2{font-size:24px;margin-bottom:10px}
+p{margin:0 0 10px;max-width:78ch}
+.sub{color:var(--mute)}
+.sec{border-top:3px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td.n{font-weight:600;min-width:10em}
+td.n small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;display:inline-block}
+.ahk{background:var(--tealbg);color:var(--teal)}
+.py{background:var(--ambbg);color:var(--amber)}
+.split{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.win{font-weight:700;color:var(--teal)}
+.lose{color:var(--mute)}
+.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:6px;padding:14px 16px;margin:14px 0;max-width:84ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>Every MMA window and gadget: stay in AHK, or move to Python?</h1>
+  <p class="sub" style="margin-top:10px">Dec 4. You said I may copy an AHK window 1:1 into HTML and switch it to Python if needed. This page checks, window by window, whether that's worth doing. Short answer: for most of them it isn't. Four are worth considering, and the on-screen numbers belong with the Python that already reads them. Nothing here is built yet.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>What each side is good at</h2>
+  <div class="tw"><table>
+    <tr><th></th><th>AHK window (Win32)</th><th>Python window (1:1 HTML copy)</th><th>Python gadget (tkinter, like Ghost OCR)</th></tr>
+    <tr><td class="n">Opens</td><td class="win">Instantly, already running</td><td class="lose">A second or so cold: Edge starts first</td><td class="win">Fast once resident</td></tr>
+    <tr><td class="n">Memory</td><td class="win">Small</td><td class="lose">An Edge engine per window (often 100 MB+)</td><td class="win">Small</td></tr>
+    <tr><td class="n">Looks like the original</td><td class="win">It IS the original</td><td>Very close (same font, colours, layout); never pixel-identical</td><td>Overlays only, no controls</td></tr>
+    <tr><td class="n">Talks to hotkeys and sending</td><td class="win">Same process, direct</td><td class="lose">Separate process: every action is a message to AHK</td><td class="lose">Separate process</td></tr>
+    <tr><td class="n">Key capture (hotkey editor)</td><td class="win">Native</td><td class="lose">Workarounds: AHK's InputHook swallows keys first</td><td>n/a</td></tr>
+    <tr><td class="n">Big lists, search, sorting, charts</td><td class="lose">Possible, verbose, hand-placed pixels</td><td class="win">Easy and testable</td><td>n/a</td></tr>
+    <tr><td class="n">Logic tests</td><td class="lose">Hard: a window must open</td><td class="win">Logic tested with no window</td><td class="win">Same</td></tr>
+    <tr><td class="n">Click-through overlays</td><td class="win">Works (TransColor)</td><td class="lose">Poor fit</td><td class="win">Works (layered, click-through)</td></tr>
+  </table></div>
+  <div class="callout"><b>Rule I'd follow:</b> a window that pops up <i>during a send</i>, or edits keys, stays AHK. A window you sit in to browse lots of data can become a 1:1 Python copy, and only if that fixes a real problem. A gadget that shows numbers Python already reads moves into that Python process, so one process both reads and draws.</div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Windows</h2>
+  <div class="tw"><table>
+    <tr><th>Window</th><th class="num">AHK lines</th><th>Why AHK fits</th><th>What a Python copy would gain</th><th>Verdict</th></tr>
+    <tr><td class="n">Main window<small>iconic look</small></td><td class="num">~3,400</td><td>Holds the masses and the send state; opens instantly</td><td>Nothing for you</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Settings<small>8 tabs</small></td><td class="num">~2,300</td><td>Calibration drags and region pickers act on the screen; reads the main window's state</td><td>Search across settings</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Tools window</td><td class="num">~1,050</td><td>Starts and stops services directly</td><td>Little</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Hotkey editor<small>Settings tab + standalone</small></td><td class="num">~1,200</td><td>Captures keys natively</td><td>Nothing; capture gets harder</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Follow-up picker (alt FU)</td><td class="num">~900</td><td>Pops up mid-send; must be instant</td><td>Nothing</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Model picker</td><td class="num">~650</td><td>Same: mid-send</td><td>Nothing</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Actions menu, quick menu</td><td class="num">~800</td><td>A key press away; instant</td><td>Nothing</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">PPV picker, Suggest popup</td><td class="num">~500</td><td>Popups at the reply box; data already comes from Python</td><td>Little</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Payout calculator, Timer, Help</td><td class="num">~500</td><td>Small and simple</td><td>Little; they need a rework, not a move</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Hotstrings manager</td><td class="num">1,717</td><td>Works, and you like it</td><td>The biggest single window: list, search, six sorts, edits of your script files. The Python data side (<code>hsindex</code>, <code>hsdata</code>) is done and matches AHK exactly. Logic tests without a window.</td><td><span class="v py">candidate for a 1:1 copy</span></td></tr>
+    <tr><td class="n">Mass archive browser</td><td class="num">~730</td><td>Works</td><td>Browse and search past masses; the Python archive is done and tested</td><td><span class="v py">candidate for a 1:1 copy</span></td></tr>
+    <tr><td class="n">Debug panel<small>Settings ▸ Debug</small></td><td class="num">~660</td><td>Runs tests and probes</td><td>The Debug Suite (Python) already does the same job better: one place instead of two</td><td><span class="v py">merge into Debug Suite</span></td></tr>
+    <tr><td class="n">Activity chart<small>removed Dec 4</small></td><td class="num">0</td><td>Charts are awkward in Win32</td><td>Charts are what HTML is good at</td><td><span class="v py">Python, new design first</span></td></tr>
+    <tr><td class="n">Chat simulator<small>removed Dec 4</small></td><td class="num">0</td><td>n/a</td><td>Becomes a mode of the Chat lab (TestFlow), which is Python already</td><td><span class="v py">Chat lab</span></td></tr>
+  </table></div>
+  <p class="sub" style="margin-top:8px">Line counts include each window's share of the shared files (for example <code>main_core.ahk</code>). The two "candidate" rows are only worth doing if you want something the AHK version can't give you easily, such as instant search over every hotstring. Otherwise they stay as they are.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Gadgets: bars, badges and overlays</h2>
+  <div class="tw"><table>
+    <tr><th>Gadget</th><th class="num">AHK lines</th><th>Reads the screen today with</th><th>Draws with</th><th>Verdict</th></tr>
+    <tr><td class="n">Tab bars<small>dividers on the model strip</small></td><td class="num">787</td><td>Its own AHK scan (slow, "lots of resources")</td><td>AHK overlay</td><td><span class="v split">read: Screen Map · draw: AHK</span></td></tr>
+    <tr><td class="n">Stats overlay<small>sales, PPV/fans ratio</small></td><td class="num">381</td><td>Its own AHK OCR of the Home window</td><td>AHK overlay</td><td><span class="v py">all Python</span></td></tr>
+    <tr><td class="n">Reply timers</td><td class="num">695</td><td>Its own AHK scan of the chat list</td><td>AHK overlay</td><td><span class="v py">all Python</span> (the chat reader already sees the list)</td></tr>
+    <tr><td class="n">Ghost OCR</td><td class="num">0</td><td>Python reader</td><td>Python (tkinter)</td><td><span class="v py">already Python</span></td></tr>
+    <tr><td class="n">Lock badge, Fansly badge</td><td class="num">~480</td><td>Model state from AHK</td><td>AHK</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Click wall</td><td class="num">509</td><td>Screen Map (since Nov 29)</td><td>AHK, during sends</td><td><span class="v ahk">stay AHK</span></td></tr>
+    <tr><td class="n">Corner picture, tooltips</td><td class="num">~440</td><td>n/a</td><td>AHK</td><td><span class="v ahk">stay AHK</span></td></tr>
+  </table></div>
+  <div class="callout"><b>Why stats and reply timers go wholly to Python:</b> their real work is reading the screen, and that's exactly what moves to Screen Map and the chat reader. If AHK still drew them, every number would cross from Python to AHK just to be painted. Drawing in the same Python process that already holds the number is one process instead of two. Ghost OCR proves the drawing works. Tab bars are the exception: they are strokes on the strip that follow your clicks, so AHK keeps drawing them and only their positions come from Screen Map.</div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>What I need from you</h2>
+  <ol>
+    <li><b>Hotstrings manager and archive browser:</b> leave them in AHK, or make a 1:1 Python copy? If you want a copy, I'll first make an HTML page you can put next to the real window, and we compare them before anything switches.</li>
+    <li><b>Debug panel into the Debug Suite:</b> yes or no? (That's a visible change, so it gets an HTML page first.)</li>
+    <li><b>Stats overlay and reply timers to Python:</b> they keep their current look and only change what draws them. Yes or no?</li>
+  </ol>
+</div></section>
+
+</body>
+</html>

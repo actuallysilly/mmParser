@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I imagine each half-built MMA feature</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#5b524d,#b3a79f);--line:light-dark(#e8cfc6,#3a2f2a);--card:light-dark(#ffffff,#251c18);--teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#ff7aa3);--amber:light-dark(#8a5a00,#f0b54a);--tealbg:light-dark(#dff1f2,#123a3e);--ambbg:light-dark(#fbeccd,#3d2c0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Libre Franklin",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4vw,42px);max-width:26ch}
+h2{font-size:24px;margin-bottom:4px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:78ch}
+.sub{color:var(--mute)}
+.sec{border-top:3px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+nav.toc a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3 span{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px;letter-spacing:0}
+.row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;font-size:14px;margin-top:6px}
+.row b{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.row.q b{color:var(--claret)}
+.row.d b{color:var(--teal)}
+.you{font-style:italic;color:var(--mute);font-size:14px;margin:2px 0 4px}
+.prio{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--ambbg);color:var(--amber);white-space:nowrap}
+.prio.top{background:var(--tealbg);color:var(--teal)}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>How I imagine each half-built feature, finished</h1>
+  <p class="sub" style="margin-top:10px">Dec 4. Every feature marked amber on the features list. For each: what it is today, how I picture it done, how you'd know it's done, and what I need to ask you. These are pictures to argue with, not plans to build. Anything you'd see on screen still gets an HTML design page first. The six features nobody pressed in week one are here too, because you said they all stay and all need reworking.</p>
+  <nav class="toc">
+    <a href="#send">Sending</a><a href="#find">Never forget a feature</a><a href="#type">Typing</a><a href="#move">Moving around Infloww</a><a href="#numbers">Shift numbers and alerts</a><a href="#memory">Fans and the Chat lab</a><a href="#system">MMA itself</a>
+  </nav>
+</div></section>
+
+<section class="band sec" id="send"><div class="wrap">
+  <h2>Sending</h2>
+  <div class="grid">
+    <div class="card"><h3>Next follow-up <span class="prio top">first</span></h3>
+      <p class="you">"make it reliable, if its unsure it does nothing and sends a tooltip"</p>
+      <div class="row"><b>Today</b><div>Built on Screen Map Nov 29, with "unsure = nothing + tooltip". Not yet seen live.</div></div>
+      <div class="row"><b>Imagined</b><div>One key. It reads the last messages in the open chat, matches them against your mass to see which follow-ups were already sent, and sends the next one. When it can't tell, it sends nothing and shows a tooltip saying what it saw ("last sent looks like f2, not sure").</div></div>
+      <div class="row d"><b>Done when</b><div>A week of shifts with zero wrong sends and the "unsure" count going down.</div></div>
+    </div>
+    <div class="card"><h3>Editable send</h3>
+      <p class="you">"there should be a button for sending editable … i only do it sometimes" → "a hotkey"</p>
+      <div class="row"><b>Today</b><div>A one-shot key (the next send waits for you to edit). Never pressed in week one.</div></div>
+      <div class="row"><b>Imagined</b><div>No separate key to remember: every send key gets an "edit" variant. Hold one extra modifier and the message is pasted but not sent, so you edit, then press Enter yourself.</div></div>
+      <div class="row q"><b>Ask</b><div>Which modifier is easy for you to add while pressing a send key?</div></div>
+    </div>
+    <div class="card"><h3>Auto anti-CC <span class="prio top">every day</span></h3>
+      <p class="you">"199-200 is a TOP LEVEL FEATURE … I NEED IT EVERY DAY"</p>
+      <div class="row"><b>Today</b><div><code>__acc</code> and a key, built Nov 28. The key was never pressed in week one, so either you use <code>__acc</code> or it isn't where your hand is.</div></div>
+      <div class="row"><b>Imagined</b><div>It happens without you asking, at the moment you'd have done it by hand, plus a key that's impossible to miss for the times you want it now.</div></div>
+      <div class="row q"><b>Ask</b><div>Show me once, live: when exactly do you use 199-200? That moment is the trigger.</div></div>
+    </div>
+    <div class="card"><h3>Click wall</h3>
+      <p class="you">"it works but is somewhat inconsistent"</p>
+      <div class="row"><b>Today</b><div>Moved onto Screen Map Nov 29 so its position is right at any window size. Not tested live.</div></div>
+      <div class="row"><b>Imagined</b><div>While a send runs, stray clicks on the chat list are held back, and a thin edge shows the wall is up. When the send ends, the wall drops.</div></div>
+      <div class="row d"><b>Done when</b><div>One test on purpose with you, then a week with no "I clicked another chat mid-send".</div></div>
+    </div>
+    <div class="card"><h3>Model select and lock</h3>
+      <p class="you">"i dont use this because the hotkey is too complicated XD"</p>
+      <div class="row"><b>Imagined</b><div>Screen Map picks the model by itself. For when it's wrong: one key shows the 2–3 model names in this Infloww window, and a number picks one. The same with Shift locks it until you unlock.</div></div>
+      <div class="row q"><b>Ask</b><div>Which single key would you actually press for "this is the model"?</div></div>
+    </div>
+    <div class="card"><h3>Sales tally <span class="prio top">important</span></h3>
+      <p class="you">"its very imporant we develop this and it works"</p>
+      <div class="row"><b>Today</b><div>Scrolls Notifications ▸ Purchases and adds up the top chatter's shift. Never pressed in week one.</div></div>
+      <div class="row"><b>Imagined</b><div>Counted live instead of after the fact. The chat reader already sees the "has purchased" popup (that's what rings the purchase sound), so each sale is added the moment it happens, per model. At the end of a shift you get the total, checked once against Infloww's own Purchases page.</div></div>
+      <div class="row d"><b>Done when</b><div>It matches Infloww's number three shifts in a row.</div></div>
+    </div>
+    <div class="card"><h3>Unsend last</h3>
+      <p class="you">"doesnt work … part of the automation toolkit we should build to make things fast in infloww"</p>
+      <div class="row"><b>Imagined</b><div>One key: Screen Map finds your last bubble in the open chat, opens its menu, presses Unsend and confirms. Twice = the whole run. If the bubble isn't found exactly, it does nothing and says so. This is the first piece of an Infloww automation toolkit (with AFK and scripts below), all built on Screen Map targets, never on fixed pixels.</div></div>
+    </div>
+    <div class="card"><h3>MM Gatherer</h3>
+      <p class="you">"never tested we should test it"</p>
+      <div class="row"><b>Imagined</b><div>In Discord, one key collects every mass in the channel into a dated file per model, and MMA tells you "3 new masses for CIN".</div></div>
+      <div class="row q"><b>Ask</b><div>20 minutes off shift with Discord open, to run it for real and fix what breaks.</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="find"><div class="wrap">
+  <h2>Never forget a feature</h2>
+  <p>Your repeat problem: <i>"a lot of the features got buried because i forgot the hotkey."</i> Quick menu, Quick Actions, shortcuts and the Actions menu are four answers to that one problem. I imagine them as one.</p>
+  <div class="grid">
+    <div class="card"><h3>One door: the Actions menu <span class="prio top">covers 4 features</span></h3>
+      <div class="row"><b>Today</b><div>Actions menu (<code>__menu</code>, ranked by use), Hotstrings quick menu, Quick Actions (pinned buttons, never pressed in week one) and typed shortcuts, each with its own key.</div></div>
+      <div class="row"><b>Imagined</b><div>One key you can't forget opens one menu: type to filter, and every feature, hotstring and shortcut is in it with its own key shown beside it, so you learn the keys by using the menu. Your pins sit at the top (that's Quick Actions). The hotstrings quick menu becomes the menu filtered to hotstrings.</div></div>
+      <div class="row q"><b>Ask</b><div>Which one key opens it? This is the most important key in MMA after the send keys.</div></div>
+    </div>
+    <div class="card"><h3>Shortcuts, standardised</h3>
+      <p class="you">"it should just use a standard … some quick way of attaching a button to these"</p>
+      <div class="row"><b>Imagined</b><div>Two prefixes only: <code>__</code> runs a command and <code>..</code> types a message. Every command is also a menu row, and pinning it from the menu is the "button".</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="type"><div class="wrap">
+  <h2>Typing</h2>
+  <div class="grid">
+    <div class="card"><h3>Hotstrings: replace follow-up X</h3>
+      <p class="you">"makes me do 4 gui windows instead of the nice are u sure type"</p>
+      <div class="row"><b>Imagined</b><div>One "Replace f2 with this? Yes / No", and done.</div></div>
+    </div>
+    <div class="card"><h3>PPV picker</h3>
+      <p class="you">"broken, make it do something so i can decide if its broken"</p>
+      <div class="row"><b>Imagined</b><div>One key lists the PPV captions that sold for this model, best seller first, with how often each sold. Type to filter, Enter pastes. With too little data it says so and shows them all, so it always visibly does something.</div></div>
+    </div>
+    <div class="card"><h3>Send + remember / Recover</h3>
+      <p class="you">"i think its broken"</p>
+      <div class="row"><b>Imagined</b><div>Your last 20 sent messages kept privately. One key lists them, and picking one puts it back in the box. First step: find out exactly what's broken.</div></div>
+    </div>
+    <div class="card"><h3>Autoword</h3>
+      <p class="you">"whats wrong with it?"</p>
+      <div class="row"><b>Today</b><div>Off by default, draws nothing, and on Nov 28 its word data had last changed in August.</div></div>
+      <div class="row"><b>Imagined</b><div>Either faint next-word text in the box that Tab accepts, trained on your sent messages, or retire it and keep only Ctrl+Tab reword.</div></div>
+      <div class="row q"><b>Ask</b><div>Do you want word suggestions while typing at all?</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="move"><div class="wrap">
+  <h2>Moving around Infloww</h2>
+  <div class="grid">
+    <div class="card"><h3>Keyboard movement</h3>
+      <p class="you">"completely broken uses absolute positioning … design a keyboard movement workflow … the idea excites me still"</p>
+      <div class="row"><b>Imagined</b><div>One key enters "move mode" (a small badge shows it). Then single letters: <b>U</b> next unread, <b>T</b> top chat, <b>J/K</b> down and up the list, <b>P</b> PPV, <b>N</b> notes, <b>Esc</b> back to typing. Every target comes from Screen Map, so it works at any window size.</div></div>
+      <div class="row q"><b>Ask</b><div>Design session first (HTML page): which places do you jump to most?</div></div>
+    </div>
+    <div class="card"><h3>AFK keep-alive</h3>
+      <p class="you">"infloww goes idle at 15 min and that alerts my supervisor … click round and do trivial actions … count how many unreads … if someone important answered … sometimes i like to nap ;3"</p>
+      <div class="row"><b>Imagined</b><div><code>__afk</code> on: when you've been idle, every ~10 minutes it does a harmless action (switches a list filter and back). Meanwhile it counts unreads and pings you if they pass N, or at once if a fan on your "important" list answers. Any key you press ends it.</div></div>
+    </div>
+    <div class="card"><h3>Scripting tool (was recorded sequences)</h3>
+      <p class="you">"the idea is useful … we do need a scripting tool"</p>
+      <div class="row"><b>Imagined</b><div>A script is a short list of steps by name, not coordinates: <code>click Unread · wait · type ..rem1 · Enter</code>. The recorder writes these steps as you do them. It runs on Screen Map targets, so it survives window changes.</div></div>
+    </div>
+    <div class="card"><h3>Tab bars, with stars</h3>
+      <p class="you">"inconsistent and goofy … lots of resources … star a tab or something even as it moves around"</p>
+      <div class="row"><b>Imagined</b><div>Redrawn only when the strip changes, never polled, so it's cheap and steady. A key on a tab stars it, and the star follows that model by name wherever the tab moves.</div></div>
+    </div>
+    <div class="card"><h3>Timer</h3>
+      <p class="you">"underbaked!!!!"</p>
+      <div class="row"><b>Imagined</b><div>Type <code>__t 15</code>: a small countdown sits by the model strip, beeps, and repeats if asked. Tied to fans: "remind me about @handle in 30 min" pings with the fan's name.</div></div>
+    </div>
+    <div class="card"><h3>Payout calculator</h3>
+      <p class="you">"underbaked!!!!"</p>
+      <div class="row"><b>Imagined</b><div>Fills itself from the sales tally and your rate, so you only check the result.</div></div>
+      <div class="row q"><b>Ask</b><div>What do you actually calculate with it, and when?</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="numbers"><div class="wrap">
+  <h2>Shift numbers and alerts</h2>
+  <div class="grid">
+    <div class="card"><h3>Stats overlay: the ratio</h3>
+      <p class="you">"keeping the right ratio is VERY important and low ratio is a sign of bad shift"</p>
+      <div class="row"><b>Imagined</b><div>One small number always visible: PPV-to-fans ratio, green, amber or red by your own limits, with sales from the live tally next to it.</div></div>
+      <div class="row q"><b>Ask</b><div>What ratio is good, and what's bad?</div></div>
+    </div>
+    <div class="card"><h3>Reply timers</h3>
+      <p class="you">"needs heavy reworking"</p>
+      <div class="row"><b>Imagined</b><div>Beside each chat in the list: how long that fan has waited, coloured once it passes your limit. It uses the chat reader's view of the list, not its own scan.</div></div>
+    </div>
+    <div class="card"><h3>Unread ping</h3>
+      <p class="you">"never tested not sure it works"</p>
+      <div class="row d"><b>Done when</b><div>Tested once live with you. Then it's just kept.</div></div>
+    </div>
+    <div class="card"><h3>Ghost OCR</h3>
+      <p class="you">"slow, takes forever to load, cant read emojis … i cant see full messages just snippets (maybe onhover?)"</p>
+      <div class="row"><b>Imagined</b><div>Emoji are already fixed (reader v3). It loads once and stays ready, so it's instant. Hover over a line to see the whole message.</div></div>
+    </div>
+    <div class="card"><h3>Activity tracker</h3>
+      <p class="you">"extremely underbaked and currenly full on garbage needs full rewrite"</p>
+      <div class="row"><b>Imagined</b><div>It measures your shift, not your keystrokes: messages sent per hour, fans answered, average wait before you replied, sales and the ratio. Shown as a short end-of-shift summary (its chart was removed today, so a new design comes first).</div></div>
+      <div class="row q"><b>Ask</b><div>What would you want to know about a shift the morning after?</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="memory"><div class="wrap">
+  <h2>Fans and the Chat lab</h2>
+  <div class="grid">
+    <div class="card"><h3>__lore <span class="prio top">#1 priority</span></h3>
+      <div class="row"><b>Today</b><div>Rebuilt Nov 28 on pixel stitching. Tested on recordings, never live.</div></div>
+      <div class="row"><b>Imagined</b><div>In any chat, <code>__lore</code> reads the whole conversation and gives you who he is in a few lines (what he buys, what he likes, what he's said about himself), saved into his fan file.</div></div>
+      <div class="row q"><b>Ask</b><div>One live run together, off shift.</div></div>
+    </div>
+    <div class="card"><h3>Fan memory <span class="prio top">#2 priority</span></h3>
+      <div class="row"><b>Imagined</b><div>One file per fan, keyed by @handle (never the header name). Every chat, purchase and note lands there, and the shift recorder's separate store folds in. Farm reminders come from it.</div></div>
+    </div>
+    <div class="card"><h3>The Chat lab (TestFlow, reborn)</h3>
+      <p class="you">"i have NO idea how testfloww works … multiple modes … review chats manually and do on demand note generation … an AI centric mode … the arena mode and the fanview mode … isnt a perfect copy of inflowws UI"</p>
+      <div class="row"><b>Imagined</b><div>One app, four modes behind tabs: <b>Fan view</b> (your real fan chats, in a faithful Infloww copy), <b>Review</b> (go through chats and generate notes on demand), <b>Arena</b> (AI against AI), <b>Trainer</b> (grade the AI on real chats). Fan Viewer, Live Trainer, Arena and the old chat simulator all become modes of it.</div></div>
+      <div class="row q"><b>Ask</b><div>HTML design page first: which mode opens by default?</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="system"><div class="wrap">
+  <h2>MMA itself</h2>
+  <div class="grid">
+    <div class="card"><h3>Debug Suite</h3>
+      <div class="row"><b>Today</b><div>Status, logs, screens, tests and the Timeline. Never pressed in week one.</div></div>
+      <div class="row"><b>Imagined</b><div>The thing you open right after "that was weird": the last 10 minutes on one line (keys you pressed, what MMA did, what failed) and one button that copies it for me.</div></div>
+    </div>
+    <div class="card"><h3>Fansly detection</h3>
+      <div class="row"><b>Imagined</b><div>Same as Infloww: Screen Map reads the active model by name on your real Fansly pages.</div></div>
+      <div class="row q"><b>Ask</b><div>One off-shift session on Fansly so I can see your real pages.</div></div>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:16px">Not here on purpose: Branches and Variants and the Capitalizer (parked, by your verdict), and Ramp mode (unsolved: you teach me how you chat first).</p>
+</div></section>
+
+</body>
+</html>
