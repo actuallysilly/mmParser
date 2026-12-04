@@ -405,6 +405,8 @@ HK_Def("gui.actions",        "Actions menu (what can I do?)", ,             "act
 ; hotstring, and only a script that #Includes core\utils.ahk can send. Which
 ; one, and why exactly one, is HSQ_Register in hotstrings\quick_menu.ahk.
 HK_Def("gui.hotstringMenu",  "Hotstrings quick menu (pinned + recent)", ,   "general.ahk")
+; Same owner: a one-line search box at the text cursor (hotstrings\search_box.ahk).
+HK_Def("gui.hotstringSearch", "Hotstring search, in place (type, Enter sends)", , "general.ahk")
 HK_Def("gui.profile",        "Switch profile (whose keys; also __profile)", , "main_window.ahk")
 ; A slot-machine drum of every feature; lands on one, Enter runs it (ui/revolver.ahk).
 HK_Def("gui.revolver",       "Feature revolver (toy menu; also __revolver)", , "main_window.ahk")

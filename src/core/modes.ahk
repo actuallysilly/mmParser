@@ -364,6 +364,7 @@ global FEAT_HOTKEY_MAP := Map(
     "nextFu",             "nextFu",
     "gui.actions",        "actionsMenu",
     "gui.hotstringMenu",  "hotstrings",     ; the quick menu IS the manager
+    "gui.hotstringSearch", "hotstrings",    ; so is the in-place search
     "gui.quickActions",   "quickActions",
     "gui.toggleStats",    "statsOverlay",
     "gui.timer",          "timer",          ; gui.timer and gui.timerToggle

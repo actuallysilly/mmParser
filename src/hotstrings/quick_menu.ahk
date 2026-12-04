@@ -34,6 +34,7 @@
 #Include "index.ahk"
 #Include "overloads.ahk"
 #Include "usage.ahk"
+#Include "search_box.ahk"
 ; HK_Bind, and the id declared in the [gui] section there.
 #Include "../core/hotkeys.ahk"
 ; Hotstring_Fire. The include is CIRCULAR — utils.ahk names this file too, since
@@ -87,6 +88,8 @@ HSQ_Register() {
         return
     }
     HK_Bind("gui.hotstringMenu", HSQ_Open)
+    ; The in-place search (search_box.ahk) has the same owner for the same reason.
+    HK_Bind("gui.hotstringSearch", HSS_Open)
     LOGI("hs.menu", A_ScriptName " owns the hotstrings quick menu key")
 }
 
