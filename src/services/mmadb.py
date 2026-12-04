@@ -15,7 +15,7 @@ things that had no home, or two homes that disagreed:
     shifts         the fixed shift windows sales are counted in.
 
 The diagrams (what is here now, and what could move in later) are in
-docs/reports/2026-12-04-mma-db.html.
+docs/reports/2026-12-04-while-you-were-away.html (the diagrams).
 
     import mmadb
     db = mmadb.connect()                       # creates or upgrades userdata\\data\\mma.db
