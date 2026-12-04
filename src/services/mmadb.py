@@ -1,0 +1,452 @@
+"""
+mmadb.py — mma.db, the one SQLite file for what MMA learns during a shift.
+
+Silly, 2026-12-04: "you are allowed to make mma.db". It starts with the three
+things that had no home, or two homes that disagreed:
+
+    sales          every "has purchased your message" popup, the moment it rings
+                   (was: a line in error_log.txt). The sales tool totals these.
+    ppv_captions   every PPV caption ever sent, ONE row per caption however often
+    ppv_sends      it went out, plus one row per send with price and paid/not paid
+                   (was: ppvlib.json, rebuilt hourly, scripts only after 2 fans).
+                   "i write good ppvs but then never save them as scripts": now
+                   every one is saved, and ppv_fts finds them by keyword.
+    accounts       the models; fans: one row per @handle, the key fan memory uses.
+    shifts         the fixed shift windows sales are counted in.
+
+The diagrams (what is here now, and what could move in later) are in
+docs/reports/2026-12-04-mma-db.html.
+
+    import mmadb
+    db = mmadb.connect()                       # creates or upgrades userdata\\data\\mma.db
+    mmadb.record_sale(db, amount=75, fan="Sam", handle="u1", account="AW")
+    mmadb.search_ppv(db, "shower tease", account="CIN")
+    mmadb.sales_between(db, start, end, skip={Decimal("33.00")})
+
+    python mmadb.py --build            import the sales log and every fan file once
+    python mmadb.py --search "words"   keyword search over every PPV caption
+    python mmadb.py --sales [--day 2026-12-04]
+    python mmadb.py --test             offline checks (a throwaway db)
+
+The file is safe to delete: --build makes it again from the logs and fan files.
+Only the sales recorded after error_log.txt rotated would be lost.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sqlite3
+import sys
+import time
+from datetime import datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "llm"))
+
+import mmapaths as UD  # noqa: E402
+
+SCHEMA_VERSION = 1
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
+CREATE TABLE IF NOT EXISTS accounts (
+    id    INTEGER PRIMARY KEY,
+    name  TEXT NOT NULL UNIQUE COLLATE NOCASE      -- CIN, HaIL, AW ... by NAME, never avatar
+);
+CREATE TABLE IF NOT EXISTS fans (
+    id          INTEGER PRIMARY KEY,
+    account_id  INTEGER REFERENCES accounts(id),
+    handle      TEXT,                               -- @handle: the identity (fan-identity)
+    name        TEXT,                               -- last display name seen
+    first_seen  REAL,
+    last_seen   REAL,
+    UNIQUE (account_id, handle)
+);
+CREATE TABLE IF NOT EXISTS sales (
+    id          INTEGER PRIMARY KEY,
+    at          REAL NOT NULL,                      -- epoch seconds, PC clock
+    amount      TEXT NOT NULL,                      -- "75.00": exact cents, never a float
+    account_id  INTEGER REFERENCES accounts(id),    -- the popup's last line ("AW")
+    fan_id      INTEGER REFERENCES fans(id),
+    fan_name    TEXT,                               -- as the popup read it, may be cut short
+    source      TEXT NOT NULL DEFAULT 'popup',      -- popup | log (imported) | manual
+    UNIQUE (at, amount)
+);
+CREATE INDEX IF NOT EXISTS sales_at ON sales(at);
+CREATE TABLE IF NOT EXISTS ppv_captions (
+    id          INTEGER PRIMARY KEY,
+    account_id  INTEGER REFERENCES accounts(id),
+    text        TEXT NOT NULL,                      -- the longest reading seen
+    norm        TEXT NOT NULL,                      -- lowercase letters+digits, for matching
+    partial     INTEGER NOT NULL DEFAULT 0,         -- only ever seen with its top cut off
+    first_sent  REAL,
+    last_sent   REAL,
+    saved       INTEGER NOT NULL DEFAULT 0          -- 1 = kept as a script on purpose
+);
+CREATE INDEX IF NOT EXISTS ppv_captions_acct ON ppv_captions(account_id);
+CREATE TABLE IF NOT EXISTS ppv_sends (
+    id          INTEGER PRIMARY KEY,
+    caption_id  INTEGER NOT NULL REFERENCES ppv_captions(id),
+    fan_id      INTEGER REFERENCES fans(id),
+    price       TEXT,
+    paid        INTEGER,                            -- 1 paid, 0 not paid, NULL unknown
+    sent_at     TEXT,                               -- the footer clock ("8:13 am"): when it was SENT
+    sender      TEXT,                               -- "silly", "PPV Technician" (a mass)
+    seen_at     REAL,
+    UNIQUE (caption_id, fan_id, price, sent_at)
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS ppv_fts USING fts5(
+    text, content='ppv_captions', content_rowid='id', tokenize='porter unicode61'
+);
+CREATE TRIGGER IF NOT EXISTS ppv_fts_ai AFTER INSERT ON ppv_captions BEGIN
+    INSERT INTO ppv_fts(rowid, text) VALUES (new.id, new.text);
+END;
+CREATE TRIGGER IF NOT EXISTS ppv_fts_au AFTER UPDATE OF text ON ppv_captions BEGIN
+    INSERT INTO ppv_fts(ppv_fts, rowid, text) VALUES ('delete', old.id, old.text);
+    INSERT INTO ppv_fts(rowid, text) VALUES (new.id, new.text);
+END;
+CREATE TABLE IF NOT EXISTS shifts (
+    id          INTEGER PRIMARY KEY,
+    start       REAL NOT NULL,
+    end         REAL NOT NULL,
+    chatter     TEXT,
+    note        TEXT
+);
+"""
+
+_SALE_LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \[chatreader\] purchase: (.*?) \$([\d,.?]+) \((.*)\)\s*$")
+
+
+# ------------------------------------------------------------------ connection --
+def db_path() -> Path:
+    return Path(os.environ.get("MMA_DB") or UD.MMA_DB)
+
+
+def connect(path: Path | str | None = None) -> sqlite3.Connection:
+    """Open (and create or upgrade) mma.db. WAL, so the chat reader can write
+    while a picker reads."""
+    p = Path(path) if path else db_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(str(p), timeout=5)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA journal_mode=WAL")
+    db.execute("PRAGMA foreign_keys=ON")
+    db.executescript(SCHEMA)
+    db.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
+    db.commit()
+    return db
+
+
+def money(v) -> str | None:
+    """'1,999.9' / 75 / '$33' -> '1999.90'; None when it is not a price."""
+    if v is None:
+        return None
+    s = str(v).replace(",", "").replace("$", "").strip()
+    try:
+        return str(Decimal(s).quantize(Decimal("0.01")))
+    except InvalidOperation:
+        return None
+
+
+def account_id(db, name: str | None) -> int | None:
+    name = (name or "").strip()
+    if not name or name.lower().startswith("infloww messages"):
+        return None
+    db.execute("INSERT OR IGNORE INTO accounts(name) VALUES (?)", (name,))
+    return db.execute("SELECT id FROM accounts WHERE name = ?", (name,)).fetchone()[0]
+
+
+def fan_id(db, acct: int | None, handle: str | None, name: str | None = None,
+           at: float | None = None) -> int | None:
+    handle = (handle or "").strip().lstrip("@")
+    if not handle:
+        return None
+    at = at or time.time()
+    db.execute("INSERT OR IGNORE INTO fans(account_id, handle, name, first_seen, last_seen)"
+               " VALUES (?,?,?,?,?)", (acct, handle, name, at, at))
+    db.execute("UPDATE fans SET last_seen = max(coalesce(last_seen,0), ?),"
+               " name = coalesce(?, name) WHERE account_id IS ? AND handle = ?",
+               (at, name or None, acct, handle))
+    return db.execute("SELECT id FROM fans WHERE account_id IS ? AND handle = ?",
+                      (acct, handle)).fetchone()[0]
+
+
+# ----------------------------------------------------------------------- sales --
+def record_sale(db, amount, fan: str = "", handle: str = "", account: str = "",
+                at: float | None = None, source: str = "popup") -> bool:
+    """One sale. False when it was already there (same second, same amount)."""
+    amt = money(amount)
+    if amt is None:
+        return False
+    at = time.time() if at is None else at
+    acct = account_id(db, account)
+    fid = fan_id(db, acct, handle, fan or None, at)
+    cur = db.execute("INSERT OR IGNORE INTO sales(at, amount, account_id, fan_id, fan_name, source)"
+                     " VALUES (?,?,?,?,?,?)", (at, amt, acct, fid, fan or handle or None, source))
+    db.commit()
+    return cur.rowcount == 1
+
+
+def import_sales_log(db, path: Path) -> int:
+    """The "purchase: X $Y (popup)" lines the chat reader has written since
+    October. The file has NUL bytes in places (2026-11-09), so it is read raw."""
+    n = 0
+    raw = Path(path).read_bytes().replace(b"\x00", b"")
+    for line in raw.decode("utf-8", "replace").splitlines():
+        m = _SALE_LINE.match(line)
+        if not m or m[4] != "popup":          # the late "paid" flips were not sales at the time
+            continue
+        at = datetime.strptime(m[1], "%Y-%m-%d %H:%M:%S").timestamp()
+        fan = "" if m[2] == "?" else m[2]
+        n += record_sale(db, m[3], fan=fan, at=at, source="log")
+    return n
+
+
+def sales_between(db, start: float, end: float, skip: set | None = None) -> dict:
+    """Sales in [start, end). Amounts in `skip` (MPPV prices) are set aside and
+    listed on their own, never silently dropped."""
+    skip = {money(s) for s in (skip or set())}
+    rows = db.execute("SELECT s.at, s.amount, s.fan_name, a.name AS account FROM sales s"
+                      " LEFT JOIN accounts a ON a.id = s.account_id"
+                      " WHERE s.at >= ? AND s.at < ? ORDER BY s.at", (start, end)).fetchall()
+    mine, aside = [], []
+    for r in rows:
+        (aside if r["amount"] in skip else mine).append(dict(r))
+    tot = lambda rs: sum((Decimal(r["amount"]) for r in rs), Decimal("0.00"))   # noqa: E731
+    return {"sales": mine, "set_aside": aside, "total": tot(mine), "aside_total": tot(aside),
+            "count": len(mine)}
+
+
+def big_sales(db, since: float, at_least) -> list[dict]:
+    """Sales of at least `at_least` since a time: the ones worth a thank-you."""
+    floor = Decimal(money(at_least) or "0")
+    rows = db.execute("SELECT s.at, s.amount, s.fan_name, a.name AS account FROM sales s"
+                      " LEFT JOIN accounts a ON a.id = s.account_id WHERE s.at >= ?"
+                      " ORDER BY s.at", (since,)).fetchall()
+    return [dict(r) for r in rows if Decimal(r["amount"]) >= floor]
+
+
+# ------------------------------------------------------------------------ PPVs --
+def _ppvlib():
+    import ppvlib            # llm/ppvlib.py: norm, same_caption, overlay stripping
+    return ppvlib
+
+
+def record_ppv(db, account: str, text: str, price=None, paid=None, handle: str = "",
+               fan: str = "", sent_at: str = "", sender: str = "", partial: bool = False,
+               seen_at: float | None = None) -> int | None:
+    """Save one PPV send. The same caption sent again (or read again, a little
+    differently, by OCR) joins its existing row. Returns the caption id."""
+    P = _ppvlib()
+    text = (text or "").strip()
+    n = P.norm(text)
+    if len(n) < 8:
+        return None
+    seen_at = seen_at or time.time()
+    acct = account_id(db, account)
+    cap = db.execute("SELECT id, text, partial FROM ppv_captions WHERE account_id IS ? AND norm = ?",
+                     (acct, n)).fetchone()
+    if cap is None:
+        for row in db.execute("SELECT id, text, partial FROM ppv_captions WHERE account_id IS ?", (acct,)):
+            if P.same_caption(text, row["text"], partial, bool(row["partial"])):
+                cap = row
+                break
+    if cap is None:
+        cid = db.execute("INSERT INTO ppv_captions(account_id, text, norm, partial, first_sent, last_sent)"
+                         " VALUES (?,?,?,?,?,?)", (acct, text, n, int(partial), seen_at, seen_at)).lastrowid
+    else:
+        cid = cap["id"]
+        # Keep the fullest reading: a later, uncut one replaces a partial.
+        better = (cap["partial"] and not partial) or (bool(cap["partial"]) == partial and len(text) > len(cap["text"]))
+        if better:
+            db.execute("UPDATE ppv_captions SET text = ?, norm = ?, partial = ? WHERE id = ?",
+                       (text, n, int(partial), cid))
+        db.execute("UPDATE ppv_captions SET last_sent = max(coalesce(last_sent,0), ?),"
+                   " first_sent = min(coalesce(first_sent, ?), ?) WHERE id = ?",
+                   (seen_at, seen_at, seen_at, cid))
+    fid = fan_id(db, acct, handle, fan or None, seen_at)
+    db.execute("INSERT INTO ppv_sends(caption_id, fan_id, price, paid, sent_at, sender, seen_at)"
+               " VALUES (?,?,?,?,?,?,?) ON CONFLICT(caption_id, fan_id, price, sent_at) DO UPDATE"
+               " SET paid = max(coalesce(paid, 0), coalesce(excluded.paid, 0))",
+               (cid, fid, money(price), None if paid is None else int(bool(paid)), sent_at or "",
+                sender or "", seen_at))
+    return cid
+
+
+def import_fandata(db, root: Path) -> int:
+    """Every priced model turn in every fan file (D:\\FanData\\<account>\\<handle>\\fan.json)."""
+    import json
+    P = _ppvlib()
+    files = sorted(Path(root).glob("*/*/fan.json"))
+    texts = []
+    loaded = []
+    for f in files:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        loaded.append(d)
+        texts += [t.get("text") or "" for t in d.get("turns", []) if t.get("price")]
+    tags = P.learn_tags(texts)
+    n = 0
+    for d in loaded:
+        seen = d.get("last_seen") or time.time()
+        for t in d.get("turns", []):
+            if t.get("who") != "model" or not t.get("price"):
+                continue
+            text = P.strip_overlay(t.get("text") or "", tags)
+            cid = record_ppv(db, d.get("account") or "", text, t.get("price"), t.get("paid"),
+                             handle=d.get("handle") or "", fan=(d.get("names") or [""])[-1],
+                             sent_at=t.get("time") or "", sender=t.get("sender") or "",
+                             partial=bool(t.get("partial")), seen_at=seen)
+            n += cid is not None
+    db.commit()
+    return n
+
+
+_WORD = re.compile(r"[a-z0-9']+")
+
+
+def search_ppv(db, query: str = "", account: str | None = None, n: int = 20) -> list[dict]:
+    """Captions matching every word of the query (prefixes count: "show" finds
+    "shower"), best first: matches, then how often they sold, then newest.
+    An empty query lists the best sellers."""
+    words = [w for w in _WORD.findall((query or "").lower()) if len(w) > 1]
+    where, args = [], []
+    if account:
+        where.append("a.name = ? COLLATE NOCASE")
+        args.append(account)
+    # bm25() only works in a plain FTS query (SQLite flattens a subquery into the
+    # GROUP BY and refuses it), so the match is ranked first, then counted.
+    rank: dict[int, float] = {}
+    if words:
+        match = " ".join(f'"{w}"*' for w in words)
+        rank = {r[0]: r[1] for r in db.execute(
+            "SELECT rowid, bm25(ppv_fts) FROM ppv_fts WHERE ppv_fts MATCH ?", (match,))}
+        if not rank:
+            return []
+        where.append(f"c.id IN ({','.join('?' * len(rank))})")
+        args += list(rank)
+    sql = ("SELECT c.id, c.text, a.name AS account, c.last_sent, c.saved,"
+           " count(s.id) AS sent, sum(coalesce(s.paid,0)) AS bought,"
+           " group_concat(DISTINCT s.price) AS prices, count(DISTINCT s.fan_id) AS fans"
+           " FROM ppv_captions c LEFT JOIN accounts a ON a.id = c.account_id"
+           " LEFT JOIN ppv_sends s ON s.caption_id = c.id"
+           + (" WHERE " + " AND ".join(where) if where else "") + " GROUP BY c.id")
+    rows = [dict(r) for r in db.execute(sql, args)]
+    rows.sort(key=lambda r: (-r["saved"], rank.get(r["id"], 0), -(r["bought"] or 0),
+                             -(r["sent"] or 0), -(r["last_sent"] or 0)))
+    return rows[:n]
+
+
+def save_script(db, caption_id: int, saved: bool = True) -> None:
+    db.execute("UPDATE ppv_captions SET saved = ? WHERE id = ?", (int(saved), caption_id))
+    db.commit()
+
+
+# ---------------------------------------------------------------------- shifts --
+def shift_window(day: datetime, start: str, end: str) -> tuple[float, float]:
+    """'22:00'-'06:00' on a day -> epochs; an end before the start is next morning."""
+    h0, m0 = map(int, start.split(":"))
+    h1, m1 = map(int, end.split(":"))
+    s = day.replace(hour=h0, minute=m0, second=0, microsecond=0)
+    e = day.replace(hour=h1, minute=m1, second=0, microsecond=0)
+    if e <= s:
+        e += timedelta(days=1)
+    return s.timestamp(), e.timestamp()
+
+
+# ----------------------------------------------------------------------- tests --
+def _test() -> int:
+    import tempfile
+    fails = 0
+
+    def ok(name, got, want):
+        nonlocal fails
+        print(("ok  " if got == want else "FAIL"), name, "" if got == want else f"got {got!r}")
+        fails += got != want
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        db = connect(Path(d) / "t.db")
+        ok("money", [money("1,999.9"), money(75), money("$33"), money("x")],
+           ["1999.90", "75.00", "33.00", None])
+        t0 = datetime(2026, 12, 4, 10, 0).timestamp()
+        ok("sale saved", record_sale(db, "75.00", "Sam", "u1", "AW", at=t0), True)
+        ok("same sale twice: once", record_sale(db, "75", "Sam", "u1", "AW", at=t0), False)
+        record_sale(db, "33.00", "Bo", "", "AW", at=t0 + 60)
+        record_sale(db, "120.00", "Cy", "", "CIN", at=t0 + 120)
+        record_sale(db, "9.00", "Di", "", "CIN", at=t0 + 9999)
+        r = sales_between(db, t0, t0 + 3600, skip={"33"})
+        ok("shift total skips MPPV", (str(r["total"]), r["count"], str(r["aside_total"])),
+           ("195.00", 2, "33.00"))
+        ok("big sales >= 88", [s["amount"] for s in big_sales(db, t0, 88)], ["120.00"])
+
+        a = "you know i love getting naked for you and obeying you tonight"
+        c1 = record_ppv(db, "CIN", a, "200.00", False, handle="h1", sent_at="8:13 am")
+        c2 = record_ppv(db, "CIN", a.replace("naked", "nakad"), "200.00", True, handle="h2",
+                        sent_at="9:00 am")
+        ok("an OCR variant joins its caption", c1 == c2, True)
+        record_ppv(db, "CIN", "shower time with my favourite toy, want to watch?", "40", True,
+                   handle="h3", sent_at="1:00 am")
+        record_ppv(db, "HaIL", "shower time with my favourite toy, want to watch?", "40", False,
+                   handle="h4", sent_at="1:00 am")
+        ok("too short is not a caption", record_ppv(db, "CIN", "hi", "5"), None)
+        hits = search_ppv(db, "show toy", account="CIN")
+        ok("keyword + prefix search", [h["text"][:12] for h in hits], ["shower time "])
+        ok("all accounts when none given", len(search_ppv(db, "shower")), 2)
+        best = search_ppv(db, "", account="CIN")
+        ok("no query: best sellers first", best[0]["bought"] >= best[-1]["bought"], True)
+        ok("sold count", [(h["sent"], h["bought"]) for h in search_ppv(db, "naked")], [(2, 1)])
+        save_script(db, best[-1]["id"])
+        ok("a saved script comes first", search_ppv(db, "", account="CIN")[0]["id"], best[-1]["id"])
+        s, e = shift_window(datetime(2026, 12, 4), "22:00", "06:00")
+        ok("overnight shift", (e - s) / 3600, 8.0)
+        db.close()
+    return 1 if fails else 0
+
+
+def _print_ppv(rows: list[dict]) -> None:
+    for r in rows:
+        print(f"{r['bought']}/{r['sent']:<3} {r['account'] or '?':6} {(r['prices'] or '')[:18]:18} "
+              f"{r['text'][:90]}")
+
+
+def main(argv=None) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(description="mma.db")
+    ap.add_argument("--test", action="store_true")
+    ap.add_argument("--build", action="store_true", help="import the sales log and the fan files")
+    ap.add_argument("--log", default=str(UD.MMA_ROOT / "debuglogs" / "error_log.txt"))
+    ap.add_argument("--fandata", default=r"D:\FanData")
+    ap.add_argument("--search", nargs="?", const="")
+    ap.add_argument("--account")
+    ap.add_argument("--sales", action="store_true")
+    ap.add_argument("--day", help="YYYY-MM-DD (default today)")
+    a = ap.parse_args(argv)
+    if a.test:
+        return _test()
+    db = connect()
+    if a.build:
+        t = time.time()
+        s = import_sales_log(db, Path(a.log)) if Path(a.log).exists() else 0
+        p = import_fandata(db, Path(a.fandata)) if Path(a.fandata).exists() else 0
+        caps = db.execute("SELECT count(*) FROM ppv_captions").fetchone()[0]
+        print(f"{s} new sales, {p} PPV sends -> {caps} captions in {time.time() - t:.1f}s ({db_path()})")
+    if a.search is not None:
+        _print_ppv(search_ppv(db, a.search, a.account))
+    if a.sales:
+        day = datetime.strptime(a.day, "%Y-%m-%d") if a.day else datetime.now()
+        s = day.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        r = sales_between(db, s, s + 86400)
+        print(f"{r['count']} sales, ${r['total']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

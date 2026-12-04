@@ -272,6 +272,14 @@ HK_Bind("general.antiCc", AntiCc)
     AntiCc()
 }
 
+; And the way she actually asked for it (2026-12-04): "i just want to type _200
+; and get a number back". The trigger is the price you mean; what lands is the
+; anti-CC amount for it, never the round number itself.
+:*:_200::
+{
+    AntiCc()
+}
+
 ; ── __randprice ───────────────────────────────────────────────────────────────
 ; Same idea as antiCc as a hotstring, over 198.00-200.00: "__randprice" -> "198.47".
 RANDPRICE_MIN_CENTS := 19800

@@ -69,6 +69,7 @@ CHAT_NOW_TXT = _at(INTERNALS / "chat_now.txt", "live/chat_now.txt")  # "read cha
 MASSES = _at(DATA / "masses.json", "masses.json")
 CHAT_SIM = _at(DATA / "chat_sim.json", "chat_sim.json")  # the chat simulator's fan lines
 MASS_ARCHIVE = _at(DATA / "mass_archive.txt", "mass_archive.txt")
+MMA_DB = DATA / "mma.db"          # one SQLite file: sales, PPV captions, fans (mmadb.py)
 SHIFTLOG = _at(DATA / "shiftlog", "shiftlog")
 SHIFTLOG_CHATS = SHIFTLOG / "chats"
 TYPELOG = _at(DATA / "typelog", "typelog")

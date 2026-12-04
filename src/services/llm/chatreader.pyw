@@ -52,6 +52,7 @@ import shiftlog                                   # noqa: E402
 import purchase_alert                             # noqa: E402
 import unread_ping                                # noqa: E402
 import fanrec                                     # noqa: E402
+import mmadb                                      # noqa: E402
 import autonote                                   # noqa: E402
 import sys as _sys
 from pathlib import Path as _Path
@@ -140,8 +141,6 @@ def read_frame(rgb, layout, title: str, footers: bool = False) -> dict:
 def sale_popup(popups: purchase_alert.ToastWatch, rgb: np.ndarray) -> None:
     """Ring for Infloww's "has purchased your message" popup: the moment of the
     sale, for any fan. Checked on every capture; OCR only while one is up."""
-    if not shiftlog.feat("PurchaseSound"):
-        return
     try:
         s = popups.step(rgb)
     except Exception as e:
@@ -149,7 +148,37 @@ def sale_popup(popups: purchase_alert.ToastWatch, rgb: np.ndarray) -> None:
         return
     if s:
         log(f"purchase: {s['fan'] or s['handle'] or '?'} ${s['amount'] or '?'} (popup)")
-        purchase_alert.play()
+        # Every sale goes into mma.db, sound or no sound: the sales tool counts them.
+        try:
+            mmadb.record_sale(_db(), s["amount"], s["fan"], s["handle"], s.get("account", ""))
+        except Exception as e:
+            log.warn(f"mma.db sale failed: {e.__class__.__name__}: {e}")
+        if shiftlog.feat("PurchaseSound"):
+            purchase_alert.play()
+
+
+def save_ppvs(state: dict) -> None:
+    """The priced model turns of one read, into mma.db. Re-reads of the same
+    PPV join their row (same fan, price and footer time), so this is cheap."""
+    import ppvlib
+    db = _db()
+    for t in state.get("turns") or []:
+        if t.get("who") == "model" and t.get("price"):
+            mmadb.record_ppv(db, state["account"], ppvlib.strip_overlay(t.get("text") or "", set()),
+                             t["price"], t.get("paid"), handle=state.get("handle") or "",
+                             fan=state.get("fan") or "", sent_at=t.get("time") or "",
+                             sender=t.get("sender") or "", partial=bool(t.get("partial")))
+    db.commit()
+
+
+_DB = {"db": None}
+
+
+def _db():
+    """mma.db, opened once per chat reader."""
+    if _DB["db"] is None:
+        _DB["db"] = mmadb.connect()
+    return _DB["db"]
 
 
 def scan_modals(fans) -> None:
@@ -228,6 +257,13 @@ def run() -> None:
                             log.warn(f"fan recorder failed: {e.__class__.__name__}: {e}")
                     write_state(state)
                     last_note = None
+                    # Every PPV on screen goes into mma.db's caption library
+                    # (Silly: "every ppv typed should be saved"), with sold/not.
+                    if state.get("account"):
+                        try:
+                            save_ppvs(state)
+                        except Exception as e:
+                            log.warn(f"mma.db ppv failed: {e.__class__.__name__}: {e}")
                     try:
                         # Always watched, so a sale seen while the sound is off
                         # does not ring later when it is switched back on.

@@ -174,8 +174,12 @@ def parse_toast(text: str) -> dict | None:
     head = re.sub(r"\s*has\s*$", "", head, flags=re.I)
     h = HANDLE.search(head)
     fan = (head[:h.start()] if h else head).strip().rstrip(".…").strip()
+    # The last line is the model the sale belongs to ("AW"): what the sales
+    # tool totals per model.
+    tail = [ln.strip(" !.") for ln in text[m.end():].splitlines() if ln.strip(" !.")]
+    account = tail[-1] if tail and len(tail[-1]) <= 24 else ""
     return {"fan": fan, "handle": (h[1].rstrip(".") if h else ""),
-            "amount": (m["amt"] or "").replace(",", "")}
+            "amount": (m["amt"] or "").replace(",", ""), "account": account}
 
 
 class ToastWatch:
@@ -258,12 +262,12 @@ def _test() -> int:
     # The popup.
     for text, want in [
         ("Chris @u100000002\nhas purchased your message for $75.00!\nAW",
-         {"fan": "Chris", "handle": "u100000002", "amount": "75.00"}),
+         {"fan": "Chris", "handle": "u100000002", "amount": "75.00", "account": "AW"}),
         ("1300/mo $ notes notes notes ...\nhaspurchasedyourmessagefor $33.00\nAW",
-         {"fan": "1300/mo $ notes notes notes", "handle": "", "amount": "33.00"}),
-        ("has purchased your message for $40.00!\nAW", {"fan": "", "handle": "", "amount": "40.00"}),
+         {"fan": "1300/mo $ notes notes notes", "handle": "", "amount": "33.00", "account": "AW"}),
+        ("has purchased your message for $40.00!\nAW", {"fan": "", "handle": "", "amount": "40.00", "account": "AW"}),
         ("Someonelongnarne...\n@someonelongnarne..\nhas purchased your message for $55.00!\nAW",
-         {"fan": "Someonelongnarne", "handle": "someonelongnarne", "amount": "55.00"}),
+         {"fan": "Someonelongnarne", "handle": "someonelongnarne", "amount": "55.00", "account": "AW"}),
         ("Fanname\n@u100000003\nsubscribed to your profile!\nAW", None),
         ("Message Pro will go idle in 0:09\nFaninsights", None),
     ]:
@@ -285,6 +289,8 @@ def _test() -> int:
     try:
         import cv2
         here = Path(__file__).resolve().parent / "testdata"
+        if not (here / "toast_none.png").exists():
+            raise ImportError("no testdata/ here (real fans, kept local)")
         img = lambda n: cv2.imread(str(here / n))[:, :, ::-1]        # noqa: E731
         ok("frame: no popup", toast_shown(img("toast_none.png")), False)
         ok("frame: subscribe popup is a popup", toast_shown(img("toast_other.png")), True)
