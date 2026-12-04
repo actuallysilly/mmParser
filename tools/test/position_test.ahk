@@ -39,14 +39,20 @@ Ck(name, got, want) {
 _savedMode  := IniRead(MMA_CFG, "Settings", "ModelMatch", "name")
 _savedOrder := []
 _savedPlat  := []
+_savedFMatch := IniRead(MMA_CFG, "Fansly", "Match", "")
 Loop MASS_MODELS {
     _savedOrder.Push(IniRead(MMA_CFG, "Positional", "Pos" A_Index, ""))
     _savedPlat.Push(IniRead(MMA_CFG, "Settings", "Platform" A_Index, ""))
 }
 
 Restore() {
-    global _savedMode, _savedOrder, _savedPlat
+    global _savedMode, _savedOrder, _savedPlat, _savedFMatch
     try IniWrite(_savedMode, MMA_CFG, "Settings", "ModelMatch")
+    if (_savedFMatch = "") {
+        try IniDelete(MMA_CFG, "Fansly", "Match")
+    } else {
+        try IniWrite(_savedFMatch, MMA_CFG, "Fansly", "Match")
+    }
     ; Braces are load-bearing: `if X` / `try …` / `else` does not parse in AHK v2 —
     ; the try swallows the statement and the else has nothing to attach to.
     Loop MASS_MODELS {
@@ -164,13 +170,19 @@ Loop MASS_MODELS
 Ck("default platform is infloww", ModelPlatform(1), "infloww")
 Ck("default is not manual",       IsManualPlatform(1), 0)
 
-Ck("set manual",  SetModelPlatform(3, "manual"), 1)
-Ck("reads manual", ModelPlatform(3), "manual")
+; Since 2.0.4 (2026-08-23) there is no "manual" platform. A model nothing on screen
+; can identify is a FANSLY model with [Fansly] Match=manual (per-site modes). This
+; block asserted the old platform value and failed 7 times from then until
+; 2026-12-04; it now states the current rule.
+IniWrite("manual", MMA_CFG, "Fansly", "Match")
+Ck("set fansly",   SetModelPlatform(3, "fansly"), 1)
+Ck("reads fansly", ModelPlatform(3), "fansly")
 Ck("IsManual 3",   IsManualPlatform(3), 1)
 Ck("2 still infloww", IsManualPlatform(2), 0)
+Ck("old 'manual' value -> infloww", (SetModelPlatform(2, "manual"), ModelPlatform(2)), "infloww")
 Ck("garbage value -> infloww", (SetModelPlatform(2, "wat"), ModelPlatform(2)), "infloww")
-Ck("set slot 0 refused",  SetModelPlatform(0, "manual"), 0)
-Ck("set slot 99 refused", SetModelPlatform(99, "manual"), 0)
+Ck("set slot 0 refused",  SetModelPlatform(0, "fansly"), 0)
+Ck("set slot 99 refused", SetModelPlatform(99, "fansly"), 0)
 
 ; The fallback is gated on the SELECTED model's platform, not on any model being
 ; manual. Selecting an Infloww model must give 0 even while a manual one exists.
@@ -182,7 +194,8 @@ SetManualModel(2)
 Ck("other infloww model does not", ManualFallbackModel(), 0)
 
 ; Case insensitivity, because this is hand-editable in the cfg.
-SetModelPlatform(3, "MANUAL")
+SetModelPlatform(3, "FANSLY")
+IniWrite("MANUAL", MMA_CFG, "Fansly", "Match")
 Ck("case insensitive", IsManualPlatform(3), 1)
 SetManualModel(3)
 Ck("fallback still 3", ManualFallbackModel(), 3)
@@ -199,7 +212,8 @@ _savedWin := IniRead(MMA_CFG, "Detector", "WinMatch", "")
 IniWrite("«no such window»", MMA_CFG, "Detector", "WinMatch")
 IniWrite("position", MMA_CFG, "Settings", "ModelMatch")
 
-SetModelPlatform(3, "manual")
+SetModelPlatform(3, "fansly")
+IniWrite("manual", MMA_CFG, "Fansly", "Match")
 SetModelPlatform(1, "infloww")
 SetModelPlatform(2, "infloww")
 
