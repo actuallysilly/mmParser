@@ -33,8 +33,11 @@ import argparse
 import ctypes
 import ctypes.wintypes as wt
 import datetime as dt
+import hashlib
 import json
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import time
 from pathlib import Path
@@ -56,8 +59,9 @@ CARD_TOL = 8                 # card fill vs its sampled colour
 MIN_CARD_H = 40              # a card is taller than this (scale 1: ~100)
 GAP_PARA = 1.55              # a line gap this many line-pitches = a blank line
 WRAP_SLACK = 0.16            # a row ending this close to the right edge was wrapped
-WHEEL_NOTCHES = 3
-SETTLE_S = 0.7
+WHEEL_NOTCHES = 3            # the first scroll; after that it is measured
+SETTLE_S = 0.45
+OCR_WORKERS = 3              # cards are read in the background while it scrolls on
 MAX_PAGES = 400
 
 # "!mm" as OCR reads it: the search highlight sits on "mm", so the "!" comes back
@@ -128,14 +132,14 @@ def _rounded(m, x0, x1, y0, y1) -> bool:
     return not (m[y0, x0] or m[y1, x0] or m[y0, x1] or m[y1, x1])
 
 
-_OCR = {}
+_OCR = threading.local()          # one engine per worker thread
 
 
 def _ocr():
-    if "e" not in _OCR:
+    if not hasattr(_OCR, "e"):
         from rapidocr_onnxruntime import RapidOCR
-        _OCR["e"] = RapidOCR()
-    return _OCR["e"]
+        _OCR.e = RapidOCR()
+    return _OCR.e
 
 
 def ocr_lines(crop):
@@ -144,7 +148,9 @@ def ocr_lines(crop):
     up = 2 if crop.shape[0] < 700 else 1
     big = np.asarray(Image.fromarray(crop.astype(np.uint8)).resize(
         (crop.shape[1] * up, crop.shape[0] * up), Image.LANCZOS))
-    res, _ = _ocr()(big)
+    # No angle classifier: Discord text is never upside down, and it was a third
+    # of the time per card. The 12 checks pass the same with it off.
+    res, _ = _ocr()(big, use_cls=False)
     out = []
     for pts, txt, _s in res or []:
         xs = [p[0] / up for p in pts]
@@ -368,15 +374,49 @@ def click(hwnd, x, y):
     u32.PostMessageW(rw, 0x0202, 0, _lparam(cx, cy))
 
 
-def find_next(rgb, cards_x):
-    """The "Next" button under the results, as a window point, or None."""
+def find_next(rgb, cards_x, dump=False):
+    """The "Next" button under the results, as a window point, or None.
+
+    Found by its word anywhere in the bottom third under the pane. The first
+    live run (2026-12-04) said "no Next button" on page 1 of many: the old rule
+    wanted a box reading exactly "Next", and OCR often glues the pager into one
+    box ("274 Next >"). Now the word's position inside the box is used. On a miss
+    the band is saved to debuglogs with what OCR read, so the next miss explains
+    itself."""
     x0, x1 = cards_x
     h = rgb.shape[0]
-    band = rgb[int(h * 0.80):, x0:x1 + 1]
-    for bx0, by0, bx1, by1, txt in ocr_lines(band):
-        if re.fullmatch(r"next\W*", txt.strip().lower()):
-            return int(x0 + (bx0 + bx1) / 2), int(h * 0.80 + (by0 + by1) / 2)
+    top = int(h * 0.66)
+    pad = (x1 - x0) // 10
+    bx = max(0, x0 - pad)
+    band = rgb[top:, bx:x1 + pad + 1]
+    lines = ocr_lines(band)
+    for b0, b1, b2, b3, txt in lines:
+        m = re.search(r"next", txt, re.I)
+        if m:
+            frac = (m.start() + 2) / max(1, len(txt))         # the middle of the word
+            return int(bx + b0 + (b2 - b0) * frac), int(top + (b1 + b3) / 2)
+    if dump:
+        try:
+            from PIL import Image
+            out = ROOT / "debuglogs" / "archeologist_no_next.png"
+            Image.fromarray(band.astype(np.uint8)).save(out)
+            log(f"no Next in the pager band; OCR read {[l[4] for l in lines]!r} (saved {out.name})")
+        except Exception as e:
+            log(f"(could not save the pager band: {e})")
     return None
+
+
+def card_hash(rgb, box) -> str:
+    """Same card, same pixels, wherever the scroll put it: read it once."""
+    x0, y0, x1, y1 = box
+    return hashlib.md5(np.ascontiguousarray(rgb[y0:y1 + 1:2, x0:x1 + 1:2]).tobytes()).hexdigest()
+
+
+def _read_crop(crop) -> dict:
+    """read_card on a copied crop: safe to run on a worker thread."""
+    c = read_card(crop, (0, 0, crop.shape[1] - 1, crop.shape[0] - 1))
+    c["mass"] = mass_body(c["body"])
+    return c
 
 
 def stop_requested(evt) -> bool:
@@ -402,43 +442,82 @@ def dig(max_pages=MAX_PAGES, probe=False) -> int:
 
     evt = k32.CreateEventW(None, True, False, STOP_EVENT)
     arc = Archive()
-    new = seen = 0
+    stats = {"new": 0, "read": 0}
     page = 1
+    seen: set[str] = set()                  # card pixels already sent to OCR
+    pending = []
+    pool = ThreadPoolExecutor(OCR_WORKERS)
+    px_per_notch = None
+    t0 = time.time()
+
+    def collect(wait=False):
+        for f in [f for f in pending if wait or f.done()]:
+            pending.remove(f)
+            try:
+                c = f.result()
+            except Exception as e:
+                log(f"a card could not be read: {e}")
+                continue
+            if c["mass"]:
+                stats["read"] += 1
+                stats["new"] += arc.add(c)
+
     log(f"digging: {len(arc.keys)} masses already saved")
     while page <= max_pages and not stop_requested(evt):
         same = 0
         while not stop_requested(evt):
             rgb, origin = capture(hwnd)
             cards = find_cards(rgb)
-            for c in read_frame(rgb):
-                if c["mass"]:
-                    seen += 1
-                    new += arc.add(c)
+            where = {}
+            for box in cards:
+                h = card_hash(rgb, box)
+                where[h] = box[1]
+                if h not in seen:
+                    seen.add(h)
+                    x0, y0, x1, y1 = box
+                    pending.append(pool.submit(_read_crop, rgb[y0:y1 + 1, x0:x1 + 1].copy()))
+            collect()
             if not cards:
                 break
             x0, x1 = cards[0][0], cards[0][2]
+            # Scroll so the last whole card goes to the top: everything below it,
+            # cut off now, comes into view whole. Notches are measured from the
+            # last scroll (a card seen in both frames says how far it moved).
+            want = max(40, cards[-1][3] - cards[0][1] - 20)
+            notches = WHEEL_NOTCHES if not px_per_notch else max(1, int(want / px_per_notch))
             before = rgb[:, x0:x1 + 1]
-            wheel(hwnd, origin, (x0 + x1) // 2, (cards[0][1] + cards[-1][3]) // 2)
+            wheel(hwnd, origin, (x0 + x1) // 2, (cards[0][1] + cards[-1][3]) // 2, -notches)
             time.sleep(SETTLE_S)
             after, _ = capture(hwnd)
             if np.abs(after[:, x0:x1 + 1].astype(int) - before).max(2).sum() < 50:
                 same += 1
                 if same >= 2:
                     break                                  # bottom of this page
+                continue
+            same = 0
+            for box in find_cards(after):
+                h = card_hash(after, box)
+                if h in where and where[h] > box[1]:
+                    px_per_notch = (where[h] - box[1]) / notches
+                    break
         if stop_requested(evt):
             break
         rgb, _ = capture(hwnd)
         cards = find_cards(rgb) or cards
-        nxt = find_next(rgb, (cards[0][0], cards[0][2])) if cards else None
-        log(f"page {page} done: {new} new so far ({seen} read)")
+        nxt = find_next(rgb, (cards[0][0], cards[0][2]), dump=True) if cards else None
+        collect()
+        log(f"page {page} done in {time.time() - t0:.0f}s: {stats['new']} new so far "
+            f"({stats['read']} read, {len(pending)} still being read)")
         if not nxt:
-            log("no Next button: that was the last page")
+            log("no Next button: stopping here (last page, or see archeologist_no_next.png)")
             break
         click(hwnd, *nxt)
         time.sleep(2.0)                                   # Discord fetches the page
         page += 1
-    log(f"finished: {new} new masses saved to {OUT_JSONL.name} / {OUT_TXT.name} "
-        f"({seen} read, page {page})")
+    collect(wait=True)
+    pool.shutdown()
+    log(f"finished in {time.time() - t0:.0f}s: {stats['new']} new masses saved to "
+        f"{OUT_JSONL.name} / {OUT_TXT.name} ({stats['read']} read, page {page})")
     k32.CloseHandle(ctypes.c_void_p(evt))
     return 0
 
@@ -471,6 +550,9 @@ def self_test() -> int:
             print(f"FAIL {name}: got {got!r} want {want!r}")
 
     cards = find_cards(rgb)
+    nx = find_next(rgb, (cards[0][0], cards[0][2])) if cards else None
+    ck("Next button found on the pager", bool(nx) and 600 <= nx[0] <= 660 and 1260 <= nx[1] <= 1295, True)
+    ck("same card, same hash", card_hash(rgb, cards[0]) == card_hash(rgb.copy(), cards[0]), True)
     # 3 BeLubi cards and the bot's; Silly's card is cut by the bottom: not yet.
     ck("whole cards only", len(cards), 4)
     frame = read_frame(rgb)
