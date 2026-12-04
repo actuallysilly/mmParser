@@ -1,0 +1,170 @@
+<title>Python port status</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a status report Silly reads to pick the work back up
+   IDEA same newspaper desk as the 11-30 build report, so the series reads as one
+   PICTURE where the code lives: three places, what each holds, the gap between them
+   COLOUR pale pink ground, ink, teal = done/live, claret = needs you
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT finding + three-place picture first; then done, waiting on you, to try, next */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#5b524d,#b3a79f);--line:light-dark(#e8cfc6,#3a2f2a);--card:light-dark(#ffffff,#251c18);--teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#ff7aa3);--tealbg:light-dark(#dff1f2,#123a3e);--clabg:light-dark(#f9dde6,#4a1a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);max-width:22ch}
+h2{font-size:26px;margin-bottom:10px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:72ch}
+.sub{color:var(--mute)}
+.sec{border-top:3px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--teal)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0 6px}
+.fact{border-top:2px solid var(--ink);padding-top:6px}
+.fact .n{font-weight:800;font-size:26px;white-space:nowrap}
+.fact .l{font-size:13px;color:var(--mute)}
+/* the picture: three places */
+.places{display:grid;grid-template-columns:minmax(0,1fr) 2.4em minmax(0,1fr) 2.4em minmax(0,1fr);gap:8px;align-items:stretch;margin-top:20px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.pl.live{border:2px solid var(--teal)}
+.pl.work{border:2px dashed var(--claret)}
+.pl h3{margin:0;font-size:18px}
+.pl .where{font-size:13px;color:var(--mute)}
+.pl ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.pl li{margin-bottom:3px}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--tealbg);color:var(--teal)}
+.tag.c{background:var(--clabg);color:var(--claret)}
+.arr{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:12px;color:var(--mute);gap:4px}
+.arr b{font-size:26px;color:var(--claret);line-height:1}
+.scroll{overflow-x:auto;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td:first-child{white-space:nowrap;font-weight:600}
+.you{color:var(--claret);font-weight:600}
+.ok{color:var(--teal);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--claret);border-radius:8px;padding:12px 14px;margin:10px 0}
+.q b{display:block;margin-bottom:4px}
+.q .said{font-size:14px;color:var(--mute);margin-bottom:6px}
+.q p{margin:0;font-size:15px}
+.tip{background:var(--tealbg);border-radius:8px;padding:10px 14px;font-size:15px;margin:12px 0}
+ol.n{padding-left:22px;margin:6px 0}
+ol.n li{margin-bottom:8px}
+@media(max-width:820px){.places{grid-template-columns:minmax(0,1fr)}.arr{flex-direction:row;padding:2px 0}.arr b{transform:rotate(90deg)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}td:first-child{white-space:normal}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>The port is built up to Nov 30. None of the last batch is in your MMA yet.</h1>
+  <p class="sub" style="margin-top:10px">Status on 2026-12-04, to pick the work back up. Nothing has been built since Nov 30: the next step is yours (bring the work copy over), then the proposals below.</p>
+  <div class="facts">
+    <div class="fact"><div class="n">22</div><div class="l">finished steps waiting in the work copy</div></div>
+    <div class="fact"><div class="n">110</div><div class="l">files changed there (+5,231 / −568 lines)</div></div>
+    <div class="fact"><div class="n">8</div><div class="l">windows now run in Python</div></div>
+    <div class="fact"><div class="n">0</div><div class="l">pushed anywhere: the only copy is this PC</div></div>
+  </div>
+
+  <div class="places" aria-label="Where the code lives">
+    <div class="pl live">
+      <span class="tag">running now</span>
+      <h3>Your MMA</h3>
+      <div class="where"><code>D:\Software\Dev\Chatting\MMA</code> · branch <code>python-port</code></div>
+      <ul>
+        <li>Everything up to Nov 29: Screen Map detection, OCR v3, triple parse, <code>__menu</code>, profiles, new userdata folders</li>
+        <li>Python Settings, Tools, Hotkeys</li>
+        <li>Hotstrings manager started (page did not render yet)</li>
+      </ul>
+    </div>
+    <div class="arr"><b>←</b>merge + one restart, when you say</div>
+    <div class="pl work">
+      <span class="tag c">waiting for you</span>
+      <h3>Work copy</h3>
+      <div class="where"><code>D:\Software\Dev\Chatting\MMA-work</code> · branch <code>python-port-work</code></div>
+      <ul>
+        <li>Hotstrings manager, Activity chart, payout calculator, chat simulator, mass library in Python</li>
+        <li>Parse button uses the Python parser</li>
+        <li>One window host, one logger, quiet mma.log, log Timeline</li>
+        <li><code>live\</code> → <code>internals\</code>, AI data → <code>data\ai\</code></li>
+      </ul>
+    </div>
+    <div class="arr"><b>←</b>after a few shifts on the Python Parse</div>
+    <div class="pl">
+      <span class="tag c">after the trial</span>
+      <h3>Parser removal</h3>
+      <div class="where">branch <code>parser-removal</code></div>
+      <ul>
+        <li>Deletes <code>parser.ahk</code> (833 lines)</li>
+        <li>Python is held to the AHK parser's frozen answers on 66 test pastes</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>What got done</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Day</th><th>Built</th></tr></thead>
+    <tbody>
+      <tr><td>Nov 28</td><td>Your catalogue answers acted on: Branch builder, AFK click and the old pinger removed (Branch builder's idea kept in <code>docs/dev/decisions.md</code> §9); F24 clash fixed; pitches became hotstrings; auto anti-CC + <code>__acc</code>; OCR → clipboard (Ctrl+Shift+Win+R / <code>__ocr</code>); clipboard history; usage log; Screen Map owns model detection with a wrong-model guard; Debug Suite; the PC-wheeze fix; the parser's <code>---</code> bug.</td></tr>
+      <tr><td>Nov 29</td><td>Triple parse; <code>f1.1 / f1.2 / f1.3</code>; profiles (<code>__profile</code>); <code>__menu</code> ranked by use; <code>__idea</code>; one-shot editable follow-up key (Ctrl+Shift+Win+E); click wall and next follow-up through Screen Map; OCR reader v3 live (3 fonts, 210 emoji); archive back on; Morgan merged into CIN; userdata in four folders; docs reorganised with one <code>docs/ROADMAP.md</code>; the todo board.</td></tr>
+      <tr><td>Nov 29–30</td><td><b>Phase 1 of the port, the windows:</b> Settings (121 rows identical to AHK), Tools, Hotkeys (106 rows identical), Hotstrings manager (155 hotstrings read the same, edits byte-identical), Activity chart, payout calculator, chat simulator, mass library. Old AHK windows moved to <code>retired/</code>.</td></tr>
+      <tr><td>Nov 30</td><td><b>Phases 2 and 4:</b> parser, archive and Export in Python (345 of 345 pastes identical); Parse uses it, with kill switch <code>MassParser=ahk</code>; one window host (a second window opens in 0.47 s); one Python logger in mma.log's shape; mma.log from 72,753 lines a shift to ~1,600; one message sender; log Timeline in the Debug Suite (you said yes to the mockup).</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub">Full detail: <a href="https://claude.ai/artifact/JdRimUQCLs8bLS5AnFCsyE">Nov 30 build report</a> · plan: <a href="https://claude.ai/artifact/VBFZV8c75uEn8KVr384p7L">AHK → Python plan</a> · list: <a href="https://claude.ai/artifact/K2ai16ELJydh1m8Sa7zYEP">todo board</a> · history: <code>docs/ROADMAP.md</code> §8.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap two">
+  <div>
+    <h2>Waiting on you</h2>
+    <div class="q"><b>1. Bring the work copy over?</b><p>One merge and one MMA restart, between shifts. If anything is off, <code>MassParser=ahk</code> in settings.cfg brings the old Parse back.</p></div>
+    <div class="q"><b>2. Chat lab</b><div class="said">On the board you asked: "the fuck is fans eye view"</div><p>My mistake in naming it. In your catalogue answers you wanted an "arena mode and a fanview mode". Fanview means looking at <i>your real fan chats</i> (what Fan Viewer does) inside TestFlow, so you can review them and make notes on demand. The <a href="https://claude.ai/artifact/JdRimUQCLs8bLS5AnFCsyE#chatlab">Chat lab proposal</a> puts Fans, Practice (TestFlow + Arena), Live and Import in one window. It needs three yes/no answers from you.</p></div>
+    <div class="q"><b>3. Fan database</b><p>Should the 6,950 fan files become one <code>fans.db</code>? Two answers needed on <a href="https://claude.ai/artifact/JdRimUQCLs8bLS5AnFCsyE#fandb">the proposal</a>: go ahead with import + test, and where it lives.</p></div>
+    <div class="q"><b>4. Profiles</b><div class="said">You said: "there should be a default keyset when creating a new profile and then when they edit they can just switch it on"</div><p>Here's how I read it: a new profile starts on MMA's defaults, and a key the person changes overrides just that one key. Everything else keeps following the defaults, so when you improve a default, everyone gets it. Is that right?</p></div>
+    <div class="q"><b>5. Scripting tool</b><div class="said">You asked: "How do we do this?"</div><p>It starts with an interview, not code. Bring me 2–3 click routines you'd want to record, and we'll design the tool around those.</p></div>
+  </div>
+  <div>
+    <h2>Plainer: f1.1</h2>
+    <div class="q" style="border-left-color:var(--teal)"><div class="said">You wrote: "i dont understand"</div><p>A follow-up can be up to 3 messages, sent one after another. To mark which message is which, you used to write <code>f1</code>, <code>f1.5</code>, <code>f1.7</code>. Now you can also write <code>f1.1</code>, <code>f1.2</code>, <code>f1.3</code>, meaning follow-up 1, message 1, 2, 3. The old way still works. It's only an easier name.</p></div>
+    <h2 style="margin-top:22px">Try once it's live</h2>
+    <div class="scroll"><table>
+      <tbody>
+        <tr><td>Triple parse</td><td>Your test failed because MMA hadn't restarted. Your exact paste works on the new parser.</td></tr>
+        <tr><td>Click wall</td><td>Click another chat in the middle of a 3-part send: it should wait, then open.</td></tr>
+        <tr><td>Editable send</td><td>Ctrl+Shift+Win+E, then f1: the text is typed but not sent.</td></tr>
+        <tr><td><code>__menu</code></td><td>Every feature with its key, ranked by your use.</td></tr>
+        <tr><td>Clipboard</td><td>Ctrl+Win+V for a day. Is 25 entries the right size?</td></tr>
+        <tr><td><code>__lore</code>, ghost</td><td>Marked "later" on the board.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap two">
+  <div>
+    <h2>Next on my side</h2>
+    <ol class="n">
+      <li><b>Next follow-up, reliable:</b> a short proposal on what "sure" means. If it isn't sure, it sends nothing and shows a tooltip.</li>
+      <li><b>Sales tally, unsend, fast Infloww actions:</b> a proposal on which matters most per shift.</li>
+      <li><b>Screen readers onto Screen Map:</b> needs 20 minutes with you on Fansly.</li>
+      <li><b>Main window in Python:</b> a pixel-identical mockup first. Its look stays exactly as it is.</li>
+      <li><b>Runner starts the AHK scripts:</b> waits on the "one AHK program" decision.</li>
+      <li><b>Folder move</b> (core / data_harvesting / ai / tools / tests, approved Nov 30): once, after the main window port.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Ground rules</h2>
+    <ol class="n">
+      <li>I build only in the work copy while you work. No windows in front of you, nothing restarted.</li>
+      <li>Any on-screen change is shown to you as a page first and built only after your yes.</li>
+      <li>Every replaced piece gets a side-by-side test against the AHK version before the AHK code is deleted.</li>
+      <li>Nothing gets pushed. <span class="you">Because of that, there's no backup of this work off this PC.</span> Making the repo private (on the board) would allow one.</li>
+    </ol>
+  </div>
+</div></section>

@@ -1,0 +1,231 @@
+<title>Full-day plan, Dec 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the whole day, block by block, the way I'd want it to go
+   IDEA a shift sheet: hours down the side, blocks sized by time, each with proof of done
+   PICTURE the day bar: ten blocks at true length across the top, coloured by who they need
+   COLOUR pale pink ground, ink, teal = I just do it, claret = needs your yes, grey = only if time
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT finding title; day bar; evidence strip; blocks in order; what waits on you; end of day */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#5b524d,#b3a79f);--line:light-dark(#e8cfc6,#3a2f2a);--card:light-dark(#ffffff,#251c18);--teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#ff7aa3);--grey:light-dark(#9b8f88,#6f6560);--tealbg:light-dark(#dff1f2,#123a3e);--clabg:light-dark(#f9dde6,#4a1a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);max-width:24ch}
+h2{font-size:26px;margin-bottom:10px}
+p{margin:0 0 10px;max-width:72ch}
+.sub{color:var(--mute)}
+.sec{border-top:3px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--teal)}
+/* day bar */
+.day{display:flex;gap:3px;margin-top:22px;height:64px}
+.day a{display:flex;align-items:flex-end;padding:6px 7px;border-radius:4px;background:var(--teal);color:var(--bg);text-decoration:none;font-weight:600;font-size:13px;line-height:1.1;overflow:hidden}
+.day a.c{background:var(--claret)}
+.day a.g{background:var(--grey)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--teal)}
+.key .c::before{background:var(--claret)}.key .g::before{background:var(--grey)}
+/* evidence */
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.e{border-top:2px solid var(--ink);padding-top:6px}
+.e .n{font-weight:800;font-size:28px;white-space:nowrap}
+.e .l{font-size:14px;color:var(--mute)}
+.uses{margin-top:16px}
+.u{display:grid;grid-template-columns:11em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.u i{display:block;height:14px;border-radius:2px;background:var(--teal)}
+.u i.z{background:var(--claret);width:3px!important}
+.u .num{text-align:right;font-variant-numeric:tabular-nums}
+/* blocks */
+.blk{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.when{font-weight:800;font-size:15px}
+.when small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.blk h3{font-size:20px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--tealbg);color:var(--teal);white-space:nowrap;letter-spacing:0}
+.badge.c{background:var(--clabg);color:var(--claret)}
+.badge.g{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;margin-top:8px}
+.cols ol,.cols ul{margin:0;padding-left:20px;font-size:15px}
+.cols li{margin-bottom:5px}
+.done{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.done b{display:block;margin-bottom:4px}
+.why{font-size:15px;color:var(--mute);margin:6px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+ol.n,ul.n{padding-left:22px;margin:6px 0}
+ol.n li,ul.n li{margin-bottom:8px}
+@media(max-width:820px){.cols,.two{grid-template-columns:minmax(0,1fr)}.blk{grid-template-columns:minmax(0,1fr);gap:4px}.day{height:auto;flex-wrap:wrap}.day a{flex:1 1 30%!important;min-height:40px}.axis{display:none}.u{grid-template-columns:8.5em minmax(0,1fr) 2.6em}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>A full day: fix the sends that silently do nothing, get the merge ready, and three proposals.</h1>
+  <p class="sub" style="margin-top:10px">Thursday, Dec 4: what I'd want done by tonight. Your MMA has been running since 12:07, so I'm treating you as on shift. All of it is built in the work copy: nothing restarts, nothing opens on your screen, nothing is pushed. Red blocks wait for your yes; I skip past them until it comes.</p>
+  <nav class="day" aria-label="The day at true length">
+    <a href="#b1" style="flex:6">1 Merge ready</a>
+    <a href="#b2" class="c" style="flex:1">2</a>
+    <a href="#b3" style="flex:4">3 Usage week</a>
+    <a href="#b4" class="c" style="flex:9">4 Dead sends</a>
+    <a href="#b5" style="flex:8">5 Next follow-up</a>
+    <a href="#b6" style="flex:6">6 Sales tally</a>
+    <a href="#b7" style="flex:6">7 Window mockups</a>
+    <a href="#b8" class="g" style="flex:6">8 Main window</a>
+    <a href="#b9" style="flex:3">9 Wrap</a>
+  </nav>
+  <div class="axis"><span>start</span><span>+2 h</span><span>+4 h</span><span>+6 h</span><span>+8 h</span><span>+9 h</span></div>
+  <div class="key"><span>I just do it</span><span class="c">needs your yes</span><span class="g">only if time and you're off shift</span></div>
+</div></section>
+
+<section class="band sec"><div class="wrap two">
+  <div>
+    <h2>Why this order: last week's numbers</h2>
+    <div class="ev">
+      <div class="e"><div class="n">252 of 335</div><div class="l">uses since Nov 28 were follow-up sends (fu1, fu2, fu3). Sending is the job; anything that breaks it comes first.</div></div>
+      <div class="e"><div class="n">68</div><div class="l">sends refused in today's logs alone: "read off a tab that is no longer lit". You pressed the key and nothing happened.</div></div>
+      <div class="e"><div class="n">0</div><div class="l">presses of the sales tally, anti-CC key, editable send or timer this week.</div></div>
+    </div>
+  </div>
+  <div>
+    <h2>What you actually pressed</h2>
+    <div class="uses" id="uses"></div>
+    <p class="sub" style="margin-top:8px">Last 7 days, from your usage log (<code>tools/usage_report.py</code>). Red = never pressed.</p>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>The day, block by block</h2>
+
+  <div class="blk" id="b1"><div class="when">~1½ h<small>first</small></div><div>
+    <h3>1 · Get the merge ready <span class="badge">no input</span></h3>
+    <div class="cols">
+      <ol>
+        <li>Run all 35 test files in <code>MMA-work</code> against the 22 waiting steps.</li>
+        <li>Fix the Hotstrings manager page that didn't render: the last open bug on your copy.</li>
+        <li>Rehearse the merge: it's a fast-forward (the work copy only adds on top of yours), so check that, plus the userdata rename <code>live\</code> → <code>internals\</code>, on a throwaway copy of your userdata.</li>
+        <li>Write the after-restart checklist: what looks different (nothing), what's new, the kill switch.</li>
+      </ol>
+      <div class="done"><b>Done when</b>every test green (or each red one explained), the rename rehearsed on a copy, and a 1-minute merge you can say yes to between shifts.</div>
+    </div>
+  </div></div>
+
+  <div class="blk" id="b2"><div class="when">15 min<small>once you answer</small></div><div>
+    <h3>2 · Offline backup <span class="badge c">yes to the place</span></h3>
+    <div class="cols">
+      <ul><li>One git backup file holding every branch, written to <code>E:\Backups\MMA\</code> (130 GB free), refreshed at the end of every session.</li><li>Your userdata isn't in git. I'd add a copy of <code>userdata\config</code> beside it (small), but not the 232 MB shift log.</li></ul>
+      <div class="done"><b>Done when</b>the backup file is restored into a temp folder and its newest commit matches the work copy's.</div>
+    </div>
+    <p class="why">Today the only copy of 3 weeks of work is drive D:.</p>
+  </div></div>
+
+  <div class="blk" id="b3"><div class="when">~1 h</div><div>
+    <h3>3 · Week-one usage review <span class="badge">no input</span></h3>
+    <div class="cols">
+      <ul>
+        <li>Most of the Nov 28–29 features are now a week old, which is when the daily-driver rule says to check them.</li>
+        <li>For each one never pressed (sales tally, anti-CC key, OCR → clipboard key, editable send, timer, Quick Actions, Debug Suite), say which of three it is: <b>you forgot it exists</b>, <b>it didn't work</b> (look for errors in the logs), or <b>you don't need it</b>.</li>
+        <li>Check whether auto anti-CC (the hotstring) replaced the key. If so, the key can go.</li>
+      </ul>
+      <div class="done"><b>Done when</b>each feature has a "keep / make easier to reach / retire" line on the todo board for you to tick.</div>
+    </div>
+  </div></div>
+
+  <div class="blk" id="b4"><div class="when">~2 h</div><div>
+    <h3>4 · The sends that silently do nothing <span class="badge c">yes before it goes live</span></h3>
+    <div class="cols">
+      <ol>
+        <li>Pull every refused send out of the logs I have and line each one up with the keypress that caused it. Count how many came within a second of you switching models.</li>
+        <li>The likely fix: instead of refusing at once, wait about a quarter second and read the tab again. If the lit tab now shows a known model, send to it. If not, refuse, and show a tooltip saying why ("model just changed, press again") instead of the current silence.</li>
+        <li>Also split the ~3,600 "no active model name" lines into background checks (harmless) and real keypresses (a send that did nothing).</li>
+        <li>Build it in the work copy behind a setting, and test it by replaying today's log.</li>
+      </ol>
+      <div class="done"><b>Done when</b>a one-page finding: how many presses died, why, the fix, and replay proof that it would never have sent to the wrong model. It goes live only with your yes.</div>
+    </div>
+    <p class="why">Sending to the right model is the area you called my expertise. The wrong-model guard works (zero wrong sends), but it costs you dead keypresses.</p>
+  </div></div>
+
+  <div class="blk" id="b5"><div class="when">~2 h</div><div>
+    <h3>5 · Proposal: a next follow-up that's never wrong <span class="badge">no input to write it</span></h3>
+    <div class="cols">
+      <ul>
+        <li>"Sure" as checkable rules: which of your sent lines it must find on screen, how closely it must match, and what happens with gaps (f1 + f3, no f2).</li>
+        <li>Every "not sure" case named, with its tooltip text.</li>
+        <li>Each rule tested on the chats already recorded in your shift log: how often it would have sent, and how often it would have picked wrong.</li>
+      </ul>
+      <div class="done"><b>Done when</b>a page with numbers and yes/no questions. No code until you answer.</div>
+    </div>
+  </div></div>
+
+  <div class="blk" id="b6"><div class="when">~1½ h</div><div>
+    <h3>6 · Proposal: a sales tally you trust <span class="badge">no input to write it</span></h3>
+    <div class="cols">
+      <ul>
+        <li>What the end-of-shift tally must say: total, per model, and the PPV-to-fans ratio you watch to tell a good shift from a bad one.</li>
+        <li>Why the current one (Ctrl+Shift+Win+S) hasn't been used: run it on a recording of a past shift and compare with what was really sold.</li>
+        <li>Unsend and the other fast Infloww actions, as a short list ranked by how often you'd use each.</li>
+      </ul>
+      <div class="done"><b>Done when</b>a page with a test on one real shift and yes/no questions.</div>
+    </div>
+  </div></div>
+
+  <div class="blk" id="b7"><div class="when">~1½ h</div><div>
+    <h3>7 · Mockups for the next windows to port <span class="badge">for your approval</span></h3>
+    <div class="cols">
+      <ul>
+        <li>The windows still only in AHK that are small and stand alone: <b>PPV picker</b> (204 lines), <b>Timer</b> (185), <b>Archive</b> window (730).</li>
+        <li>One page showing each as it is today, side by side with the Python page: same look, so you can see nothing changes.</li>
+      </ul>
+      <div class="done"><b>Done when</b>one approval page. I start porting them the session after your yes.</div>
+    </div>
+  </div></div>
+
+  <div class="blk" id="b8"><div class="when">~2 h<small>only if</small></div><div>
+    <h3>8 · Main window mockup <span class="badge g">only when you're off shift</span></h3>
+    <div class="cols">
+      <ul><li>The step before the main window port: a pixel-for-pixel HTML copy you can compare with the real one. Its look stays exactly as it is.</li><li>It needs a capture of the real window. If that can't happen without touching your screen, it waits.</li></ul>
+      <div class="done"><b>Done when</b>an overlay page where you slide between the real window and the copy.</div>
+    </div>
+  </div></div>
+
+  <div class="blk" id="b9"><div class="when">~45 min<small>last</small></div><div>
+    <h3>9 · Wrap up <span class="badge">no input</span></h3>
+    <div class="cols">
+      <ul><li>Commit everything in the work copy. Rebase <code>parser-removal</code> onto it so it stays one step from ready.</li><li>Refresh the backup (if you said yes).</li><li>Add the day to <code>docs/ROADMAP.md</code> §8 and the todo board, and write a short evening report linking each finished page.</li></ul>
+      <div class="done"><b>Done when</b>you can read one page tonight and know what to answer.</div>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="band sec"><div class="wrap two">
+  <div>
+    <h2>What I wish were done too, but needs you</h2>
+    <ul class="n">
+      <li><b>The merge itself:</b> your yes and one restart between shifts.</li>
+      <li><b>Chat lab:</b> 3 answers (TestFlow + Fan Viewer + Live Trainer + Video import in one window).</li>
+      <li><b>Fan database:</b> 2 answers (6,950 files → one <code>fans.db</code>).</li>
+      <li><b>Profiles:</b> confirm that a new profile follows the defaults and only the keys a person changes are their own.</li>
+      <li><b>Fansly detection:</b> 20 minutes together.</li>
+      <li><b>Scripting tool:</b> 2–3 example click routines from you.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Answer when you can</h2>
+    <ol class="n">
+      <li>Okay to this order? (Block 4 first is my pick if you only want one thing.)</li>
+      <li>Is <code>E:\Backups\MMA\</code> okay for the backup?</li>
+      <li>When does your shift end? That decides block 8.</li>
+    </ol>
+    <p class="sub">Status so far: <a href="https://claude.ai/artifact/BStAS6suiYDimiBTCbaSQF">port status report</a>.</p>
+  </div>
+</div></section>
+
+<script>
+{
+  const U = [["fu1 send",146],["fu2 send",75],["fu3 send",31],["focus chat",14],["top chat",11],["click PPV",8],["Discord import",8],["PPV send",11],["OCR grab",3],["__menu",2],["clipboard",2],["sales tally",0],["anti-CC key",0],["editable send",0],["timer",0]];
+  const max = Math.max(...U.map(r => r[1]));
+  document.getElementById("uses").innerHTML = U.map(r => `<div class="u"><span>${r[0]}</span><i class="${r[1] ? "" : "z"}" style="width:${r[1] / max * 100}%"></i><span class="num">${r[1]}</span></div>`).join("");
+}
+</script>

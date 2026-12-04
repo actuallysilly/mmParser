@@ -1,0 +1,131 @@
+<title>Today's plan, Dec 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a one-day plan Silly okays or edits
+   IDEA the same desk as the status report: a day's running order, like a shift sheet
+   PICTURE the running order itself: five numbered blocks down one rail, each marked "no input" or "needs your yes"
+   COLOUR pale pink ground, ink, teal = I just do it, claret = needs you
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT title + one-line ask; the rail; then what I will not touch and your quick answers */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#5b524d,#b3a79f);--line:light-dark(#e8cfc6,#3a2f2a);--card:light-dark(#ffffff,#251c18);--teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#ff7aa3);--tealbg:light-dark(#dff1f2,#123a3e);--clabg:light-dark(#f9dde6,#4a1a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);max-width:24ch}
+h2{font-size:24px;margin-bottom:10px}
+p{margin:0 0 10px;max-width:70ch}
+.sub{color:var(--mute)}
+.sec{border-top:3px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--teal)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 4px;font-size:14px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--teal)}
+.key span.c::before{background:var(--claret)}
+/* the running order */
+.rail{position:relative;margin-top:22px;display:flex;flex-direction:column;gap:14px}
+.rail::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:3px;background:var(--line)}
+.step{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--teal);color:var(--bg);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.step.c .dot{background:var(--claret)}
+.step.opt .dot{background:var(--card);color:var(--mute);border:2px dashed var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.step.c .card{border-left:4px solid var(--claret)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.top h3{font-size:19px}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--tealbg);color:var(--teal);white-space:nowrap}
+.step.c .badge{background:var(--clabg);color:var(--claret)}
+.step.opt .badge{background:var(--bg);color:var(--mute)}
+.card p{margin:8px 0 0;font-size:15px}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.card li{margin-bottom:3px}
+.out{font-size:14px;color:var(--mute);margin-top:8px}
+.out b{color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+ol.n,ul.n{padding-left:22px;margin:6px 0}
+ol.n li,ul.n li{margin-bottom:8px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:36px minmax(0,1fr);gap:10px}.dot{width:36px;height:36px;font-size:16px}.rail::before{left:16px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Today: get the merge ready, back up your work, and two proposals for you to answer.</h1>
+  <p class="sub" style="margin-top:10px">Thursday, Dec 4. Everything happens in the work copy (<code>MMA-work</code>). Nothing is restarted, nothing opens on your screen, nothing is pushed. Two steps need a yes from you first.</p>
+  <div class="key"><span>I just do it</span><span class="c">needs your yes</span></div>
+
+  <div class="rail">
+    <div class="step">
+      <div class="dot">1</div>
+      <div class="card">
+        <div class="top"><h3>Get the merge ready</h3><span class="badge">no input</span></div>
+        <p>Run all 35 test files in the work copy against the 22 waiting steps: Parse parity (345 pastes), Settings and Hotkeys rows, Hotstrings manager, logger, message sender. Make sure the Hotstrings manager page actually renders. That was the last open bug on your copy.</p>
+        <div class="out"><b>You get:</b> green or red for each step, and a short "what changes after the restart" list, so the merge takes one minute whenever you pick the moment.</div>
+      </div>
+    </div>
+
+    <div class="step c">
+      <div class="dot">2</div>
+      <div class="card">
+        <div class="top"><h3>A backup that never leaves the PC</h3><span class="badge">yes to the location</span></div>
+        <p>Right now all of this work exists only on D:. I'd write every branch into one git backup file on <b>E:</b> (130 GB free) and refresh it at the end of every session. It's not a push, and nothing goes online.</p>
+        <div class="out"><b>Asking:</b> is <code>E:\Backups\MMA\</code> okay, or somewhere else?</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="dot">3</div>
+      <div class="card">
+        <div class="top"><h3>Proposal: next follow-up that is never wrong</h3><span class="badge">no input to write it</span></div>
+        <p>Your catalogue answer: "if it's unsure it does nothing and sends a tooltip". The proposal spells out what "sure" means, as rules you can check:</p>
+        <ul>
+          <li>Which of your last messages it must find on screen, and how exactly it must match</li>
+          <li>What it does on a sparse mass (f1 and f3, no f2)</li>
+          <li>Every "not sure" case and the tooltip text for it</li>
+        </ul>
+        <p>Each rule gets tested on your real recorded chats, so the page shows how often it would have sent, and how often it would have been wrong.</p>
+        <div class="out"><b>You get:</b> one page with yes/no questions. No code until you answer.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="dot">4</div>
+      <div class="card">
+        <div class="top"><h3>Proposal: sales tally first</h3><span class="badge">no input to write it</span></div>
+        <p>You called the sales tally very important, and unsend doesn't work. The proposal covers what a tally should answer at the end of a shift (total, per model, the PPV/fans ratio you watch), why today's Ctrl+Alt+S is unproven, and how to prove it on a recording before trusting it live. Unsend and the other fast Infloww actions get a short list ranked by how often you'd use them.</p>
+        <div class="out"><b>You get:</b> one page with yes/no questions.</div>
+      </div>
+    </div>
+
+    <div class="step c opt">
+      <div class="dot">5</div>
+      <div class="card">
+        <div class="top"><h3>If time is left: main window mockup</h3><span class="badge">for your approval later</span></div>
+        <p>The step before porting the main window: an HTML copy of it, pixel for pixel, for you to compare with the real one. Its look doesn't change. I'd capture the real window in the background without bringing it forward. If that can't be done without touching your screen, I skip this until you're off shift.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap two">
+  <div>
+    <h2>Not today</h2>
+    <ul class="n">
+      <li><b>The merge itself.</b> It happens when you say, between shifts.</li>
+      <li><b>Chat lab, fan database, profiles.</b> Each waits on your answers (see the <a href="https://claude.ai/artifact/BStAS6suiYDimiBTCbaSQF">status report</a>).</li>
+      <li><b>Screen readers onto Screen Map.</b> Needs 20 minutes with you on Fansly.</li>
+      <li><b>Scripting tool.</b> Needs your 2–3 example click routines first.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What I need from you</h2>
+    <ol class="n">
+      <li>Okay to this order, or move something up?</li>
+      <li>The backup location for step 2.</li>
+      <li>Are you on shift today? If so, step 5 waits for sure.</li>
+    </ol>
+    <p class="sub">At the end of the day I add what got done to <code>docs/ROADMAP.md</code> §8 and to the todo board.</p>
+  </div>
+</div></section>

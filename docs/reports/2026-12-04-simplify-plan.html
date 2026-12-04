@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMA: the right tool for each job, then as simple as it can be</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE engineer to owner: what has to happen, in order, and what only you can decide
+   IDEA a renovation plan: what each room is for, what's built twice, what's junk, the order of work
+   PICTURE the "two of everything" table + a before/after bar of AHK lines
+   COLOUR pale pink ground, ink, teal = I just do it, claret = needs your yes, grey = later
+   TYPE Libre Franklin 800 + Libre Franklin */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#5b524d,#b3a79f);--line:light-dark(#e8cfc6,#3a2f2a);--card:light-dark(#ffffff,#251c18);--teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#ff7aa3);--grey:light-dark(#9b8f88,#6f6560);--tealbg:light-dark(#dff1f2,#123a3e);--clabg:light-dark(#f9dde6,#4a1a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);max-width:26ch}
+h2{font-size:26px;margin-bottom:10px}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:74ch}
+.sub{color:var(--mute)}
+.sec{border-top:3px solid var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--teal)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px;margin-top:22px}
+.e{border-top:2px solid var(--ink);padding-top:6px}
+.e .n{font-weight:800;font-size:28px;white-space:nowrap}
+.e .l{font-size:14px;color:var(--mute)}
+.callout{background:var(--clabg);border-left:4px solid var(--claret);border-radius:6px;padding:14px 16px;margin:16px 0;max-width:80ch}
+.callout b{color:var(--claret)}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--tealbg);color:var(--teal);white-space:nowrap}
+.badge.c{background:var(--clabg);color:var(--claret)}
+.badge.g{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.bars{margin:16px 0 6px;max-width:820px}
+.bar{display:grid;grid-template-columns:12em minmax(0,1fr) 5em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:18px;border-radius:3px;background:var(--teal)}
+.bar i.c{background:var(--claret)}.bar i.g{background:var(--grey)}
+.bar .num{text-align:right;font-variant-numeric:tabular-nums}
+.step{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.step .k{font-weight:800;font-size:30px;line-height:1}
+.step h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.step ul{margin:4px 0;padding-left:20px}
+.step li{margin-bottom:4px}
+.gate{font-size:14px;color:var(--mute);margin-top:6px}
+.gate b{color:var(--ink)}
+pre.tree{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;max-width:760px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+ol.q li{margin-bottom:12px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:8em minmax(0,1fr) 4em}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>To finish MMA: one copy of every part, each in the language that suits it, and the leftovers cleared out.</h1>
+  <p class="sub" style="margin-top:10px">Thursday, Dec 4. This is everything I think it takes to turn MMA into a clean, high-quality repository that does its job. I counted it all from the work copy today. Nothing here is built yet. Red items need your yes.</p>
+  <div class="ev">
+    <div class="e"><div class="n">49,438</div><div class="l">lines of AutoHotkey in 150 files (37,300 of them in <code>src/</code>)</div></div>
+    <div class="e"><div class="n">31,030</div><div class="l">lines of Python in 134 files</div></div>
+    <div class="e"><div class="n">8</div><div class="l">parts that exist twice, built in two ways</div></div>
+    <div class="e"><div class="n">~9,000</div><div class="l">lines nobody runs (old windows, probes, a second main window)</div></div>
+    <div class="e"><div class="n">57</div><div class="l">test files, but no single "run all tests" command</div></div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>First, a finding that changes the plan</h2>
+  <p>Your live MMA runs the <b>Win32 windows</b> everywhere. Your settings say <code>MainWindowShell=legacy</code>, <code>SettingsShell=legacy</code> and <code>HotkeysShell=legacy</code>. Those plain AHK windows are the "original MMA designs" you use every day.</p>
+  <p>The Python windows you saw and hated today were not new designs. They were the <b>old WebView pages</b> (an Edge-drawn version of the same windows, from the summer), moved into Python. You never chose those pages: MMA made them the default, and you switched them off.</p>
+  <div class="callout"><b>What this means.</b> The 5-phase plan put "windows to Python" first. I now think that was the wrong order, and for the main window the wrong goal. The Win32 windows work and you like them. Moving them buys nothing for you and risks the look. The real wins from the port are the <b>eyes</b> (screen reading) and the <b>data</b>. So I propose: windows stay in AHK unless a window has a real problem, and every change to one goes through an HTML design page first.</div>
+  <p>One more thing to watch: the work copy already switches the Hotkeys and Settings windows over to the Python pages. Before anything is merged, that switch has to be undone, so your Win32 Hotkeys and Settings windows stay.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>The right tool for each job</h2>
+  <p>A part belongs in whichever language does its job best, not in whichever it happened to be written in first.</p>
+  <div class="tw"><table>
+    <tr><th>Job</th><th>Tool</th><th>Why</th><th>Today</th></tr>
+    <tr><td><b>Hands</b>: hotkeys, hotstrings, paste + Enter, click wall, model keys</td><td>AHK</td><td>This is what AHK is built for. Python would need extra libraries to do it worse.</td><td>AHK <span class="badge">right</span></td></tr>
+    <tr><td><b>Your daily windows</b>: main window, Settings, Hotkeys, follow-up picker, Tools</td><td>AHK (Win32)</td><td>You like them and they work. The main window's look is iconic.</td><td>AHK <span class="badge">right</span>, but a second WebView copy lingers</td></tr>
+    <tr><td><b>Eyes</b>: reading model names, Fansly, pills, reply box, OCR</td><td>Python</td><td>The OCR reader you trained (98.7%) and Screen Map are Python. The AHK readers use Windows OCR, which garbles names.</td><td><span class="badge c">both</span></td></tr>
+    <tr><td><b>Data</b>: parser, mass library, archive, usage, logs</td><td>Python</td><td>Text and files are far easier and safer to test in Python. Parity tests already exist.</td><td><span class="badge c">both</span> (Python built, AHK still running)</td></tr>
+    <tr><td><b>Big viewer windows</b>: Fan Viewer, TestFlow, Debug Suite, Live Trainer</td><td>Python web pages</td><td>Lots of data on screen, opened off shift.</td><td>Python <span class="badge">right</span></td></tr>
+    <tr><td><b>AI</b>: drafts, reword, lore, chat reader, autoword</td><td>Python</td><td>Every model and library is Python.</td><td>Python <span class="badge">right</span></td></tr>
+    <tr><td><b>Keeping it all running</b>: starting, restarting, one tray icon</td><td>Python runner</td><td>The runner already supervises the Python tools. You said yes to "one AHK program" on Nov 30.</td><td><span class="badge c">half</span></td></tr>
+  </table></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Eight parts that exist twice</h2>
+  <p>This is most of the mess. Each twin means two places to fix every bug, and they slowly drift apart. For each, one copy stays and the other is deleted.</p>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Copy that stays</th><th>Copy that goes</th><th class="num">Lines gone</th><th>Needs</th></tr>
+    <tr><td>Main window</td><td>Win32 <code>main_window.ahk</code> (yours)</td><td>WebView shell + <code>WebView2.ahk</code> + its page</td><td class="num">~3,500</td><td><span class="badge c">your yes</span></td></tr>
+    <tr><td>Settings window</td><td>Win32 Settings (yours)</td><td>Python/WebView Settings page</td><td class="num">~1,300</td><td><span class="badge c">your yes</span></td></tr>
+    <tr><td>Hotkeys editor</td><td>Win32 editor (yours; currently in <code>retired/</code> in the work copy)</td><td>Python Hotkeys page</td><td class="num">~930</td><td><span class="badge c">your yes</span></td></tr>
+    <tr><td>Mass parser</td><td>Python <code>massparse.py</code> (66 of 66 pastes match)</td><td><code>parser.ahk</code></td><td class="num">794</td><td><span class="badge c">your Parse trial</span></td></tr>
+    <tr><td>Archive</td><td>Python <code>massarchive.py</code></td><td><code>archive.ahk</code></td><td class="num">663</td><td>trial, same as parser</td></tr>
+    <tr><td>Model detection (Infloww)</td><td>Python Screen Map + your OCR reader</td><td>AHK <code>model_detector</code>, pill/rail/reply scans</td><td class="num">~800</td><td>a week of clean usage log</td></tr>
+    <tr><td>Fansly detection + OCR</td><td>Python</td><td>AHK <code>fansly_*</code>, <code>OCR.ahk</code></td><td class="num">~2,800</td><td><span class="badge c">a Fansly session with you</span></td></tr>
+    <tr><td>Settings reader in Python</td><td><code>mmaini.py</code></td><td><code>llm/mmacfg.py</code></td><td class="num">35</td><td>nothing, I just do it</td></tr>
+  </table></div>
+  <p class="sub">Not twins, even though they look like it: the two loggers (one per language, same format, on purpose) and the two <code>reword.py</code> files (one swaps a single word, the other rewrites a whole message with the AI).</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Leftovers to clear out</h2>
+  <div class="two">
+    <div>
+      <h3>Code nobody runs</h3>
+      <ul>
+        <li><code>retired/</code>: 3,582 lines of old windows. Git keeps them forever, so the folder can go.</li>
+        <li>9 one-off probes in <code>tools/</code> (2,060 lines: <code>detection_overlay_debug</code>, <code>fansly_probe</code>, <code>detector_probe</code>, <code>nextfu_probe</code> …). Each becomes a real test or is deleted.</li>
+        <li>The WebView pages in <code>src/ui/webview/</code> once their twins are decided.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Docs that will go stale</h3>
+      <ul>
+        <li>52 Markdown files plus a 14-page developer guide that describes the AHK shells, including the WebView main window.</li>
+        <li>Keep three true documents: <code>README</code> (what MMA is and how to start it), <code>ROADMAP</code> (the plan) and <code>ARCHITECTURE</code> (what's where, and in which language). Rewrite the developer guide at the end, or move it to the archive.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Features nobody pressed in week one</h3>
+  <p>Sales tally (<code>^+#s</code>), the anti-CC key (<code>^#a</code>), editable send, the timer, Quick Actions and the Debug Suite. Not pressing something for a week doesn't prove you don't need it. Sales tally is one you called important, so I won't cut any of these without asking. You decide each one: keep, move to Tools, or delete.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>The order of work</h2>
+  <p>Every step leaves MMA working. A Python part replaces an AHK part only after a parity test passes and you've tried it for a few days, and then the AHK copy is deleted in the same step. No step is ever left with both copies running.</p>
+
+  <div class="step"><div class="k">0</div><div>
+    <h3>You answer the questions at the bottom <span class="badge c">your yes</span></h3>
+    <p>About 10 minutes. Mostly yes/no: which twins to keep, and the windows question.</p>
+  </div></div>
+
+  <div class="step"><div class="k">1</div><div>
+    <h3>Make the work copy safe to merge <span class="badge">I do it</span></h3>
+    <ul>
+      <li>Undo the switch to the Python Hotkeys and Settings windows, and bring the Win32 ones back out of <code>retired/</code>.</li>
+      <li>Commit what's waiting: the <code>position_test</code> fix and today's reports.</li>
+      <li>Take the backup of all branches and your config to <code>E:\Backups\MMA\</code>.</li>
+    </ul>
+    <p class="gate"><b>Done when:</b> all 37 safe tests pass and the work copy opens exactly the windows your MMA opens.</p>
+  </div></div>
+
+  <div class="step"><div class="k">2</div><div>
+    <h3>Bring over the invisible parts <span class="badge c">your yes</span></h3>
+    <p>The Python parser (behind its kill switch), the one logger and quiet <code>mma.log</code>, and the message sender. You see no change except a much smaller log. Then the Parse trial runs on real shifts.</p>
+    <p class="gate"><b>Done when:</b> a few shifts with no parse difference. Then <code>parser.ahk</code> and <code>archive.ahk</code> are deleted (branch <code>parser-removal</code> is ready).</p>
+  </div></div>
+
+  <div class="step"><div class="k">3</div><div>
+    <h3>Delete the unused twins <span class="badge c">your yes</span></h3>
+    <p>The WebView main window, <code>WebView2.ahk</code>, the Python Settings and Hotkeys pages, <code>mmacfg.py</code>, <code>retired/</code> and the probes. That's roughly 9,000 lines gone without touching anything you use.</p>
+  </div></div>
+
+  <div class="step"><div class="k">4</div><div>
+    <h3>Eyes to Python <span class="badge c">a Fansly session</span></h3>
+    <ul>
+      <li>Screen Map becomes the only thing that reads the screen. The AHK detectors and scans are deleted.</li>
+      <li>Fix the dead sends found this week (68 stale-tab refusals), as part of this step.</li>
+      <li>Fansly: one session with you so the detector learns your real pages, then <code>OCR.ahk</code> goes.</li>
+    </ul>
+    <p class="gate"><b>Done when:</b> a week of usage log with no wrong sends and fewer dead keypresses than this week.</p>
+  </div></div>
+
+  <div class="step"><div class="k">5</div><div>
+    <h3>One AHK program, one runner <span class="badge">I do it</span> <span class="badge g">after 4</span></h3>
+    <p>The separate AHK scripts (13 background services plus the windows) become one AHK program (you said yes on Nov 30). The Python runner starts it, restarts it if it crashes, and shows one tray icon. A data map page comes first, as you asked.</p>
+  </div></div>
+
+  <div class="step"><div class="k">6</div><div>
+    <h3>Windows: only where it pays off, design first <span class="badge c">HTML page each</span></h3>
+    <p>A window changes only if it has a real problem, and only after an HTML design page we've discussed. The main window stays as it is.</p>
+  </div></div>
+
+  <div class="step"><div class="k">7</div><div>
+    <h3>Make it a high-quality repository <span class="badge">I do it</span></h3>
+    <ul>
+      <li><b>Folder move, once</b>, into your approved tree (<code>core / data_harvesting / ai / tools / tests</code>).</li>
+      <li><b>One test command</b> that runs every safe test, with window tests split off into an "off shift only" list. Tests never touch your live settings.</li>
+      <li><b>No dead code</b>: a check that lists files nothing loads.</li>
+      <li><b>Docs</b>: the three true documents, and the developer guide rewritten.</li>
+      <li><b>Setup</b>: <code>install.bat</code> on a clean PC with pinned Python packages, so MMA can be rebuilt from scratch.</li>
+    </ul>
+  </div></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Where it ends up</h2>
+  <div class="bars" aria-label="AHK lines in src, before and after">
+    <div class="bar"><span>AHK in <code>src/</code> today</span><i class="c" style="width:100%"></i><span class="num">37,300</span></div>
+    <div class="bar"><span>after steps 2–4</span><i style="width:77%"></i><span class="num">~28,800</span></div>
+    <div class="bar"><span>old plan (every window to Python)</span><i class="g" style="width:32%"></i><span class="num">~12,000</span></div>
+  </div>
+  <p>Keeping the windows in AHK means more AHK lines than the old plan aimed for. That's fine: the goal was never a small number. It was <b>one copy of each part, each in the right language, and nothing you don't use.</b> The ~28,800 is my estimate.</p>
+<pre class="tree">MMA/
+  MMA.ahk               starts everything (via the runner)
+  core/                 hands + daily windows (AHK), screen reading + mass data (Python)
+  data_harvesting/      chat reader, typelog, fan records, video to chats
+  ai/                   drafts, lore, Chat lab (Fan Viewer + TestFlow + Live Trainer)
+  tools/                switch-off-able extras: timer, stats overlay, tab marks …
+  tests/                one command, safe + off-shift lists, Debug Suite
+  docs/                 README, ROADMAP, ARCHITECTURE, user guides
+  userdata/             your config and data (never in git)</pre>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Questions only you can answer</h2>
+  <ol class="q">
+    <li><b>Windows.</b> Do you agree they stay in AHK Win32, and only change through an HTML design page? (Recommended. The alternative is my old plan: rebuild each one in Python to look like the original.)</li>
+    <li><b>WebView main window.</b> Delete it? You don't run it.</li>
+    <li><b>Python Settings and Hotkeys pages.</b> Delete them and keep your Win32 ones?</li>
+    <li><b>Step 2.</b> May the invisible parts (parser, logger, sender) come over to your MMA, starting the Parse trial?</li>
+    <li><b>Never-pressed features.</b> For each of sales tally, the anti-CC key, editable send, timer, Quick Actions and Debug Suite: keep, move to Tools, or delete?</li>
+    <li><b>Fansly session.</b> When is a good off-shift time?</li>
+  </ol>
+  <p class="sub">The full-day plan stays paused until you say go. While it's paused I only do work that puts nothing on your screen.</p>
+</div></section>
+
+</body>
+</html>
