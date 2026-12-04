@@ -123,13 +123,6 @@ class DebugPanel {
         ; waiting twelve minutes gets no box at all, too loud and the NEWEST row
         ; in the list wears the loudest colour, which trains you to ignore them.
         {label: "reply timers",         file: "tools\test\reply_tiers_test.ahk"},
-        ; The two Settings front ends offer the same settings. Pure text - it
-        ; reads the field table and settings_window.ahk as a file, builds no
-        ; window and touches no config. Listed because the drift it catches is
-        ; silent AND lands on the DEFAULT window: a setting added to the shared
-        ; table without a control in the Win32 tab simply is not there for
-        ; anyone who switched shells, and nothing anywhere says so.
-        {label: "settings parity",      file: "tools\test\settings_parity_test.ahk"},
         ; Builds a real Settings window and closes it, so a window flashes.
         {label: "settings window",      file: "tools\test\settings_build_test.ahk"},
         ; Same — builds the Add alt-FU window. Also covers what that window

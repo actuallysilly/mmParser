@@ -4,7 +4,8 @@
 `devnotes.md`, `latest_unbaked_development.md`, the Nov 20 "unfinished work" answers,
 `forClaude/tasks.md`, `.claude/Plan.md` + `STATE.md`, the consolidation inventory, the
 feature catalogue answers, and the 2026-11-28 session. Those originals are kept word for
-word in [archive/](archive/) and [reports/](reports/). If this file and an old note
+word in [reports/](reports/) and in git history (docs/archive, docs/proposals and docs/dev
+were deleted 2026-12-04; see [README.md](README.md)). If this file and an old note
 disagree, this file wins.
 
 Status words: **done** · **built, not proven live** · **next** · **later** · **idea** · **unsolved** · **dropped**.
@@ -21,11 +22,11 @@ Status words: **done** · **built, not proven live** · **next** · **later** ·
    untapped source.
 2. **lore_gatherer (#1 priority since 2026-11-20).** Read a fan's whole chat and tell
    you who he is, quick (during a shift) or deep (off shift, many windows). Spec:
-   [archive/2026-11-20-unfinished-work-answers.md](archive/2026-11-20-unfinished-work-answers.md),
-   decisions: [proposals/lore-gatherer.md](proposals/lore-gatherer.md). Built as `__lore`.
+   `docs/archive/2026-11-20-unfinished-work-answers.md`, decisions: `docs/proposals/lore-gatherer.md`
+   (both in git history). Built as `__lore`.
 3. **fandata (#2).** Farmolijer/baller-DB reborn locally: every chat recorded per fan,
    farm logging, farm reminders, maybe Discord messages. Plan:
-   [proposals/fan-memory.md](proposals/fan-memory.md). Base built: fan recorder + `D:\FanData`.
+   `docs/proposals/fan-memory.md` (git history). Base built: fan recorder + `D:\FanData`.
 4. **The Python move.** AHK keeps the *hands* (hotkeys, hotstrings, sending, click wall,
    model select). Python takes the *eyes* (all screen reading, through Screen Map), the
    *data*, and every *window* (as local web pages like TestFlow and the Debug Suite).
@@ -52,18 +53,18 @@ later): [Vibecoding MMA, lazy edition](https://claude.ai/artifact/Vbr3msf8s3ETZb
 ## 6. Unsolved — do not build
 
 - **Ramp mode.** Four failed designs. Ask "Silly, teach me how you actually chat" first
-  ([proposals/ramp.md](proposals/ramp.md)).
+  (`docs/proposals/ramp.md`, git history).
 
 ## 7. Decided and dropped
 
 | What | Why |
 |---|---|
 | macOS support | dropped (Nov 2026) |
-| WebView AHK windows | shelved; new windows are Python web pages |
+| WebView windows | **deleted 2026-12-04** ("forget every webview page, all trash"); windows are Win32, a Python/HTML window only as a 1:1 copy or an approved design |
 | Cloud OCR | never: "out, never upload" |
 | Reading Infloww internals (DOM/CDP/network) | never: pixels only |
 | Identifying models by avatar | never: by NAME only |
-| Branch builder | removed 2026-11-28 ("could be revisited sometime": [dev/decisions.md](dev/decisions.md) §9) |
+| Branch builder | removed 2026-11-28 ("could be revisited sometime": see [FEATURES.html](FEATURES.html)) |
 | AFK click, old unread pinger | removed 2026-11-28 (AFK to be reworked, see §5) |
 | Numbered model keys | **kept on purpose**: the fallback when shared keys fail, and per-model manual keys some people prefer |
 
@@ -73,6 +74,7 @@ later): [Vibecoding MMA, lazy edition](https://claude.ai/artifact/Vbr3msf8s3ETZb
 
 | Date | What |
 |---|---|
+| 2026-12-04 (work copy) | Every WebView page wiped (main window shell, Settings, hotkey editor, Activity chart, Chat simulator, the Python hub); Win32 Hotkeys, Hotstrings and Payout calculator back; dead probes gone; docs cut to the plan, the features list and the user guides ([FEATURES.html](FEATURES.html)) |
 | 2026-11-30 (work copy) | Windows in Python: Activity chart, payout calculator, chat simulator (old AHK windows moved to `retired/`); mass library, parser, archive and Export in Python with parity tests; **Parse button uses the Python parser** (kill switch `MassParser=ahk`); **one window host** for every Python window; **one Python logger** (`mmalog.py`, mma.log's shape, crashes alone in error_log.txt) and a quiet mma.log (today's 72,753 lines → ~1,600); **one Python message sender** (`mmamsg.py`, numbers from `messages.ahk`); usage log counts Python windows. Report: <https://claude.ai/artifact/JdRimUQCLs8bLS5AnFCsyE> |
 | 2026-11-29 (pm) | OCR reader v3 live (Inter + Roboto + Segoe, 210 emoji); click wall and next follow-up through Screen Map; `__idea`; one-shot editable follow-up key; archive re-enabled; Morgan merged into CIN; fan recorder only files known models; message scripts in `userdata/hotstrings/`; **userdata in four folders** (config, data, live, cache; `settings.cfg`); `__menu` (Actions menu ranked by use); OBS recording check; todo board + vibecode guide |
 | 2026-11-29 | `f1.1/.2/.3` = parts 1/2/3; triple parse (several `!mm` masses in one paste → the current model's mass 1, 2, 3, saved); Profiles (`__profile`); docs reorganised into this structure; userdata mapped + leftovers retired; Screen Map snaps misread model names; Variants-window crash fixed; parser warns on skipped `f1.1` lines; first live shift on Screen Map detection analysed |

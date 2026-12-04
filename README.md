@@ -83,5 +83,5 @@ Drop new per-account scripts into `userdata/hotstrings/accounts/` — they're pi
 there's no list to update.
 
 **Every path resolves from one anchor**, `src/core/paths.ahk`. Nothing else hard-codes a
-folder. [ARCHITECTURE.md](docs/dev/ARCHITECTURE.md) says what each file does;
-[docs/dev/decisions.md](docs/dev/decisions.md) says why. The plan is [docs/ROADMAP.md](docs/ROADMAP.md).
+folder. [docs/FEATURES.html](docs/FEATURES.html) lists every feature and its state;
+the plan is [docs/ROADMAP.md](docs/ROADMAP.md).

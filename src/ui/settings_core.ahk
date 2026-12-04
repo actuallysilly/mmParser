@@ -42,10 +42,8 @@ global SETTINGS_LLM_INI := MMA_LLM_INI
 ;  their key present in the Win32 source and the three that did not are the
 ;  virtual rows below — but agreeing today is not a mechanism.
 ;
-;  So the table lives here, in the file both front ends already #Include, and
-;  tools\test\settings_parity_test.ahk fails the build when a row has no home
-;  in the Win32 window. Adding a setting is now: one row here, one control
-;  there, and a test that tells you when you have done only half of it.
+;  So the table lives here. Since 2026-12-04 there is one front end (Win32), so
+;  adding a setting is: one row here, one control in settings_window.ahk.
 ;
 ;  ─── THE VALUE PROVIDER ───
 ;  Two rows BUILD THEMSELVES out of another row's value: how many Model/
@@ -687,7 +685,7 @@ SETTINGS_Write(fld, v, cfg) {
 
 ; The row for [iniSect] iniKey, or 0. By key rather than by id so that the Win32
 ; window, which builds its controls by hand, names the key it offers — the thing
-; tools	est\settings_parity_test.ahk looks for.
+; tools\test\settings_parity_test.ahk looked for (deleted 2026-12-04).
 SETTINGS_FieldFor(iniSect, iniKey) {
     for _, fld in SETTINGS_Fields()
         if (fld.iniSect = iniSect && fld.iniKey = iniKey)
