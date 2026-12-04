@@ -164,7 +164,19 @@ def _messages_upsert(db, cid: int, d: dict) -> int:
         db.executemany(f"INSERT INTO messages(conv_id, key, island, seq, {', '.join(names)}, extra)"
                        f" VALUES ({', '.join('?' * (len(names) + 5))})", ins)
     if have:
-        db.executemany("DELETE FROM messages WHERE id=?", [(i,) for i in have.values()])
+        # Gone from the file. Deleted, unless something points at it (a grade, a pair,
+        # a fork made at it): then it stays, marked orphan, so that history survives.
+        gone = list(have.values())
+        q = ",".join("?" * len(gone))
+        pinned = {r[0] for r in db.execute(
+            f"SELECT message_id FROM feedback WHERE message_id IN ({q}) UNION "
+            f"SELECT real_msg_id FROM pairs WHERE real_msg_id IN ({q}) UNION "
+            f"SELECT m.id FROM messages m JOIN conversations f ON f.fork_of = m.conv_id AND f.fork_at = m.key"
+            f" WHERE m.id IN ({q})", gone * 3)}
+        db.executemany("UPDATE messages SET orphan=1 WHERE id=?", [(i,) for i in gone if i in pinned])
+        db.executemany("DELETE FROM messages WHERE id=?", [(i,) for i in gone if i not in pinned])
+    db.execute(f"UPDATE messages SET orphan=0 WHERE conv_id=? AND orphan=1 AND key IN "
+               f"({','.join('?' * len(rows)) or 'NULL'})", (cid, *[r[0] for r in rows]))
     return len(rows)
 
 
@@ -247,8 +259,16 @@ def import_all(db, fandata: Path | None = None, shiftlog: Path | None = None, fo
             if root.exists():                       # a file deleted since: its conversation goes too
                 for r in db.execute("SELECT id, src FROM conversations WHERE source=?", (source,)).fetchall():
                     if r["src"] not in present:
-                        db.execute("DELETE FROM conversations WHERE id=?", (r["id"],))
-                        c["gone"] += 1
+                        pinned = db.execute(
+                            "SELECT 1 FROM messages m WHERE m.conv_id=? AND (EXISTS (SELECT 1 FROM feedback f"
+                            " WHERE f.message_id=m.id) OR EXISTS (SELECT 1 FROM pairs p WHERE p.real_msg_id=m.id))"
+                            " UNION SELECT 1 FROM conversations k WHERE k.fork_of=?", (r["id"], r["id"])).fetchone()
+                        if pinned:              # graded / paired / forked: keep it, every message orphaned
+                            db.execute("UPDATE messages SET orphan=1 WHERE conv_id=?", (r["id"],))
+                            c["kept"] = c.get("kept", 0) + 1
+                        else:
+                            db.execute("DELETE FROM conversations WHERE id=?", (r["id"],))
+                            c["gone"] += 1
             out[source] = c
         out["captions_linked"] = link_captions(db)
     out["seconds"] = round(time.time() - t, 1)
@@ -290,7 +310,8 @@ def rebuild(db, conv_id: int) -> dict:
     islands_meta = meta.pop("islands")
     has_panel, has_islands = meta.pop("has_panel_log"), meta.pop("has_islands")
     d = dict(meta)
-    msgs = db.execute("SELECT * FROM messages WHERE conv_id=? ORDER BY island, seq", (conv_id,)).fetchall()
+    msgs = db.execute("SELECT * FROM messages WHERE conv_id=? AND orphan=0 ORDER BY island, seq",
+                      (conv_id,)).fetchall()
     d["turns"] = [row_turn(m) for m in msgs if m["island"] == 0]
     if has_islands:
         d["islands"] = []
@@ -378,8 +399,26 @@ def _test() -> int:
         kept = [k for k in ids if k in ids2]
         ok("unchanged messages keep their ids", all(ids[k] == ids2[k] for k in kept) and len(kept) == 3, True)
         ok("after re-import still exact", rebuild(db, cid), fan)
+        hi = db.execute("SELECT id FROM messages WHERE conv_id=? AND text='hi'", (cid,)).fetchone()[0]
+        db.execute("INSERT INTO feedback(message_id, stars, by, at) VALUES (?, 4, 'test', 0)", (hi,))
+        del fan["turns"][1]                                 # "hi" drops out of the file
+        time.sleep(0.01)
+        f.write_text(json.dumps(fan), encoding="utf-8")
+        import_all(db, d / "fd", d / "sl")
+        ok("a graded message gone from its file stays, as an orphan", db.execute(
+            "SELECT orphan FROM messages WHERE id=?", (hi,)).fetchone()[0], 1)
+        ok("and the file still rebuilds exactly", rebuild(db, cid), fan)
+        fan["turns"].insert(1, {"who": "fan", "text": "hi", "reply_to": "", "time": "1:00 am", "at": 5.5})
+        time.sleep(0.01)
+        f.write_text(json.dumps(fan), encoding="utf-8")
+        import_all(db, d / "fd", d / "sl")
+        ok("it comes back: same id, no longer orphan", db.execute(
+            "SELECT orphan FROM messages WHERE id=?", (hi,)).fetchone()[0], 0)
+        ok("exact again", rebuild(db, cid), fan)
         f.unlink()
-        ok("deleted file -> conversation gone", import_all(db, d / "fd", d / "sl")["fanfile"]["gone"], 1)
+        ok("deleted file with a grade in it -> kept", import_all(db, d / "fd", d / "sl")["fanfile"].get("kept"), 1)
+        db.execute("DELETE FROM feedback")
+        ok("deleted file, nothing graded -> gone", import_all(db, d / "fd", d / "sl")["fanfile"]["gone"], 1)
         ok("its messages gone too", db.execute("SELECT count(*) FROM messages WHERE conv_id=?", (cid,)).fetchone()[0], 0)
         db.close()
     print("all passed" if not fails else f"{fails} FAILED")

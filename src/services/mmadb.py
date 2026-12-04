@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "llm"))
 
 import mmapaths as UD  # noqa: E402
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -161,6 +161,13 @@ CREATE TABLE IF NOT EXISTS conversations (
     last_seen   REAL,
     meta        TEXT,                               -- every other top-level field of the file, JSON
     sig         TEXT,                               -- size:mtime of the file at import; unchanged = skipped
+    -- schema 4: the conversation shape (Mockfloww step 2)
+    fork_of     INTEGER REFERENCES conversations(id) ON DELETE SET NULL,
+    fork_at     TEXT,                               -- the source message's key: the fork has everything up to it
+    title       TEXT,
+    bots        TEXT,                               -- JSON {"fan": {model, prompt, persona}, "her": {...}}
+    created_at  REAL,
+    keep        INTEGER NOT NULL DEFAULT 1,         -- a fork starts at 0; grading anything in it sets 1
     UNIQUE (source, src)
 );
 CREATE TABLE IF NOT EXISTS messages (
@@ -189,6 +196,12 @@ CREATE TABLE IF NOT EXISTS messages (
     footer      TEXT,
     extra       TEXT,                               -- any field not above, JSON (so the file rebuilds exactly)
     caption_id  INTEGER REFERENCES ppv_captions(id),
+    -- schema 4
+    origin      TEXT NOT NULL DEFAULT 'real',       -- real | ai | human_edited
+    model       TEXT,                               -- ai: which model wrote it
+    prompt      TEXT,                               -- ai: which prompt (file name or id)
+    edited_from TEXT,                               -- human_edited: the text before your edit
+    orphan      INTEGER NOT NULL DEFAULT 0,         -- 1 = gone from its file, kept because something points at it
     UNIQUE (conv_id, key)
 );
 CREATE INDEX IF NOT EXISTS messages_conv ON messages(conv_id, island, seq);
@@ -217,6 +230,31 @@ CREATE TABLE IF NOT EXISTS notes (
     text        TEXT NOT NULL,
     written_at  REAL,
     by          TEXT                                -- autonote (summary.md) | fan file
+);
+CREATE TABLE IF NOT EXISTS feedback (
+    id          INTEGER PRIMARY KEY,
+    message_id  INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+    stars       INTEGER CHECK (stars BETWEEN 1 AND 5),   -- Silly 2026-12-04: 1-5 stars (TestFlow 1-10 -> ceil(x/2))
+    note        TEXT,
+    rewrite     TEXT,                               -- what it should have said
+    by          TEXT,                               -- you, or a judge model
+    at          REAL
+);
+CREATE INDEX IF NOT EXISTS feedback_msg ON feedback(message_id);
+CREATE TABLE IF NOT EXISTS pairs (
+    id          INTEGER PRIMARY KEY,
+    source_id   INTEGER REFERENCES conversations(id) ON DELETE SET NULL,
+    fork_id     INTEGER REFERENCES conversations(id) ON DELETE SET NULL,  -- NULL once an ungraded fork is swept
+    fork_at     TEXT NOT NULL,
+    context     TEXT NOT NULL,                      -- JSON [{who, text}]: the chat up to the fork point
+    real_text   TEXT NOT NULL,                      -- what she really sent next
+    ai_text     TEXT NOT NULL,                      -- what the AI sent there
+    real_msg_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
+    ai_msg_id   INTEGER REFERENCES messages(id) ON DELETE SET NULL,
+    model       TEXT,
+    prompt      TEXT,
+    chosen      TEXT CHECK (chosen IN ('real', 'ai')),  -- NULL until someone picks
+    at          REAL
 );
 CREATE TABLE IF NOT EXISTS typed (
     id          INTEGER PRIMARY KEY,
@@ -274,6 +312,20 @@ def _migrate(db) -> None:
     if cols and "conv_id" not in cols:
         db.executescript("DROP TABLE IF EXISTS mass_sends; DROP TABLE IF EXISTS messages;"
                          " DROP TABLE IF EXISTS notes;")
+        cols = set()
+    # 3 -> 4: the conversation shape, added in place (no data is lost)
+    add = {"messages": [("origin", "TEXT NOT NULL DEFAULT 'real'"), ("model", "TEXT"), ("prompt", "TEXT"),
+                        ("edited_from", "TEXT"), ("orphan", "INTEGER NOT NULL DEFAULT 0")],
+           "conversations": [("fork_of", "INTEGER REFERENCES conversations(id) ON DELETE SET NULL"),
+                             ("fork_at", "TEXT"), ("title", "TEXT"), ("bots", "TEXT"), ("created_at", "REAL"),
+                             ("keep", "INTEGER NOT NULL DEFAULT 1")]}
+    for table, new in add.items():
+        have = {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
+        if not have:
+            continue                                    # a new file: SCHEMA creates it whole
+        for col, decl in new:
+            if col not in have:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
 
 def money(v) -> str | None:

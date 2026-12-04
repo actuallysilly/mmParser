@@ -298,7 +298,7 @@ def _test() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         d = Path(d)
         db = mmadb.connect(d / "t.db")
-        ok("schema 3", db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0], "3")
+        ok("schema 4", db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0], "4")
         # two masses: one archived for CIN, the same one dug from Discord, plus a different one
         (d / "arch.txt").write_text(
             "[2026-12-01 10:00:00] [CIN]\n!mm are you awake rn babe\nf1: i cant sleep thinking of u\n"

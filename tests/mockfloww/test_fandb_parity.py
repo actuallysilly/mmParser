@@ -62,7 +62,7 @@ def first_diff(a, b, path="") -> str:
 
 
 def check(db, fandata: Path, shiftlog: Path, typelog: Path | None) -> dict:
-    rep = {"checked": 0, "exact": 0, "stale": [], "diff": [], "missing": [], "extra": [], "counts": {}}
+    rep = {"checked": 0, "exact": 0, "stale": [], "diff": [], "missing": [], "extra": [], "kept": [], "counts": {}}
     for source, root in (("fanfile", fandata), ("shiftlog", shiftlog)):
         present = set()
         turns = 0
@@ -84,9 +84,11 @@ def check(db, fandata: Path, shiftlog: Path, typelog: Path | None) -> dict:
                 rep["diff"].append(f"{source} {src}: {d}")
             else:
                 rep["exact"] += 1
-        for r in db.execute("SELECT src FROM conversations WHERE source=?", (source,)):
+        for r in db.execute("SELECT id, src FROM conversations WHERE source=?", (source,)):
             if r["src"] not in present:
-                rep["extra"].append(f"{source} {r['src']}")
+                live = db.execute("SELECT count(*) FROM messages WHERE conv_id=? AND orphan=0", (r["id"],)).fetchone()[0]
+                # kept on purpose (graded / paired / forked, file gone): every message is an orphan
+                rep["kept" if not live else "extra"].append(f"{source} {r['src']}")
         rep["counts"][source] = {"files": len(present), "turns_checked": turns}
 
     # fans: one per account + @handle in the fan files, keyed as the recorder keys them
@@ -176,7 +178,7 @@ def main(argv=None) -> int:
     rep = run(Path(a.fandata), Path(a.shiftlog), Path(a.typelog), a.db)
     print(f"checked {rep['checked']} files, {rep['exact']} rebuilt exactly, in {rep['seconds']}s")
     print(json.dumps(rep["counts"], indent=1))
-    for k in ("diff", "missing", "extra", "stale"):
+    for k in ("diff", "missing", "extra", "stale", "kept"):
         if rep[k]:
             print(f"{k}: {len(rep[k])}")
             for x in rep[k][:15]:
