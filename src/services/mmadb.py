@@ -345,6 +345,38 @@ def search_ppv(db, query: str = "", account: str | None = None, n: int = 20) -> 
     return rows[:n]
 
 
+_STOP = set("""a an and are as at be but by can do for from get got had has have he her him his how i
+if im in is it its just let like me my no not now of oh ok on or our out so that the them then
+there they this to u up ur us was we what when who why will with would ya yeah yes you your youre
+dont cant wanna gonna baby babe lol haha hey hi""".split())
+
+
+def keywords(texts: list[str], k: int = 6) -> list[str]:
+    """The fan's own words worth matching a caption on: frequent, not filler.
+    This is the cheap "AI" retrieval: his words pick the caption, no model call."""
+    count: dict[str, int] = {}
+    for t in texts:
+        for w in _WORD.findall((t or "").lower()):
+            if len(w) > 2 and w not in _STOP and not w.isdigit():
+                count[w] = count.get(w, 0) + 1
+    return [w for w, _ in sorted(count.items(), key=lambda kv: (-kv[1], -len(kv[0])))[:k]]
+
+
+def suggest_ppv(db, fan_texts: list[str], account: str | None = None, n: int = 8) -> list[dict]:
+    """Captions that share ANY of his keywords, most shared words first, then
+    best sellers. Falls back to the best sellers when nothing matches."""
+    words = keywords(fan_texts)
+    hits: dict[int, set] = {}
+    for w in words:
+        for (rid,) in db.execute("SELECT rowid FROM ppv_fts WHERE ppv_fts MATCH ?", (f'"{w}"*',)):
+            hits.setdefault(rid, set()).add(w)
+    rows = [r for r in search_ppv(db, "", account, n=100000) if r["id"] in hits]
+    for r in rows:
+        r["hits"] = sorted(hits[r["id"]])
+    rows.sort(key=lambda r: (-r["saved"], -len(r["hits"]), -(r["bought"] or 0), -(r["sent"] or 0)))
+    return rows[:n] or search_ppv(db, "", account, n)
+
+
 def save_script(db, caption_id: int, saved: bool = True) -> None:
     db.execute("UPDATE ppv_captions SET saved = ? WHERE id = ?", (int(saved), caption_id))
     db.commit()
@@ -405,6 +437,11 @@ def _test() -> int:
         ok("sold count", [(h["sent"], h["bought"]) for h in search_ppv(db, "naked")], [(2, 1)])
         save_script(db, best[-1]["id"])
         ok("a saved script comes first", search_ppv(db, "", account="CIN")[0]["id"], best[-1]["id"])
+        ok("keywords skip filler", keywords(["i want to watch you in the shower", "shower now baby"])[:2],
+           ["shower", "watch"])
+        sug = suggest_ppv(db, ["can i watch you in the shower?"], account="CIN")
+        ok("his words pick the caption", (sug[0]["text"][:6], sug[0]["hits"]), ("shower", ["shower", "watch"]))
+        ok("no shared words: best sellers", len(suggest_ppv(db, ["zzz qqq"], account="CIN")) > 0, True)
         s, e = shift_window(datetime(2026, 12, 4), "22:00", "06:00")
         ok("overnight shift", (e - s) / 3600, 8.0)
         db.close()
