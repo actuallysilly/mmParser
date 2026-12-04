@@ -372,7 +372,19 @@ makes a fresh one exit instantly. `listen()` calls `ResetEvent` immediately afte
 
 ## unsend
 
-`unsendLast` (default `^!u`) unsends your bottom-most message. If your **last run** —
+**Rebuilt on the Screen Map, 2026-12-04.** It used to refuse every window that was not
+exactly 1920x1032, which is every window she has (3441x1381, scale 1.367), so it "didn't
+work". Now `require_view()` runs the Screen Map's `measure()` on the focused window: that
+finds the message pane (main or fan window) and the display scale. Each capture is
+BOX-downsampled to scale 1, so every constant in this file still holds, and clicks are
+scaled back up (`View`, `to_scale1`, `to_screen`). If the map is unsure (a popup open, no
+chat open), nothing is clicked and a small no-focus notice says why.
+Offline check: `python automation.py --image <capture>` on any size, and
+`tools/test/unsend_test.py` (7/7 kebabs and the right last run on her real captures).
+The menu and modal steps are still only proven at scale 1: the first live `--dry-run` on
+her window is the test that matters.
+
+`unsendLast` (default `^#u`) unsends your bottom-most message. If your **last run** —
 everything you sent since the fan's last reply — has more than one, a prompt appears:
 
     <hotkey> again  ->  unsend the whole run

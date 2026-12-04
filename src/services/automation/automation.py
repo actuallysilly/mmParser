@@ -10,10 +10,13 @@ Two hard safety rules, both enforced in require_window():
   1. We only ever act while "Infloww Messages" is the ACTIVE window. Same gate as
      live_detector.py and `#HotIf WinActive("Infloww Messages")` on the AHK side.
      If you alt-tab away mid-run, the run stops.
-  2. The reference geometry was measured on a 1920x1034 window (maximised, 1080p).
-     Every coordinate here is WINDOW-RELATIVE and only valid at that size, so a
-     different size is refused rather than silently mis-clicked. --force overrides
-     if you know what you're doing.
+  2. The Screen Map must vouch for the window (2026-12-04 rebuild). Its measure()
+     finds the message pane and Windows' display scale in ANY window size; the
+     capture is then box-downsampled to scale 1, so every constant below (measured
+     on the 1920x1034 reference) holds unchanged, and clicks are scaled back up.
+     "Unsure" (a popup open, no chat open) = nothing happens, and a notice says why.
+     Before this, any window that was not exactly 1920x1032 was refused, which is
+     every window she has (3441x1381): "Unsend last: broken".
 
 Nothing here clicks. Movement only.
 
@@ -109,6 +112,12 @@ FAN_BUBBLE_XMIN = 460                  # the fan AVATAR is this colour too, at x
 # message can register as a fan reply, which drags last_model_run()'s cutoff below
 # the messages still to go and empties the run: "unsends one, then stops".
 FAN_BUBBLE_X0_MAX = 520
+# The same three limits relative to the message pane (R_MESSAGES starts at x=401 and
+# ends at 1638), so they hold in a fan window and in any size: the functions below
+# derive them from the region they are given.
+FAN_XMIN_DX = FAN_BUBBLE_XMIN - 401        # 59: past the fan avatar
+FAN_X0MAX_DX = FAN_BUBBLE_X0_MAX - 401     # 119: a fan bubble starts this close
+MODEL_XMAX_DX = 1638 - MODEL_BUBBLE_XMAX   # 48: before our own avatar
 
 # --- unsend flow -------------------------------------------------------------
 # Only the LAST click (the modal's blue Unsend) is destructive; everything before
@@ -266,8 +275,52 @@ def window_rect(hwnd) -> tuple[int, int, int, int]:
     return r.left, r.top, r.right - r.left, r.bottom - r.top
 
 
+class View:
+    """A focused Infloww window as the unsend flow sees it: the screen rect, the
+    display scale, and the message pane in SCALE-1 window coordinates. grab() and
+    to_screen() accept a View wherever they accept a rect, so the flow below never
+    knows what size the window really is."""
+
+    def __init__(self, rect, scale: float, messages):
+        self.rect = tuple(rect)
+        self.scale = float(scale) or 1.0
+        self.messages = tuple(int(round(v / self.scale)) for v in messages)
+
+    def __getitem__(self, i):                  # rect[0..3], for code written for tuples
+        return self.rect[i]
+
+    def __repr__(self):
+        return f"View({self.rect}, scale {self.scale:.3f}, messages {self.messages})"
+
+
+def measure_view(hwnd, rgb=None) -> View:
+    """The Screen Map's measure() on this window, as a View. WindowNotReady when the
+    map is unsure: a popup open, no conversation open, not a Messages window."""
+    sys.path.insert(0, str(MMA_ROOT / "src" / "services" / "screenmap"))
+    import screenmap as SM
+    rect = window_rect(hwnd)
+    if rgb is None:
+        rgb = _grab_native(rect)
+    m = SM.measure(rgb, foreground_title())
+    if m.status != "ok":
+        raise WindowNotReady(m.reason or "the Screen Map can't read this window")
+    if "messages" not in m.regions:
+        raise WindowNotReady("no conversation is open in this window")
+    return View(rect, m.scale, m.regions["messages"])
+
+
+def require_view() -> View:
+    """THE gate for the unsend flow: Infloww Messages focused AND measured."""
+    title = foreground_title()
+    if TARGET_TITLE.lower() not in title.lower():
+        raise WindowNotReady(
+            f"{TARGET_TITLE!r} is not the active window (active: {title[:60]!r}).")
+    return measure_view(u32.GetForegroundWindow())
+
+
 def require_window(force: bool = False):
-    """Both safety gates. Returns (hwnd, rect) or raises WindowNotReady."""
+    """The old fixed-size gate. Only the sales tally still uses it (with force=True:
+    it measures every frame itself). Returns (hwnd, rect) or raises WindowNotReady."""
     title = foreground_title()
     if TARGET_TITLE.lower() not in title.lower():
         raise WindowNotReady(
@@ -283,12 +336,33 @@ def require_window(force: bool = False):
 
 
 def to_screen(rect, x: int, y: int) -> tuple[int, int]:
-    """Window-relative -> absolute screen."""
+    """Window-relative -> absolute screen. On a View, x/y are scale-1 coordinates."""
+    if isinstance(rect, View):
+        return rect.rect[0] + int(round(x * rect.scale)), rect.rect[1] + int(round(y * rect.scale))
     return rect[0] + x, rect[1] + y
 
 
+def to_scale1(rgb: np.ndarray, scale: float) -> np.ndarray:
+    """A capture at display scale `scale` -> the same picture at scale 1. BOX
+    resampling: measured 7/7 kebabs on a 3441x1381 capture at 1.367
+    (tools/ui-research/work_window_list.png), where the raw pixels find 0."""
+    if abs(scale - 1.0) < 0.01:
+        return rgb
+    from PIL import Image as _Image
+    h, w = rgb.shape[:2]
+    small = _Image.fromarray(rgb.astype(np.uint8)).resize(
+        (max(1, round(w / scale)), max(1, round(h / scale))), _Image.BOX)
+    return np.asarray(small)
+
+
 def grab(rect) -> np.ndarray:
-    """Capture a screen rect (x,y,w,h) -> RGB array."""
+    """Capture a screen rect (x,y,w,h) -> RGB array. A View comes back at scale 1."""
+    if isinstance(rect, View):
+        return to_scale1(_grab_native(rect.rect), rect.scale)
+    return _grab_native(rect)
+
+
+def _grab_native(rect) -> np.ndarray:
     import mss
     x, y, w, h = rect
     MSS = getattr(mss, "MSS", None) or mss.mss     # mss.mss deprecated in favour of MSS
@@ -380,7 +454,7 @@ def _scan_kebabs(mask, sub) -> list[tuple[int, int]]:
     return out
 
 
-def find_model_bubbles(rgb: np.ndarray, region=R_MESSAGES,
+def find_model_bubbles(rgb: np.ndarray, region=None,
                        xmax: int | None = None) -> list[tuple[int, int, int, int]]:
     """Model message bubbles (#353535 fill), as window-relative (x0, y0, x1, y1).
 
@@ -391,10 +465,10 @@ def find_model_bubbles(rgb: np.ndarray, region=R_MESSAGES,
     media container and the caption), and a standalone media message has no flat fill
     at all so it does not appear here. Use find_model_kebabs() to count messages.
     """
-    rx, ry, rw, rh = region
+    rx, ry, rw, rh = region = region or R_MESSAGES
     sub = rgb[ry:ry + rh, rx:rx + rw].astype(int)
     m = np.abs(sub - np.array(MODEL_BUBBLE_RGB)).max(2) <= MODEL_BUBBLE_TOL
-    xmax = MODEL_BUBBLE_XMAX if xmax is None else xmax
+    xmax = rx + rw - MODEL_XMAX_DX if xmax is None else xmax
     m[:, max(0, xmax - rx):] = False                   # the avatar photo is not a bubble
     on = m.sum(1) > 8
     out, s = [], None
@@ -419,7 +493,7 @@ def find_model_bubbles(rgb: np.ndarray, region=R_MESSAGES,
     return out
 
 
-def find_model_kebabs(rgb: np.ndarray, region=R_MESSAGES) -> list[tuple[int, int]]:
+def find_model_kebabs(rgb: np.ndarray, region=None) -> list[tuple[int, int]]:
     """Every model-message kebab in `rgb`, window-relative (cx, cy), top-to-bottom.
 
     Two passes, because neither alone is complete:
@@ -435,7 +509,7 @@ def find_model_kebabs(rgb: np.ndarray, region=R_MESSAGES) -> list[tuple[int, int
     blind offset would invent one. Both passes go through the same dot-count and
     neutral-surround checks, and results are merged within KEBAB_MERGE_PX.
     """
-    rx, ry, rw, rh = region
+    rx, ry, rw, rh = region = region or R_MESSAGES
     sub = rgb[ry:ry + rh, rx:rx + rw].astype(int)
     mask = np.abs(sub - np.array(KEBAB_RGB)).max(2) <= KEBAB_TOL
 
@@ -502,7 +576,7 @@ def hop(points, rect, duration: float = 0.7, dwell: float = 0.6) -> bool:
 
 
 # ----------------------------------------------------------- fan / last run --
-def find_fan_bubbles(rgb: np.ndarray, region=R_MESSAGES, xmin: int | None = None,
+def find_fan_bubbles(rgb: np.ndarray, region=None, xmin: int | None = None,
                      x0max: int | None = None) -> list[tuple[int, int, int, int]]:
     """Fan message bubbles (#262626), window-relative (x0, y0, x1, y1).
 
@@ -510,8 +584,9 @@ def find_fan_bubbles(rgb: np.ndarray, region=R_MESSAGES, xmin: int | None = None
     would otherwise merge into the bubble. Same fill rule as find_model_bubbles.
     `xmin` / `x0max` override the two constants, as `xmax` does there.
     """
-    xmin = FAN_BUBBLE_XMIN if xmin is None else xmin
-    x0max = FAN_BUBBLE_X0_MAX if x0max is None else x0max
+    region = region or R_MESSAGES
+    xmin = region[0] + FAN_XMIN_DX if xmin is None else xmin
+    x0max = region[0] + FAN_X0MAX_DX if x0max is None else x0max
     rx, ry, rw, rh = region
     sub = rgb[ry:ry + rh, rx:rx + rw].astype(int)
     m = np.abs(sub - np.array(FAN_BUBBLE_RGB)).max(2) <= FAN_BUBBLE_TOL
@@ -530,7 +605,7 @@ def find_fan_bubbles(rgb: np.ndarray, region=R_MESSAGES, xmin: int | None = None
     return out
 
 
-def last_model_run(rgb: np.ndarray, region=R_MESSAGES) -> list[tuple[int, int]]:
+def last_model_run(rgb: np.ndarray, region=None) -> list[tuple[int, int]]:
     """The kebabs of your last unbroken run of messages — everything you sent since
     the fan last replied — top-to-bottom.
 
@@ -812,7 +887,7 @@ def unsend_last_message(rect, args) -> bool:
     menu item is not reliably Unsend — we read it rather than assume its position.
     """
     before = grab(rect)
-    kebabs = find_model_kebabs(before)
+    kebabs = find_model_kebabs(before, pane(rect))
     if not kebabs:
         print("  no model message found")
         return False
@@ -968,12 +1043,12 @@ def unsend_run(rect, args) -> int:
     (a live scroll already moved every kebab by 156px between two calls this session).
     Bounded by the initial count so a silent failure cannot loop forever.
     """
-    pane = (R_MESSAGES[0], R_MESSAGES[1],
-            R_MESSAGES[0] + R_MESSAGES[2] - 1, R_MESSAGES[1] + R_MESSAGES[3] - 1)
-    n = len(last_model_run(grab(rect)))
+    px, py, pw, ph = pane(rect)
+    box = (px, py, px + pw - 1, py + ph - 1)
+    n = len(last_model_run(grab(rect), pane(rect)))
     done = 0
     for i in range(n):
-        run = last_model_run(grab(rect))
+        run = last_model_run(grab(rect), pane(rect))
         print(f"  [{i + 1}/{n}] {len(run)} still in the run: {run}")
         if not run:
             print("  run is empty - stopping")
@@ -985,8 +1060,73 @@ def unsend_run(rect, args) -> int:
         # Let the conversation settle before re-detecting. The unsent message turns into
         # a "Message withdrawn by Silly" placeholder and the list reflows around it; a
         # flat sleep read the list mid-update.
-        wait_stable(rect, pane, REFLOW_S)
+        wait_stable(rect, box, REFLOW_S)
     return done
+
+
+def image_report(path) -> list[str]:
+    """Offline: what the unsend flow would see in a saved full-window capture, any
+    size. Pure apart from reading the file; tools/test/unsend_test.py runs it."""
+    from PIL import Image
+    sys.path.insert(0, str(MMA_ROOT / "src" / "services" / "screenmap"))
+    import screenmap as SM
+    native = np.array(Image.open(path).convert("RGB"))
+    m = SM.measure(native)
+    if m.status != "ok" or "messages" not in m.regions:
+        return [f"unsure: {m.reason or 'no conversation open'} - unsend would do nothing"]
+    v = View((0, 0, native.shape[1], native.shape[0]), m.scale, m.regions["messages"])
+    rgb = to_scale1(native, v.scale)
+    kebabs = find_model_kebabs(rgb, v.messages)
+    run = last_model_run(rgb, v.messages)
+    out = [f"{m.kind} window {native.shape[1]}x{native.shape[0]}, scale {m.scale:.3f}: "
+           f"{len(kebabs)} of your messages, {len(run)} in your last run"]
+    for i, (x, y) in enumerate(kebabs, 1):
+        sx, sy = to_screen(v, x, y)
+        out.append(f"  [{i}] kebab at ({sx},{sy}) in the capture"
+                   + ("  <- last run" if (x, y) in run else ""))
+    return out
+
+
+NOTICE_TITLE = "MMA_UNSEND_NOTICE"
+
+
+def notice(text: str, rect=None, seconds: float = 3.0) -> None:
+    """A small no-focus note in the middle of Infloww (or the screen): the
+    "unsure = do nothing, and say why" half of the rule. A log line alone is
+    invisible to her. Never takes focus (WS_EX_NOACTIVATE), like the prompt."""
+    print(f"  notice: {text}")
+    try:
+        import tkinter as tk
+        win = tk.Tk()
+        win.title(NOTICE_TITLE)
+        win.overrideredirect(True)
+        win.attributes("-topmost", True)
+        win.configure(bg="#151515")
+        lab = tk.Label(win, text=text, bg="#151515", fg="#d9d9d9",
+                       font=("Segoe UI", 11), padx=18, pady=10)
+        lab.pack()
+        win.update_idletasks()
+        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+        if rect is not None:
+            r = rect.rect if isinstance(rect, View) else rect
+            cx, cy = r[0] + r[2] // 2 - w // 2, r[1] + r[3] // 2 - h // 2
+        else:
+            pt = ctypes.wintypes.POINT()
+            u32.GetCursorPos(ctypes.byref(pt))
+            cx, cy = pt.x + 16, pt.y + 16
+        win.geometry(f"+{cx}+{cy}")
+        win.update()
+        hwnd = u32.FindWindowW(None, NOTICE_TITLE)
+        if hwnd:
+            ex = u32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+            u32.SetWindowLongW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
+        end = time.time() + seconds
+        while time.time() < end:
+            win.update()
+            time.sleep(0.03)
+        win.destroy()
+    except Exception as e:
+        print(f"  (notice failed: {e})")
 
 
 # ------------------------------------------------------- background listener --
@@ -1107,6 +1247,11 @@ def parse_hotkey(s: str):
         r = u32.VkKeyScanW(key)
         if r != -1:
             return Hotkey(s, mods, r & 0xFF)
+        # A-Z and 0-9 have fixed virtual-key codes. VkKeyScanW reads the layout of
+        # the moment, and one with no Latin "u" (Cyrillic) said -1: the log's
+        # "unsendlast: unsupported key '^#u'" twice in November, so the key was dead.
+        if key.isascii() and key.isalnum():
+            return Hotkey(s, mods, ord(key.upper()))
     return None
 
 
@@ -1217,9 +1362,14 @@ def parse_purchase_card(rgb, y0: int, y1: int, xr: tuple[int, int]) -> dict:
             "responder": responder, "text": text}
 
 
+def pane(rect):
+    """The message pane to search: the View's own, or the reference one."""
+    return rect.messages if isinstance(rect, View) else R_MESSAGES
+
+
 def action_hop_kebabs(rect, args) -> None:
     rgb = grab(rect)
-    kebabs = find_model_kebabs(rgb)
+    kebabs = find_model_kebabs(rgb, pane(rect))
     print(f"  {len(kebabs)} kebab(s): {kebabs}")
     if kebabs:
         hop(kebabs, rect, duration=args.duration, dwell=args.dwell)
@@ -1227,12 +1377,14 @@ def action_hop_kebabs(rect, args) -> None:
 
 def action_unsend_last(rect, args) -> None:
     """Unsend your last message. If your last run has more than one, ask first."""
-    run = last_model_run(grab(rect))
+    run = last_model_run(grab(rect), pane(rect))
     if not run:
         print("  nothing of yours to unsend since the fan's last reply")
+        notice("Unsend: none of your messages are on screen", rect)
         return
     if len(run) == 1:
-        unsend_last_message(rect, args)
+        if not unsend_last_message(rect, args) and not args.dry_run:
+            notice("Unsend stopped: a step didn't confirm, nothing was clicked past it", rect)
         return
     hk = getattr(args, "_hotkey", None)           # set by the listener; absent via CLI
     choice = prompt_unsend_choice(hk, len(run), rect) if hk else "last"
@@ -1241,8 +1393,8 @@ def action_unsend_last(rect, args) -> None:
         return
     if choice == "all":
         print(f"  unsent {unsend_run(rect, args)}")
-    else:
-        unsend_last_message(rect, args)
+    elif not unsend_last_message(rect, args) and not args.dry_run:
+        notice("Unsend stopped: a step didn't confirm, nothing was clicked past it", rect)
 
 
 def action_count_sales(rect, args) -> None:
@@ -1259,6 +1411,8 @@ ACTIONS = {                                    # configparser lowercases keys
 
 # Actions that measure the window themselves, so the 1920x1032 gate does not apply.
 ANY_SIZE = {"countsales"}
+# Actions on the message pane: gated by the Screen Map's measure (require_view).
+ON_PANE = {"unsendlast", "hopkebabs"}
 
 
 def listen(args) -> int:
@@ -1351,11 +1505,16 @@ def listen(args) -> int:
                 if now and not prev.get(slot) and active:
                     print(f"{hk.raw} -> {name}")
                     try:
-                        _, rect = require_window(force=args.force or name in ANY_SIZE)
+                        if name in ON_PANE:
+                            rect = require_view()
+                        else:
+                            _, rect = require_window(force=args.force or name in ANY_SIZE)
                         args._hotkey = hk          # so an action can offer "press again"
                         ACTIONS[name](rect, args)
                     except WindowNotReady as e:
                         print(f"  ! {e}")
+                        if name in ON_PANE:
+                            notice(f"Unsend: {e}")
                     except Exception:
                         # One bad action must never kill the listener. Only
                         # WindowNotReady was caught before, so any surprise (tkinter,
@@ -1416,19 +1575,15 @@ def main(argv=None):
         return listen(a)
 
     if a.image:
-        from PIL import Image
-        rgb = np.array(Image.open(a.image).convert("RGB"))
-        if (rgb.shape[1], rgb.shape[0]) not in REF_IMG_SIZES:
-            print(f"note: {a.image} is {rgb.shape[1]}x{rgb.shape[0]}, not a full-window "
-                  f"capture ({REF_W}x{REF_H}) — region offsets will not line up")
-        kebabs = find_model_kebabs(rgb)
-        print(f"{len(kebabs)} model kebab(s) in {a.image}:")
-        for i, (x, y) in enumerate(kebabs, 1):
-            print(f"  [{i}] window ({x},{y})")
+        for line in image_report(a.image):
+            print(line)
         return 0
 
     try:
-        _, rect = require_window(force=a.force or a.count_sales)
+        if a.count_sales:
+            _, rect = require_window(force=True)
+        else:
+            rect = require_view()
     except WindowNotReady as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -1438,10 +1593,9 @@ def main(argv=None):
         return 0
 
     rgb = grab(rect)
-    kebabs = find_model_kebabs(rgb)
-    run = last_model_run(rgb)
-    print(f"{len(kebabs)} model kebab(s) found (window {rect[2]}x{rect[3]} at "
-          f"{rect[0]},{rect[1]}); {len(run)} in your last run:")
+    kebabs = find_model_kebabs(rgb, pane(rect))
+    run = last_model_run(rgb, pane(rect))
+    print(f"{len(kebabs)} model kebab(s) found in {rect!r}; {len(run)} in your last run:")
     for i, (x, y) in enumerate(kebabs, 1):
         tag = "  <- last run" if (x, y) in run else ""
         print(f"  [{i}] window ({x},{y}) -> screen {to_screen(rect, x, y)}{tag}")
