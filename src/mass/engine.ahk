@@ -31,6 +31,7 @@
 #Include "../chat/grammar.ahk"
 #Include "../chat/suggest.ahk"
 #Include "../chat/ppvpick.ahk"
+#Include "../chat/sales.ahk"
 #Include "../chat/reword.ahk"
 #Include "../sequences/composer.ahk"
 ; Vertical divider bars on your own tab strip. Included here rather than by

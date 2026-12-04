@@ -74,6 +74,7 @@ NavBind() {
     HK_Bind("util.fixGrammarAlice",  FixGrammarAlice)
     HK_Bind("util.suggest",          SuggestOpen)
     HK_Bind("util.ppvPick",          PpvPickOpen)
+    HK_Bind("util.sales",            SalesShow)
     HK_Bind("util.reword",           RewordMessage)
     HK_Bind("util.chatView",         ChatViewOpen)
     HK_Bind("util.liveTrainer",      LiveTrainerOpen)

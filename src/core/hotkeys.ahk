@@ -370,6 +370,8 @@ HK_Def("util.suggest",          "Suggest next message",       , "engine.ahk")
 ; Ranks reusable PPV captions by how often they sold, for the fan on screen
 ; (chat/ppvpick.ahk, services/llm/ppvlib.py).
 HK_Def("util.ppvPick",          "PPV script picker",          , "engine.ahk")
+; Your shift's sales so far from the purchase popups in mma.db (chat/sales.ahk).
+HK_Def("util.sales",            "Shift sales so far",         , "engine.ahk")
 ; Rewords a PPV caption / mass follow-up with the fan's words (chat/reword.ahk).
 HK_Def("util.reword",           "Freestyle reword (PPV / follow-up)", , "engine.ahk")
 ; Debug window: the chat reader's read beside the real pane (chat/suggest.ahk).
