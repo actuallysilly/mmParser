@@ -34,6 +34,7 @@ Only the sales recorded after error_log.txt rotated would be lost.
 from __future__ import annotations
 
 import argparse
+import difflib
 import os
 import re
 import sqlite3
@@ -238,6 +239,58 @@ def _ppvlib():
     return ppvlib
 
 
+# ── one caption or two? ─────────────────────────────────────────────────────────
+# Silly, 2026-12-04: "save every ppv minus the duplicates, but use some sort of
+# fuzzy scoring so a name change or a few changed words dont get saved again".
+# Measured on the 289 real captions before choosing:
+#   "NUDE BLACK CAT REVEALED $600…" / "NUDE MARIN REVEALED $600…"   0.87 by words
+#   the same caption cut off by the scroll                           0.56 by words
+#                                                                    (0.9+ contained)
+#   43 captions saved twice, once under CIN and once under HaIL      (account mix-ups)
+# So: compare WORDS, not letters; also count how much of the shorter one sits
+# inside the longer; and look across every account, not only the one it came from.
+SAME_CAPTION = 0.80
+MIN_CONTAINED = 6           # a caption this many words or more can match by containment
+
+
+def _cap_words(text: str) -> list[str]:
+    out = []
+    for w in re.findall(r"[a-z0-9$%']+", (text or "").lower()):
+        if any(ch.isdigit() for ch in w):            # OCR: $2OO / S400 / 1O0O
+            w = re.sub(r"^[s$]+(?=[\do])", "", w.replace("o", "0"))
+        out.append(w.strip("'"))
+    return [w for w in out if w]
+
+
+def caption_score(a: str, b: str) -> float:
+    """0..1: how much two captions are the same script. A name swapped, a word
+    or two changed, or one read cut off still scores >= SAME_CAPTION."""
+    wa, wb = _cap_words(a), _cap_words(b)
+    if not wa or not wb:
+        return 0.0
+    sm = difflib.SequenceMatcher(None, wa, wb, autojunk=False)
+    if sm.real_quick_ratio() < 0.3:
+        return 0.0
+    ratio = sm.ratio()
+    short = min(len(wa), len(wb))
+    if short >= MIN_CONTAINED:
+        shared = sum(m.size for m in sm.get_matching_blocks())
+        ratio = max(ratio, 0.95 * shared / short)
+    return ratio
+
+
+def find_caption(db, text: str):
+    """The saved caption this text is a version of, or None. Exact first, then fuzzy."""
+    best, best_s = None, SAME_CAPTION
+    for row in db.execute("SELECT id, text, partial FROM ppv_captions"):
+        sc = caption_score(text, row["text"])
+        if sc >= best_s:
+            best, best_s = row, sc
+            if sc >= 0.999:
+                break
+    return best
+
+
 def record_ppv(db, account: str, text: str, price=None, paid=None, handle: str = "",
                fan: str = "", sent_at: str = "", sender: str = "", partial: bool = False,
                seen_at: float | None = None) -> int | None:
@@ -250,13 +303,9 @@ def record_ppv(db, account: str, text: str, price=None, paid=None, handle: str =
         return None
     seen_at = seen_at or time.time()
     acct = account_id(db, account)
-    cap = db.execute("SELECT id, text, partial FROM ppv_captions WHERE account_id IS ? AND norm = ?",
-                     (acct, n)).fetchone()
+    cap = db.execute("SELECT id, text, partial FROM ppv_captions WHERE norm = ?", (n,)).fetchone()
     if cap is None:
-        for row in db.execute("SELECT id, text, partial FROM ppv_captions WHERE account_id IS ?", (acct,)):
-            if P.same_caption(text, row["text"], partial, bool(row["partial"])):
-                cap = row
-                break
+        cap = find_caption(db, text)
     if cap is None:
         cid = db.execute("INSERT INTO ppv_captions(account_id, text, norm, partial, first_sent, last_sent)"
                          " VALUES (?,?,?,?,?,?)", (acct, text, n, int(partial), seen_at, seen_at)).lastrowid
@@ -320,8 +369,12 @@ def search_ppv(db, query: str = "", account: str | None = None, n: int = 20) -> 
     words = [w for w in _WORD.findall((query or "").lower()) if len(w) > 1]
     where, args = [], []
     if account:
-        where.append("a.name = ? COLLATE NOCASE")
-        args.append(account)
+        # A caption belongs to every account it was SENT on, not only the one it
+        # was first saved under: duplicates are merged across accounts.
+        where.append("(a.name = ? COLLATE NOCASE OR c.id IN (SELECT s2.caption_id FROM ppv_sends s2"
+                     " JOIN fans f2 ON f2.id = s2.fan_id JOIN accounts a2 ON a2.id = f2.account_id"
+                     " WHERE a2.name = ? COLLATE NOCASE))")
+        args += [account, account]
     # bm25() only works in a plain FTS query (SQLite flattens a subquery into the
     # GROUP BY and refuses it), so the match is ranked first, then counted.
     rank: dict[int, float] = {}
@@ -419,6 +472,24 @@ def _test() -> int:
            ("195.00", 2, "33.00"))
         ok("big sales >= 88", [s["amount"] for s in big_sales(db, t0, 88)], ["120.00"])
 
+        # fuzzy duplicates (real captions, 2026-12-04)
+        tail = (" THis is exactly what you been waiting for, {} draining your balls as i get fullly"
+                " nude for you.. youll tell me exactly what youd wanna do with me here right??")
+        nude1 = "NUDE BLACK CAT REVEALED D UNLOCKED: $600 VALUE FULL NUDITY %80 OFF!" + tail.format("black cat")
+        nude2 = "NUDE MARIN REVEALED D UNL.OCKED: S6OO VALUE FULL NUDITY" + tail.format("marin")
+        ok("a name change is the same caption", caption_score(nude1, nude2) >= SAME_CAPTION, True)
+        ok("a read cut off at the top is the same caption",
+           caption_score("i want u deep between my cheeks & titties tonight, just us",
+                         "No bra + Pussylip madness i want u deep between my cheeks & titties tonight, just us")
+           >= SAME_CAPTION, True)
+        ok("same template, different script: kept apart",
+           caption_score("CHUN LI RAW NIPPLE MASTURBATION UNLOCKED: $400 VALUE NIPPLE MASTURBATION 80% OFF!",
+                         "BLACK CAT BARE ASS RIDING UNLOCKED: $400 VALUE COWGIRL RIDING %44 OFF!")
+           < SAME_CAPTION, True)
+        c1 = record_ppv(db, "CIN", nude1, "60", handle="u9")
+        c2 = record_ppv(db, "HaIL", nude2, "60", handle="u8")
+        ok("saved once, across accounts", c1 == c2, True)
+
         a = "you know i love getting naked for you and obeying you tonight"
         c1 = record_ppv(db, "CIN", a, "200.00", False, handle="h1", sent_at="8:13 am")
         c2 = record_ppv(db, "CIN", a.replace("naked", "nakad"), "200.00", True, handle="h2",
@@ -431,7 +502,8 @@ def _test() -> int:
         ok("too short is not a caption", record_ppv(db, "CIN", "hi", "5"), None)
         hits = search_ppv(db, "show toy", account="CIN")
         ok("keyword + prefix search", [h["text"][:12] for h in hits], ["shower time "])
-        ok("all accounts when none given", len(search_ppv(db, "shower")), 2)
+        ok("one caption, though sent on two accounts", len(search_ppv(db, "shower")), 1)
+        ok("... and found from either account", len(search_ppv(db, "shower", account="HaIL")), 1)
         best = search_ppv(db, "", account="CIN")
         ok("no query: best sellers first", best[0]["bought"] >= best[-1]["bought"], True)
         ok("sold count", [(h["sent"], h["bought"]) for h in search_ppv(db, "naked")], [(2, 1)])
