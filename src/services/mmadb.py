@@ -27,6 +27,7 @@ docs/reports/2026-12-04-while-you-were-away.html (the diagrams).
     python mmadb.py --search "words"   keyword search over every PPV caption
     python mmadb.py --sales [--day 2026-12-04]
     python mmadb.py --test             offline checks (a throwaway db)
+    python mmadb_build.py --stats/--fan/--masses   the derived tables (schema 2)
 
 The file is safe to delete: --build makes it again from the logs and fan files.
 Only the sales recorded after error_log.txt rotated would be lost.
@@ -49,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "llm"))
 
 import mmapaths as UD  # noqa: E402
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -119,6 +120,83 @@ CREATE TABLE IF NOT EXISTS shifts (
     chatter     TEXT,
     note        TEXT
 );
+
+-- Schema 2 (2026-12-04, "feel free to do the db"). Everything below is DERIVED:
+-- mmadb_build.py rebuilds it from the files that stay the truth (masses.json, the
+-- mass archive, the dug-up masses, the fan files, typelog, the usage log). Deleting
+-- these rows loses nothing; --build makes them again.
+CREATE TABLE IF NOT EXISTS masses (
+    id          INTEGER PRIMARY KEY,
+    account_id  INTEGER REFERENCES accounts(id),    -- NULL for a dug-up mass (Discord says who posted, not for whom)
+    mass        TEXT NOT NULL,                      -- the opener
+    norm        TEXT NOT NULL,                      -- every part, lowercase letters+digits: the identity
+    source      TEXT NOT NULL,                      -- loaded | archive | dug (the first place it was found)
+    slot        INTEGER,                            -- loaded: tab 1-3 of its model
+    first_seen  REAL,
+    last_seen   REAL,
+    seen        INTEGER NOT NULL DEFAULT 1,         -- how many times it was archived/dug/loaded
+    UNIQUE (account_id, norm)
+);
+CREATE TABLE IF NOT EXISTS mass_parts (
+    id          INTEGER PRIMARY KEY,
+    mass_id     INTEGER NOT NULL REFERENCES masses(id) ON DELETE CASCADE,
+    field       TEXT NOT NULL,                      -- mass, fu1, fu1_5, ppv_base, br2_fu1 ... (masslib.fields())
+    part        INTEGER NOT NULL,                   -- 1.. within a multi-message field
+    text        TEXT NOT NULL,
+    norm        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mass_parts_norm ON mass_parts(norm);
+CREATE TABLE IF NOT EXISTS messages (
+    id          INTEGER PRIMARY KEY,
+    fan_id      INTEGER NOT NULL REFERENCES fans(id),
+    seq         INTEGER NOT NULL,                   -- order in his chat, top = 1
+    who         TEXT NOT NULL,                      -- model | fan
+    text        TEXT NOT NULL,
+    day         TEXT,                               -- as Infloww showed it ("Today", "Dec 2"); no year, so no epoch
+    time        TEXT,                               -- the footer clock ("8:13 am")
+    sender      TEXT,                               -- silly, a mass account, ...
+    price       TEXT,
+    paid        INTEGER,
+    caption_id  INTEGER REFERENCES ppv_captions(id),
+    UNIQUE (fan_id, seq)
+);
+CREATE INDEX IF NOT EXISTS messages_caption ON messages(caption_id);
+CREATE TABLE IF NOT EXISTS mass_sends (
+    id          INTEGER PRIMARY KEY,
+    part_id     INTEGER NOT NULL REFERENCES mass_parts(id) ON DELETE CASCADE,
+    fan_id      INTEGER NOT NULL REFERENCES fans(id),
+    message_id  INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+    UNIQUE (message_id)
+);
+CREATE INDEX IF NOT EXISTS mass_sends_fan ON mass_sends(fan_id);
+CREATE TABLE IF NOT EXISTS notes (
+    id          INTEGER PRIMARY KEY,
+    fan_id      INTEGER NOT NULL REFERENCES fans(id),
+    text        TEXT NOT NULL,
+    written_at  REAL,
+    by          TEXT                                -- autonote | fan file
+);
+CREATE TABLE IF NOT EXISTS typed (
+    id          INTEGER PRIMARY KEY,
+    at          REAL NOT NULL,
+    kind        TEXT,                               -- typed | pasted | mixed
+    account_id  INTEGER REFERENCES accounts(id),
+    conv        TEXT,                               -- same conv = same fan (typelog cannot see WHICH fan)
+    text        TEXT NOT NULL,
+    certain     INTEGER NOT NULL DEFAULT 1,         -- 0 = from the .uncertain.log
+    fan_id      INTEGER REFERENCES fans(id),        -- NULL until something can tell
+    src         TEXT NOT NULL                       -- the day file it came from
+);
+CREATE INDEX IF NOT EXISTS typed_at ON typed(at);
+CREATE TABLE IF NOT EXISTS usage (
+    id          INTEGER PRIMARY KEY,
+    at          REAL NOT NULL,
+    script      TEXT,                               -- engine.ahk, main_window.ahk ...
+    kind        TEXT,                               -- key | hotstring | button ...
+    target      TEXT,                               -- the hotkey id / trigger
+    src         TEXT NOT NULL                       -- the month file it came from
+);
+CREATE INDEX IF NOT EXISTS usage_at ON usage(at);
 """
 
 _SALE_LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \[chatreader\] purchase: (.*?) \$([\d,.?]+) \((.*)\)\s*$")
@@ -139,7 +217,7 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("PRAGMA foreign_keys=ON")
     db.executescript(SCHEMA)
-    db.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
     db.commit()
     return db
 
@@ -547,6 +625,8 @@ def main(argv=None) -> int:
         p = import_fandata(db, Path(a.fandata)) if Path(a.fandata).exists() else 0
         caps = db.execute("SELECT count(*) FROM ppv_captions").fetchone()[0]
         print(f"{s} new sales, {p} PPV sends -> {caps} captions in {time.time() - t:.1f}s ({db_path()})")
+        import mmadb_build             # the schema-2 tables: masses, messages, typed, usage ...
+        print(mmadb_build.build(db, fandata=Path(a.fandata)))
     if a.search is not None:
         _print_ppv(search_ppv(db, a.search, a.account))
     if a.sales:

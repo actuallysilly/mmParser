@@ -8,7 +8,7 @@
 <style>
 /* VOICE: an engineer's schema sheet, exact and calm.
    IDEA: a printed database blueprint: every table, column, key, and how they join.
-   PICTURE: the ER diagram itself, crow's-foot notation, built now in solid, proposed in dashed.
+   PICTURE: the ER diagram itself, crow's-foot notation, all built; the derived tables sit under a gold line.
    COLOUR and TYPE: MMA charcoal/white, pink = keys, gold = proposed; Manrope + JetBrains Mono.
    LAYOUT: title, legend, the diagram full width, then the relationship list. */
 :root{color-scheme:light dark;--bg:light-dark(#f6f3f1,#141317);--card:light-dark(#fff,#1d1b21);--head:light-dark(#efe7ec,#2a2630);--ink:light-dark(#1b1820,#efe9ef);--mute:light-dark(#625b66,#a79fab);--line:light-dark(#d8cfd5,#3a353f);--pink:light-dark(#c8185e,#ff5fa2);--gold:light-dark(#9a6700,#e8b64c)}
@@ -47,14 +47,14 @@ code{font:13px "JetBrains Mono",monospace;background:var(--head);padding:1px 5px
 <body>
 <section class="band"><div class="wrap">
   <h1>mma.db: entity-relationship diagram</h1>
-  <p>Every table in <code>userdata\data\mma.db</code>, with its columns, types and keys, and how the tables join. Solid = built and in use today. Dashed gold = proposed: data that lives in separate files now (fan files, the mass archive, AutoNote, typelog, the usage log) and could move in later. Hover a table to see only its relationships.</p>
+  <p>Every table in <code>userdata\data\mma.db</code>, with its columns, types and keys, and how the tables join. All fifteen tables are built. The top eight are written live (a sale the moment it rings, a PPV the moment the chat reader sees it). The bottom seven, under the gold line, are derived: <code>mmadb.py --build</code> rebuilds them in seconds from the files that stay the truth (masses.json, the mass archive, the dug-up masses, the fan files, AutoNote, typelog, the usage log). Hover a table to see only its relationships.</p>
   <div class="legend" aria-label="Legend">
     <span><svg width="64" height="18"><line x1="0" y1="9" x2="64" y2="9" stroke="currentColor"/><line x1="50" y1="2" x2="50" y2="16" stroke="currentColor"/><line x1="55" y1="2" x2="55" y2="16" stroke="currentColor"/></svg>exactly one</span>
     <span><svg width="64" height="18"><line x1="0" y1="9" x2="64" y2="9" stroke="currentColor"/><line x1="56" y1="2" x2="56" y2="16" stroke="currentColor"/><circle cx="46" cy="9" r="4" fill="var(--card)" stroke="currentColor"/></svg>zero or one</span>
     <span><svg width="64" height="18"><line x1="0" y1="9" x2="64" y2="9" stroke="currentColor"/><line x1="52" y1="9" x2="64" y2="2" stroke="currentColor"/><line x1="52" y1="9" x2="64" y2="16" stroke="currentColor"/><circle cx="44" cy="9" r="4" fill="var(--card)" stroke="currentColor"/></svg>zero or many</span>
     <span><b style="color:var(--pink);font-family:'JetBrains Mono',monospace">PK FK UQ</b> primary key, foreign key, unique (UQ* = unique together)</span>
   </div>
-  <div class="board"><svg id="er" viewBox="0 0 1200 1110" role="img" aria-label="ER diagram of mma.db: accounts own fans, sales and PPV captions; fans have sales and PPV sends; captions have sends and a search index. Proposed: masses with parts and sends, messages, notes, typed and usage."></svg></div>
+  <div class="board"><svg id="er" viewBox="0 0 1200 1200" role="img" aria-label="ER diagram of mma.db: accounts own fans, sales and PPV captions; fans have sales and PPV sends; captions have sends and a search index. Derived from files: masses with parts and sends, messages, notes, typed and usage."></svg></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -77,13 +77,13 @@ const E=[
  {id:'ppv_captions',x:860,y:40,c:[['id','INTEGER','PK'],['account_id','INTEGER','FK'],['text','TEXT',''],['norm','TEXT',''],['partial','INTEGER',''],['first_sent','REAL',''],['last_sent','REAL',''],['saved','INTEGER','']]},
  {id:'ppv_sends',x:860,y:300,c:[['id','INTEGER','PK'],['caption_id','INTEGER','FK'],['fan_id','INTEGER','FK'],['price','TEXT','UQ*'],['paid','INTEGER',''],['sent_at','TEXT','UQ*'],['sender','TEXT',''],['seen_at','REAL','']]},
  {id:'ppv_fts',x:860,y:530,c:[['rowid','INTEGER','PK FK'],['text','TEXT','']],v:'FTS5 search index'},
- {id:'masses',x:100,y:680,f:1,c:[['id','INTEGER','PK'],['account_id','INTEGER','FK'],['mass','TEXT',''],['loaded_at','REAL',''],['source','TEXT','']]},
- {id:'mass_parts',x:380,y:680,f:1,c:[['id','INTEGER','PK'],['mass_id','INTEGER','FK'],['grp','INTEGER',''],['part','INTEGER',''],['text','TEXT','']]},
- {id:'mass_sends',x:660,y:680,f:1,c:[['id','INTEGER','PK'],['part_id','INTEGER','FK'],['fan_id','INTEGER','FK'],['sent_at','REAL','']]},
- {id:'messages',x:920,y:680,f:1,c:[['id','INTEGER','PK'],['fan_id','INTEGER','FK'],['who','TEXT',''],['text','TEXT',''],['at','REAL',''],['price','TEXT',''],['paid','INTEGER',''],['caption_id','INTEGER','FK']]},
- {id:'notes',x:380,y:960,f:1,c:[['id','INTEGER','PK'],['fan_id','INTEGER','FK'],['text','TEXT',''],['written_at','REAL',''],['by','TEXT','']]},
- {id:'typed',x:660,y:960,f:1,c:[['id','INTEGER','PK'],['at','REAL',''],['text','TEXT',''],['fan_id','INTEGER','FK']]},
- {id:'usage',x:920,y:960,f:1,c:[['id','INTEGER','PK'],['at','REAL',''],['kind','TEXT',''],['target','TEXT',''],['profile','TEXT','']]}
+ {id:'masses',x:100,y:680,c:[['id','INTEGER','PK'],['account_id','INTEGER','FK'],['mass','TEXT',''],['norm','TEXT','UQ*'],['source','TEXT',''],['slot','INTEGER',''],['first_seen','REAL',''],['last_seen','REAL',''],['seen','INTEGER','']]},
+ {id:'mass_parts',x:380,y:680,c:[['id','INTEGER','PK'],['mass_id','INTEGER','FK'],['field','TEXT',''],['part','INTEGER',''],['text','TEXT',''],['norm','TEXT','IX']]},
+ {id:'mass_sends',x:660,y:680,c:[['id','INTEGER','PK'],['part_id','INTEGER','FK'],['fan_id','INTEGER','FK'],['message_id','INTEGER','FK']]},
+ {id:'messages',x:920,y:680,c:[['id','INTEGER','PK'],['fan_id','INTEGER','FK'],['seq','INTEGER',''],['who','TEXT',''],['text','TEXT',''],['day','TEXT',''],['time','TEXT',''],['sender','TEXT',''],['price','TEXT',''],['paid','INTEGER',''],['caption_id','INTEGER','FK']]},
+ {id:'notes',x:380,y:960,c:[['id','INTEGER','PK'],['fan_id','INTEGER','FK'],['text','TEXT',''],['written_at','REAL',''],['by','TEXT','']]},
+ {id:'typed',x:660,y:960,c:[['id','INTEGER','PK'],['at','REAL',''],['kind','TEXT',''],['account_id','INTEGER','FK'],['conv','TEXT',''],['text','TEXT',''],['certain','INTEGER',''],['fan_id','INTEGER','FK'],['src','TEXT','']]},
+ {id:'usage',x:920,y:960,c:[['id','INTEGER','PK'],['at','REAL',''],['script','TEXT',''],['kind','TEXT',''],['target','TEXT',''],['src','TEXT','']]}
 ];
 const W=230,HD=30,RH=20;
 const H=e=>HD+e.c.length*RH+6;
@@ -96,14 +96,15 @@ const R=[
  {a:'ppv_captions',b:'ppv_sends',p:[[975,236],[975,300]],ka:'one',kb:'zmany',da:'up',db:'down',on:'ppv_sends.caption_id',w:'one caption, sent many times at many prices',l:[982,272,'sent as']},
  {a:'fans',b:'ppv_sends',p:[[710,280],[820,280],[820,380],[860,380]],ka:'zone',kb:'zmany',da:'left',db:'right',on:'ppv_sends.fan_id',w:'which fan got it, and whether he paid',l:[728,272,'received']},
  {a:'ppv_captions',b:'ppv_fts',p:[[1090,140],[1130,140],[1130,568],[1090,568]],ka:'one',kb:'one',da:'left',db:'left',on:'ppv_fts.rowid = ppv_captions.id',w:'the word index; triggers keep it in step',l:[1094,592,'indexed by']},
- {f:1,a:'accounts',b:'masses',p:[[540,40],[540,20],[60,20],[60,710],[100,710]],ka:'one',kb:'zmany',da:'down',db:'right',on:'masses.account_id',w:'each model\'s masses, the archive included',l:[66,640,'loads']},
- {f:1,a:'masses',b:'mass_parts',p:[[330,740],[380,740]],ka:'one',kb:'zmany',da:'left',db:'right',on:'mass_parts.mass_id',w:'f1, f1.5, f2 … as rows',l:[336,732,'has']},
- {f:1,a:'mass_parts',b:'mass_sends',p:[[610,740],[660,740]],ka:'one',kb:'zmany',da:'left',db:'right',on:'mass_sends.part_id',w:'which follow-up went to whom (Next follow-up could ask this)',l:[616,732,'sent']},
- {f:1,a:'fans',b:'mass_sends',p:[[595,356],[595,650],[775,650],[775,680]],ka:'one',kb:'zmany',da:'up',db:'down',on:'mass_sends.fan_id',w:'',l:[690,644,'got']},
- {f:1,a:'fans',b:'messages',p:[[595,650],[1035,650],[1035,680]],ka:'',kb:'zmany',da:'',db:'down',on:'messages.fan_id',w:'his whole chat (FanData fan.json today)',l:[900,644,'chatted']},
- {f:1,a:'ppv_captions',b:'messages',p:[[1050,40],[1050,25],[1180,25],[1180,740],[1150,740]],ka:'zone',kb:'zmany',da:'down',db:'left',on:'messages.caption_id',w:'a priced message points at its caption',l:[1185,400,'is']},
- {f:1,a:'fans',b:'notes',p:[[635,650],[635,930],[495,930],[495,960]],ka:'',kb:'zmany',da:'',db:'down',on:'notes.fan_id',w:'AutoNote and your own notes',l:[520,924,'about']},
- {f:1,a:'fans',b:'typed',p:[[635,930],[775,930],[775,960]],ka:'',kb:'zmany',da:'',db:'down',on:'typed.fan_id',w:'what you typed, to whom (typelog today)',l:[700,924,'to']}
+ {a:'accounts',b:'masses',p:[[540,40],[540,20],[60,20],[60,710],[100,710]],ka:'one',kb:'zmany',da:'down',db:'right',on:'masses.account_id',w:'each model\'s masses, the archive included',l:[66,640,'loads']},
+ {a:'masses',b:'mass_parts',p:[[330,740],[380,740]],ka:'one',kb:'zmany',da:'left',db:'right',on:'mass_parts.mass_id',w:'f1, f1.5, f2 … as rows',l:[336,732,'has']},
+ {a:'mass_parts',b:'mass_sends',p:[[610,740],[660,740]],ka:'one',kb:'zmany',da:'left',db:'right',on:'mass_sends.part_id',w:'which part went to which fan (a message whose text IS that part)',l:[616,732,'sent']},
+ {a:'fans',b:'mass_sends',p:[[595,356],[595,650],[775,650],[775,680]],ka:'one',kb:'zmany',da:'up',db:'down',on:'mass_sends.fan_id',w:'',l:[690,644,'got']},
+ {a:'fans',b:'messages',p:[[595,650],[1035,650],[1035,680]],ka:'',kb:'zmany',da:'',db:'down',on:'messages.fan_id',w:'his whole chat, rebuilt from his fan.json',l:[900,644,'chatted']},
+ {a:'ppv_captions',b:'messages',p:[[1050,40],[1050,25],[1180,25],[1180,740],[1150,740]],ka:'zone',kb:'zmany',da:'down',db:'left',on:'messages.caption_id',w:'a priced message points at its caption',l:[1185,400,'is']},
+ {a:'fans',b:'notes',p:[[635,650],[635,930],[495,930],[495,960]],ka:'',kb:'zmany',da:'',db:'down',on:'notes.fan_id',w:'AutoNote (summary.md) and hand notes',l:[520,924,'about']},
+ {a:'messages',b:'mass_sends',p:[[920,760],[890,760]],ka:'one',kb:'zone',da:'right',db:'left',on:'mass_sends.message_id',w:'a message is at most one mass part',l:[893,752,'was']},
+ {a:'fans',b:'typed',p:[[635,930],[775,930],[775,960]],ka:'',kb:'zmany',da:'',db:'down',on:'typed.fan_id',w:'what you sent; typelog knows the conversation, not yet which fan',l:[700,924,'to']}
 ];
 const svg=document.getElementById('er');
 const D={up:[0,1],down:[0,-1],left:[1,0],right:[-1,0]};
@@ -136,7 +137,7 @@ E.forEach(e=>{const h=H(e);let s='<g class="ent'+(e.f?' future':'')+'" data-id="
  svg.insertAdjacentHTML('beforeend','');out+=s+'</g>'});
 svg.innerHTML='<g style="color:currentColor">'+out+'</g>';
 // separator label
-svg.insertAdjacentHTML('afterbegin','<text x="100" y="664" style="font:800 13px Manrope;fill:var(--gold)">Proposed, not built</text><line x1="100" y1="672" x2="1150" y2="672" style="stroke:var(--gold);opacity:.35"/>');
+svg.insertAdjacentHTML('afterbegin','<text x="100" y="664" style="font:800 13px Manrope;fill:var(--gold)">Derived: rebuilt from the files by mmadb.py --build</text><line x1="100" y1="672" x2="1150" y2="672" style="stroke:var(--gold);opacity:.35"/>');
 // hover: only this table and its joins
 svg.querySelectorAll('.ent').forEach(g=>{const id=g.dataset.id;
  g.addEventListener('mouseenter',()=>{svg.classList.add('dim');g.classList.add('hot');
