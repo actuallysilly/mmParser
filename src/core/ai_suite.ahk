@@ -2,11 +2,11 @@
 #Include "paths.ahk"
 #Include "runner.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
-;  ai_suite.ahk — open the AI tools: TestFlow, the Arena, Live Trainer, Fan Viewer and
-;  the "what's on screen" debug view.
+;  ai_suite.ahk — open the AI tools: TestFlow, the Arena, Mockfloww (was Fan Viewer)
+;  and the "what's on screen" debug view. Live Trainer was dropped 2026-12-04.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Its own file because two processes need it: the engine binds the hotkeys
-;  ([util] testFlow / liveTrainer / shiftViewer / chatView, see chat\nav.ahk),
+;  ([util] testFlow / shiftViewer / chatView, see chat\nav.ahk),
 ;  and the main window's Tools window has a button for each. A launcher that
 ;  lived in the engine's chat\suggest.ahk was one the Tools window could not call.
 ;
@@ -28,12 +28,20 @@ ArenaOpen(*) {
     AIS_Open("TestFlow Arena ahk_exe pythonw.exe", "arena")
 }
 
-LiveTrainerOpen(*) {
-    AIS_Open("MMA Live Trainer ahk_exe pythonw.exe", "livetrainer")
-}
-
-ShiftViewerOpen(*) {
-    AIS_Open("MMA Fan Viewer ahk_exe pythonw.exe", "shiftview")
+; Mockfloww (tools/mockfloww): every chat drawn as Infloww, with its control panel
+; docked beside it. It replaced Fan Viewer on 2026-12-04, so it answers Fan Viewer's
+; key (util.shiftViewer keeps its id: your key did not have to change).
+;
+; Raised by its EXACT title: "Mockfloww panel" contains "Mockfloww" too, and the
+; panel alone is not the window you asked for.
+MockflowwOpen(*) {
+    for hwnd in WinGetList("ahk_exe pythonw.exe") {
+        if (WinGetTitle(hwnd) == "Mockfloww") {
+            WinActivate(hwnd)
+            return
+        }
+    }
+    AIS_Open("Mockfloww ahk_exe pythonw.exe", "mockfloww")
 }
 
 ; The chat reader's read drawn as an Infloww-style chat beside the real pane,
@@ -76,8 +84,7 @@ AIS_MakeShortcuts() {
         return ""
     for t in [["TestFlow",     "testflow"],
               ["Arena",        "arena"],
-              ["Live Trainer", "livetrainer"],
-              ["Fan Viewer",   "shiftview"]] {
+              ["Mockfloww",    "mockfloww"]] {
         lnk := A_Desktop "\MMA " t[1] ".lnk"
         ico := MMA_ASSETS "\icon.ico"
         try {

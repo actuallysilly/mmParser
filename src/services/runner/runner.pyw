@@ -146,8 +146,8 @@ TOOLS = [
     # GUI tools: opened by a hotkey, the Tools window or a desktop shortcut
     Tool("testflow", r"tools\testflow\testflow.pyw", restart="never"),
     Tool("arena", r"tools\testflow\arena.pyw", restart="never"),
-    Tool("livetrainer", r"tools\livetrainer\livetrainer.pyw", restart="never", show=1),
-    Tool("shiftview", r"tools\shiftview\shiftview.pyw", restart="never", show=1),
+    # every chat as Infloww + its control panel (replaced Fan Viewer; Live Trainer dropped)
+    Tool("mockfloww", r"tools\mockfloww\mockfloww.pyw", restart="never", show=1),
     Tool("chatview", r"src\services\llm\chatview.pyw", restart="never", show=1),
     # pick a recording -> video2chat, saved or a one-time Fan Viewer
     Tool("videoimport", r"tools\videoimport\videoimport.pyw", restart="never", show=1),

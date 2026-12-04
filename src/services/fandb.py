@@ -218,7 +218,7 @@ def _notes_replace(db, cid: int, d: dict, folder: Path) -> int:
     return n
 
 
-def import_file(db, source: str, root: Path, f: Path, force: bool = False) -> str:
+def import_file(db, source: str, root: Path, f: Path, force: bool = False, touched: set | None = None) -> str:
     """One file -> one conversation. 'new' | 'updated' | 'same' | 'bad'."""
     src = f.relative_to(root).as_posix()
     sig = _sig(f)
@@ -231,6 +231,8 @@ def import_file(db, source: str, root: Path, f: Path, force: bool = False) -> st
         log.warn("import", f"{source} {src}: not readable ({e.__class__.__name__}), skipped")
         return "bad"
     cid = _conv_upsert(db, source, src, d, sig)
+    if touched is not None:
+        touched.add(cid)
     _messages_upsert(db, cid, d)
     _panel_replace(db, cid, d)
     if source == "fanfile":
@@ -249,13 +251,14 @@ def import_all(db, fandata: Path | None = None, shiftlog: Path | None = None, fo
     t = time.time()
     roots = {"fanfile": Path(fandata or default_fandata()), "shiftlog": Path(shiftlog or default_shiftlog())}
     out: dict = {}
+    touched: set = set()
     with db:
         for source, root in roots.items():
             c = {"new": 0, "updated": 0, "same": 0, "bad": 0, "gone": 0}
             present = set()
             for f in files(source, root):
                 present.add(f.relative_to(root).as_posix())
-                c[import_file(db, source, root, f, force)] += 1
+                c[import_file(db, source, root, f, force, touched)] += 1
             if root.exists():                       # a file deleted since: its conversation goes too
                 for r in db.execute("SELECT id, src FROM conversations WHERE source=?", (source,)).fetchall():
                     if r["src"] not in present:
@@ -270,17 +273,24 @@ def import_all(db, fandata: Path | None = None, shiftlog: Path | None = None, fo
                             db.execute("DELETE FROM conversations WHERE id=?", (r["id"],))
                             c["gone"] += 1
             out[source] = c
-        out["captions_linked"] = link_captions(db)
+        out["captions_linked"] = link_captions(db, touched) if touched else 0
     out["seconds"] = round(time.time() - t, 1)
     log.info("import", f"{out}")
     return out
 
 
-def link_captions(db) -> int:
-    """A priced model message points at its PPV caption (exact, then fuzzy)."""
+def link_captions(db, conv_ids: set | None = None) -> int:
+    """A priced model message points at its PPV caption (exact, then fuzzy). Only in
+    `conv_ids` when given: a message that matched no caption is not retried on every
+    import (that cost 25 s with nothing changed)."""
     P = mmadb._ppvlib()
-    todo = db.execute("SELECT id, text FROM messages WHERE price IS NOT NULL AND who='model'"
-                      " AND caption_id IS NULL").fetchall()
+    q = "SELECT id, text FROM messages WHERE price IS NOT NULL AND who='model' AND caption_id IS NULL"
+    args: tuple = ()
+    if conv_ids is not None:
+        ids = sorted(conv_ids)
+        q += f" AND conv_id IN ({','.join('?' * len(ids))})"
+        args = tuple(ids)
+    todo = db.execute(q, args).fetchall()
     if not todo:
         return 0
     tags = P.learn_tags([r["text"] or "" for r in db.execute(

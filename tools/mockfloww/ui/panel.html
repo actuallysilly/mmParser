@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NEVER "Infloww Messages" in this title. The approved design: docs/reports/2026-12-04-mockfloww-mockup.html -->
+<title>Mockfloww panel</title>
+<link rel="stylesheet" href="../../inflowwclone/fonts/inter.css">
+<style>
+:root{color-scheme:dark;--line:#303033;--ink:#ececec;--mute:#9a9aa0;--pink:#ff5fa2;--gold:#e8b64c;--green:#5cc38a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow-x:hidden}
+body{margin:0;background:#18181a;color:var(--ink);font:13px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+.ph{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph b{font-size:14px}
+.ph span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.sec{padding:10px 12px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.mute{color:var(--mute)}
+p{margin:7px 0 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--ink);padding:7px 4px;font:600 12.5px Inter,sans-serif;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--pink);color:#111}
+.seg button:disabled,.btn:disabled{opacity:.4;cursor:default}
+.row{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:center;margin:5px 0}
+select,input[type=text],textarea{width:100%;background:#101011;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:12.5px Inter,sans-serif}
+textarea{resize:vertical;height:46px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{background:#242427;border:1px solid var(--line);color:var(--ink);border-radius:5px;padding:6px 10px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.btn.p{background:var(--pink);border-color:var(--pink);color:#111}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.stars{font-size:22px;letter-spacing:2px;user-select:none;display:flex;gap:2px}
+.stars button{background:none;border:0;padding:0 2px;font-size:22px;color:#444;cursor:pointer}
+.stars button.on{color:var(--gold)}
+.chip{display:inline-block;font:600 11px Inter,sans-serif;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--mute)}
+.chip.ai{color:var(--pink);border-color:var(--pink)}.chip.real{color:var(--green);border-color:var(--green)}.chip.human_edited{color:var(--gold);border-color:var(--gold)}
+.quote{background:#101011;border:1px solid var(--line);border-radius:5px;padding:6px 8px;margin:6px 0;max-height:84px;overflow:auto;white-space:pre-wrap}
+.grow{flex:1;overflow:auto}
+.forks{margin:0;padding:0;list-style:none}
+.forks li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;color:var(--mute)}
+.foot{padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hidden{display:none!important}
+.legend{color:var(--mute);font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="ph"><b>Mockfloww</b><span class="mute"><span class="dot" id="dot"></span><span id="endpoint">…</span></span></div>
+
+<div class="sec">
+  <h3>Source</h3>
+  <div class="seg" id="src">
+    <button data-s="real" aria-pressed="true">Real chat</button>
+    <button data-s="bots" aria-pressed="false" disabled title="Bot vs bot comes in step 5">Bot vs bot</button>
+    <button data-s="fork" aria-pressed="false" disabled title="Forks come in step 6">Fork</button>
+  </div>
+  <p class="mute" id="srcnote">Your recorded chats, read-only. Pick a fan on the left; click any message to grade it.</p>
+</div>
+
+<div class="sec hidden" id="bots">
+  <h3>Who plays whom</h3>
+  <div class="row"><label for="fanbot">Fan</label><select id="fanbot"></select></div>
+  <div class="row"><label for="herbot">Her</label><select id="herbot"></select></div>
+  <div class="row"><label for="mdl">Model</label><select id="mdl"></select></div>
+</div>
+
+<div class="sec">
+  <h3>Run</h3>
+  <div class="btns">
+    <button class="btn" id="step" disabled>Step ▸ 1 message</button>
+    <button class="btn p" id="run" disabled>Run ▸▸</button>
+    <button class="btn" id="stop" disabled>Stop</button>
+    <button class="btn" id="forkhere" disabled title="Forks come in step 6">Fork here</button>
+  </div>
+  <p class="mute">Real chats don't run; Step and Run light up for Bot vs bot and Fork.</p>
+</div>
+
+<div class="grow">
+  <div class="sec">
+    <h3>Selected message</h3>
+    <div id="selnone" class="mute">Click a message in the chat.</div>
+    <div id="selbox" class="hidden">
+      <div><span class="chip" id="selorigin">real</span> <span class="mute" id="selwho"></span></div>
+      <div class="quote" id="seltext"></div>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Stars">
+        <button data-n="1" title="1 · harmful or obviously a bot">★</button><button data-n="2" title="2 · wrong move">★</button><button data-n="3" title="3 · sendable after edits">★</button><button data-n="4" title="4 · good, would send">★</button><button data-n="5" title="5 · perfect">★</button>
+      </div>
+      <div class="legend" id="starword">Pick stars: 1 harmful or bot · 2 wrong move · 3 sendable after edits · 4 good · 5 perfect</div>
+      <input type="text" id="note" placeholder="Note (why)" style="margin:6px 0">
+      <textarea id="rewrite" placeholder="What it should have said (optional)"></textarea>
+      <div class="btns" style="margin-top:6px"><button class="btn p" id="save">Save grade</button></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3>Forks of this chat</h3>
+    <ul class="forks" id="forks"><li>None yet.</li></ul>
+  </div>
+
+  <div class="sec">
+    <h3>Read it again</h3>
+    <div class="btns"><button class="btn" disabled title="Comes with the control layer (step 7)">Summarize this chat</button><button class="btn" disabled title="Comes with forks (step 6)">What happened at the fork</button></div>
+  </div>
+</div>
+
+<div class="foot"><span class="mute">Overnight: bot-vs-bot batches</span><button class="btn" disabled title="Comes with the control layer (step 7)">Start batch…</button></div>
+
+<script src="panel.js"></script>
+</body>
+</html>

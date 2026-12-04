@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-; The AI suite's launchers (TestFlowOpen, LiveTrainerOpen, …), bound below.
+; The AI suite's launchers (TestFlowOpen, MockflowwOpen, …), bound below.
 #Include "../core/ai_suite.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  chat/nav.ahk — moving around Infloww: unread, next chat, focus, the click keys.
@@ -77,8 +77,7 @@ NavBind() {
     HK_Bind("util.sales",            SalesShow)
     HK_Bind("util.reword",           RewordMessage)
     HK_Bind("util.chatView",         ChatViewOpen)
-    HK_Bind("util.liveTrainer",      LiveTrainerOpen)
     HK_Bind("util.testFlow",         TestFlowOpen)
-    HK_Bind("util.shiftViewer",      ShiftViewerOpen)
+    HK_Bind("util.shiftViewer",      MockflowwOpen)     ; Fan Viewer's key, now Mockfloww
     HK_Bind("util.arena",            ArenaOpen)
 }

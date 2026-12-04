@@ -421,7 +421,7 @@ def usage(days: int) -> str:
 
 
 TOOLS = {"chatview": "Chat View (what the AI sees)", "ghost": "Ghost OCR (toggle)",
-         "ocrclip": "OCR to clipboard", "shiftview": "Fan Viewer", "testflow": "TestFlow",
+         "ocrclip": "OCR to clipboard", "mockfloww": "Mockfloww", "testflow": "TestFlow",
          "videoimport": "Video → chat"}
 
 

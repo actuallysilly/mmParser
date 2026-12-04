@@ -130,7 +130,7 @@ RUN_Start(tool) {
     return RUN_Send("start " tool)
 }
 
-; Open a GUI tool (testflow, arena, livetrainer, shiftview, chatview, lore).
+; Open a GUI tool (testflow, arena, mockfloww, chatview, lore).
 ; Never starts a runner just for a window: with none up, `runner.pyw --start`
 ; opens the tool directly, the way its .vbs used to. True when something started.
 RUN_Open(tool) {
