@@ -18,6 +18,7 @@ var SORTS = ["Newest first", "Top spenders", "Most messages", "Name"];
 var POLL_MS = 4000;
 var PICS = {};                 // media path -> data URL, or "" while it loads
 var PICKED = "";              // the message clicked for grading (its mid)
+var SRCNAME = { fans: "fan files", shift: "shift log", video: "recordings" };
 
 function clock(sec) {
   if (!sec) return "";
@@ -172,15 +173,16 @@ function model() {
   mine.forEach(function (f) { msgs += f.messages; ppv += f.ppv; paid += f.paid; });
   var sel = CHAT && CHAT.account === ACC ? CHAT : null;
   return {
-    accounts: accs, account: ACC, mark: "MOCKFLOWW · " + (SRC === "fans" ? "FAN FILES" : "SHIFT LOG"),
+    accounts: accs, account: ACC, mark: (TEMP ? "MOCKFLOWW · ONE-TIME VIEW" : "MOCKFLOWW · " + SRCNAME[SRC].toUpperCase()),
     tabs: [{ id: "home", name: "Home", home: true }].concat(sel ? [{ id: "fan", name: sel.fan }] : []),
     tab: "home", title: ACC || "Shift log", herName: ACC || "S",
     banner: { text: "Recorded " + mine.length + " fans · " + msgs.toLocaleString() + " messages · " + ppv + " PPVs (" + paid + " paid)",
       sub: STATUS || ("from mma.db · new recordings show up within " + (POLL_MS / 1000 + 5) + "s"),
-      actions: (TEMP ? [] : [{ id: "source", label: SRC === "fans" ? "Source: fan files" : "Source: shift log",
-                  title: "Switch between the new fan files (by @handle) and the old shift log." }]).concat([
+      actions: (TEMP ? [] : [{ id: "source", label: "Source: " + SRCNAME[SRC],
+                  title: "Fan files (by @handle) → shift log (old) → recordings (Rec2Chat) → fan files" }]).concat([
                 { id: "reload", label: "Reload" },
-                { id: "rebuild", label: "Rebuild", title: "Replay every raw read and fold name spellings into one fan. After a shift, not during one." }]) },
+                { id: "rebuild", label: "Rebuild", title: "Replay every raw read and fold name spellings into one fan. After a shift, not during one." }]
+                .filter(function (a) { return !(a.id === "rebuild" && (SRC === "video" || TEMP)); })) },
     filters: [
       { id: "all", label: "All" },
       { id: "warn", label: "Warnings", count: mine.filter(function (f) { return warnings(f).length; }).length },
@@ -219,7 +221,7 @@ var HOOKS = {
   banner: function (id) {
     if (id === "reload") { SIG = ""; poll(); return; }
     if (id === "source") {
-      API.source(SRC === "fans" ? "shift" : "fans").then(function (s) {
+      API.source({ fans: "shift", shift: "video", video: "fans" }[SRC] || "fans").then(function (s) {
         SRC = s; SEL = null; CHAT = null; ACC = null; SIG = ""; poll();
       });
       return;

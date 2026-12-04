@@ -6,12 +6,14 @@ A small window over src/services/llm/video2chat.py, which does the work:
     Video     the recording (OBS, a recorded Discord stream, anything showing Infloww)
     Account   the creator it belongs to (blank = the file's name)
     Save / One-time view
-        Save           into the real shift log (userdata/data/shiftlog), exactly as
-                       `video2chat.py VIDEO` does; open it in the Fan Viewer with
-                       Source: shift log.
-        One-time view  into a temp folder; a Fan Viewer opens on just that video
-                       and the folder is deleted when that viewer closes.
-                       Nothing reaches the shift log or the fan files.
+        Both convert into a temp folder first (video2chat writes a shift log there),
+        so the real shift log is never touched (2026-12-04, Rec2Chat, Mockfloww step 4).
+        Save           imports the chats into mma.db as source "video" (fandb.import_video),
+                       deletes the temp folder and opens Mockfloww on Source: recordings.
+                       Converting the same video again replaces its chats.
+        One-time view  imports into a throwaway database in the temp folder and opens
+                       Mockfloww on just that video; the folder is deleted when that
+                       Mockfloww closes. Nothing reaches mma.db or your files.
 
 The converter runs as its own process (console python, no window) and its output
 streams into the log box. Cancel kills it; a cancelled one-time run is deleted.
@@ -41,12 +43,12 @@ from tkinter import filedialog, messagebox, ttk
 HERE = Path(__file__).resolve().parent
 MMA_ROOT = HERE.parents[1]
 VIDEO2CHAT = MMA_ROOT / "src" / "services" / "llm" / "video2chat.py"
-VIEWER = MMA_ROOT / "tools" / "shiftview" / "shiftview.pyw"
+VIEWER = MMA_ROOT / "tools" / "mockfloww" / "mockfloww.pyw"
 
 TITLE = "MMA Video Import"
 MUTEX = "Global\\MMA.videoimport.mutex"
 TEMP_BASE = Path(tempfile.gettempdir()) / "mma-onetime"
-TEMP_MARK = ".mma-onetime"          # shiftview.pyw deletes only folders carrying this
+TEMP_MARK = ".mma-onetime"          # mockfloww.pyw --once deletes only folders carrying this
 STALE_S = 24 * 3600                 # a one-time folder older than this was orphaned
 NO_WINDOW = 0x08000000              # CREATE_NO_WINDOW
 
@@ -118,7 +120,7 @@ class App:
         m.grid(row=2, column=0, columnspan=3, sticky="w", pady=(10, 0))
         ttk.Radiobutton(m, text="One-time view (deleted when the viewer closes)",
                         variable=self.mode, value="once").pack(side="left")
-        ttk.Radiobutton(m, text="Save to the shift log", variable=self.mode,
+        ttk.Radiobutton(m, text="Save into mma.db (Mockfloww ▸ recordings)", variable=self.mode,
                         value="save").pack(side="left", padx=(16, 0))
 
         b = ttk.Frame(f)
@@ -160,21 +162,14 @@ class App:
             messagebox.showerror(TITLE, "That video file does not exist.", parent=self.root)
             return
         save = self.mode.get() == "save"
-        if save and not messagebox.askokcancel(
-                TITLE, "Save into the real shift log?\n\nIt rebuilds the shift log's chats at the end, "
-                       "so do not run it while the chat reader is recording a shift.\n"
-                       "Converting the same video again replaces its earlier reads.",
-                parent=self.root):
-            return
+        self.save, self.name = save, video.stem
         env = dict(os.environ)
-        if save:
-            self.temp = None
-        else:
-            stem = re.sub(r"[^\w.-]+", "_", video.stem)[:40]
-            self.temp = TEMP_BASE / f"{stem}-{time.strftime('%H%M%S')}"
-            self.temp.mkdir(parents=True, exist_ok=True)
-            (self.temp / TEMP_MARK).write_text(str(video), encoding="utf-8")
-            env["MMA_SHIFTLOG_ROOT"] = str(self.temp)
+        # Always into a temp shift log: Save imports from there into mma.db.
+        stem = re.sub(r"[^\w.-]+", "_", video.stem)[:40]
+        self.temp = TEMP_BASE / f"{stem}-{time.strftime('%H%M%S')}"
+        self.temp.mkdir(parents=True, exist_ok=True)
+        (self.temp / TEMP_MARK).write_text(str(video), encoding="utf-8")
+        env["MMA_SHIFTLOG_ROOT"] = str(self.temp)
         env["PYTHONIOENCODING"] = "utf-8"
         cmd = [console_python(), "-u", str(VIDEO2CHAT), str(video)]
         if self.account.get().strip():
@@ -226,17 +221,37 @@ class App:
             log(f"video2chat exited {proc.returncode}")
             self.drop_temp()
             return
-        if self.temp is not None:
-            self.status.set("Done — opening the one-time view.")
-            self.open_viewer(["--temp", str(self.temp)])
+        import fandb
+        import mmadb
+        chats = self.temp / "chats"
+        if not self.save:
+            db = mmadb.connect(self.temp / "once.db")
+            try:
+                r = fandb.import_video(db, chats, self.name)
+            finally:
+                db.close()
+            self.status.set(f"Done: {r['new']} chat(s). Opening the one-time view.")
+            self.open_viewer(["--once", str(self.temp)])
             self.temp = None                      # the viewer owns it now
-        else:
-            self.status.set("Saved. Fan Viewer ▸ Source: shift log shows it.")
-            self.open_viewer(["--shift"])
+            return
+        try:
+            db = mmadb.connect()
+            try:
+                r = fandb.import_video(db, chats, self.name)
+            finally:
+                db.close()
+        except Exception as e:                    # keep the temp folder: nothing is lost
+            self.status.set(f"Converted, but saving into mma.db failed: {e.__class__.__name__}: {e}")
+            log.warn("save", f"import_video failed, kept {self.temp}: {e}")
+            self.temp = None
+            return
+        self.drop_temp()
+        self.status.set(f"Saved {r['new'] + r['updated']} chat(s) into mma.db. Mockfloww ▸ Source: recordings.")
+        self.open_viewer(["--video"])
 
     def open_viewer(self, args: list[str]):
         # Normal window style: pywebview's first window opens invisible under a
-        # hidden STARTUPINFO (see shiftview's runner entry, show=1).
+        # hidden STARTUPINFO (see mockfloww's runner entry, show=1).
         try:
             subprocess.Popen([windowed_python(), str(VIEWER), *args], cwd=str(VIEWER.parent))
         except OSError as e:
@@ -249,8 +264,7 @@ class App:
             proc.kill()
         self.set_busy(False)
         self.drop_temp()
-        self.status.set("Cancelled." + ("" if self.mode.get() == "once" else
-                                        " The reads so far stay in the shift log."))
+        self.status.set("Cancelled. Nothing was saved.")
 
     def drop_temp(self):
         if self.temp is not None:

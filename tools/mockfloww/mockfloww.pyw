@@ -24,6 +24,9 @@ with that in its title. Local only: real chats are never served beyond this mach
 
     pythonw mockfloww.pyw             open it
     runner.pyw --start mockfloww      same, how MMA opens it
+    mockfloww.pyw --video             open on the converted recordings (Rec2Chat's Save)
+    mockfloww.pyw --once DIR          a ONE-TIME view (Rec2Chat): DIR/once.db only, no
+                                      import from your files, DIR deleted on close
 """
 from __future__ import annotations
 
@@ -34,8 +37,17 @@ import threading
 import time
 from pathlib import Path
 
+import os
+
 HERE = Path(__file__).resolve().parent
 MMA_ROOT = HERE.parents[1]
+
+# One-time view: its own throwaway database, set BEFORE mmadb is imported anywhere.
+ONCE: Path | None = None
+ONCE_MARK = ".mma-onetime"           # only a folder carrying this is ever deleted
+if "--once" in sys.argv[1:-1]:
+    ONCE = Path(sys.argv[sys.argv.index("--once") + 1]).resolve()
+    os.environ["MMA_DB"] = str(ONCE / "once.db")
 sys.path.insert(0, str(MMA_ROOT / "src" / "services"))
 sys.path.insert(0, str(MMA_ROOT / "src" / "services" / "llm"))
 sys.path.insert(0, str(HERE / "sources"))
@@ -48,9 +60,11 @@ import convo  # noqa: E402
 import mmadb  # noqa: E402
 from real import RealSource  # noqa: E402
 
-TITLE = "Mockfloww"
+# A one-time view must NOT be titled exactly "Mockfloww": MockflowwOpen (ai_suite.ahk)
+# raises that title instead of opening the real one.
+TITLE = "Mockfloww" if ONCE is None else f"Mockfloww one-time · {ONCE.name}"
 PANEL_TITLE = "Mockfloww panel"
-MUTEX = "Global\\MMA.mockfloww.mutex"
+MUTEX = "Global\\MMA.mockfloww.mutex" if ONCE is None else ""
 PANEL_W = 340
 REFRESH_S = 5
 
@@ -60,7 +74,8 @@ class Api:
     # and a Window is a .NET tree it cannot touch off the UI thread.
     def __init__(self, real: RealSource):
         self._real = real
-        self._src = "fans" if "--shift" not in sys.argv else "shift"
+        self._src = ("video" if ONCE is not None or "--video" in sys.argv
+                     else "shift" if "--shift" in sys.argv else "fans")
         self._main = None
         self._panel = None
         self._sel = None
@@ -68,14 +83,17 @@ class Api:
 
     # ---- the page (the clone) -------------------------------------------------
     def source(self, which: str = "") -> str:
-        """Real chats from the fan files ("fans") or the old shift log ("shift")."""
-        if which in ("fans", "shift"):
+        """Real chats from the fan files ("fans"), the old shift log ("shift") or the
+        converted recordings ("video"). A one-time view has only its video."""
+        if ONCE is not None:
+            return self._src
+        if which in ("fans", "shift", "video"):
             self._src = which
         return self._src
 
     def fans(self) -> dict:
         return {"fans": self._real.fans(self._src), "raw_reads": self._real.version, "pending": 0,
-                "source": self._src, "version": self._real.version}
+                "source": self._src, "version": self._real.version, "temp": ONCE is not None}
 
     def chat(self, conv_id) -> dict:
         try:
@@ -98,6 +116,8 @@ class Api:
 
     def rebuild(self) -> dict:
         """Replay every raw read into the files (as Fan Viewer's Rebuild did), then import."""
+        if self._src == "video" or ONCE is not None:
+            return {"ok": False, "error": "a recording is rebuilt by converting the video again (Video → chat)"}
         try:
             import fanstore
             import shiftlog
@@ -201,15 +221,25 @@ def _dock(main, panel) -> None:
     place()
 
 
+def drop_once() -> None:
+    """Delete the one-time view's folder, only if Rec2Chat marked it."""
+    import shutil
+    if ONCE is not None and (ONCE / ONCE_MARK).exists():
+        shutil.rmtree(ONCE, ignore_errors=True)
+        log.info("once", f"one-time view closed, deleted {ONCE}")
+
+
 def main() -> int:
-    k32 = ctypes.windll.kernel32
-    k32.CreateMutexW(None, False, MUTEX)
-    if k32.GetLastError() == 183:                    # already open
-        return 0
+    if MUTEX:                                        # one-time views may open side by side
+        k32 = ctypes.windll.kernel32
+        k32.CreateMutexW(None, False, MUTEX)
+        if k32.GetLastError() == 183:                # already open
+            return 0
     import webview
     log.boot("start", "Mockfloww opening")
     real = RealSource(log=lambda m: log.info("import", m))
-    real.refresh()
+    if ONCE is None:                                 # a one-time view never imports your files
+        real.refresh()
     api = Api(real)
     base = serve_tools()
     win = webview.create_window(TITLE, base + "mockfloww/ui/index.html", js_api=api, width=1500, height=950,
@@ -220,11 +250,13 @@ def main() -> int:
     pan.events.closed += lambda: setattr(api, "_panel", None)
     win.events.closed += lambda: api._panel and api._panel.destroy()   # closing Mockfloww closes its panel
     stop = threading.Event()
-    threading.Thread(target=_refresher, args=(real, stop), daemon=True).start()
+    if ONCE is None:
+        threading.Thread(target=_refresher, args=(real, stop), daemon=True).start()
     try:
         webview.start(_dock, (win, pan))
     finally:
         stop.set()
+        drop_once()
         log.exit("stop", "Mockfloww closed")
     return 0
 

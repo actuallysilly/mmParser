@@ -137,7 +137,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <div class="cards">
   <div class="card"><h4>Live shift recorder</h4><p>Watches the Infloww window while you work and records each screenful the moment it changes. <code>chatreader.pyw</code> + <code>shiftlog.py</code></p></div>
   <div class="card"><h4>Video to chat</h4><p>Does the same to a screen recording (OBS, or a recorded Discord stream), frame by frame. <code>video2chat.py</code></p></div>
-  <div class="card"><h4>Shift Viewer</h4><p>Shows everything collected as a read-only copy of Infloww, so you can check it. <code>tools/shiftview</code></p></div>
+  <div class="card"><h4>Mockfloww</h4><p>Shows everything collected as a copy of Infloww, so you can check and grade it. Replaced the Shift/Fan Viewer on 2026-12-04. <code>tools/mockfloww</code></p></div>
   <div class="card"><h4>Infloww clone</h4><p>The one shared, pixel-faithful renderer of Infloww that the viewer and TestFlow both draw with. <code>tools/inflowwclone</code></p></div>
 </div>
 <div class="flow" aria-label="Data flow">
@@ -443,8 +443,8 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="viewer">
 <h2><span class="n">14</span>Shift Viewer and the clone</h2>
-<h3>Shift Viewer (<code>tools/shiftview</code>)</h3>
-<p>A desktop window (pywebview, title "MMA Shift Viewer", never "Infloww Messages") that draws the collected chats as Infloww. Start it with <code>tools/shiftview/ShiftViewer.vbs</code>.</p>
+<h3>Mockfloww (<code>tools/mockfloww</code>, was the Shift Viewer)</h3>
+<p>A desktop window (pywebview, title "Mockfloww", never "Infloww Messages") that draws the collected chats from mma.db as Infloww, with a grading panel docked beside it. Video → chat's Save imports a recording into mma.db (Source: recordings). Start it from the Tools window or <code>runner.pyw --start mockfloww</code>.</p>
 <ul>
   <li>Accounts as the pills at the top. Filters: All / Warnings / PPVs / Paid. Sorting and search. Reloads every 4 s while a shift is being recorded.</li>
   <li>Chats are drawn in order, oldest at the top: orange <b>Fragment</b> sections (scroll-backs not joined yet), then the chat, with blue <b>not seen</b> lines at every gap.</li>
@@ -484,8 +484,8 @@ python src/services/llm/video2chat.py "VIDEO.mp4" --account "PINK VIP"
 # rebuild all chats from the journal (after any stitching change)
 python -c "import sys; sys.path.insert(0,'src/services/llm'); import shiftlog; print(shiftlog.rebuild())"
 
-# the viewer
-tools\shiftview\ShiftViewer.vbs</code></pre>
+# the viewer (Mockfloww)
+pythonw tools\mockfloww\mockfloww.pyw</code></pre>
 </section>
 
 <!-- ─────────────────────────────────────────────────────────────── -->
@@ -542,7 +542,7 @@ tools\shiftview\ShiftViewer.vbs</code></pre>
 <tr><td><code>src/services/llm/shiftlog.py</code></td><td>Journal, merge, islands, gaps, names, panel log, rebuild</td></tr>
 <tr><td><code>src/services/llm/video2chat.py</code></td><td>Video: locate, track, crop, read, timeline</td></tr>
 <tr><td><code>tools/livetrainer/trainer.py</code></td><td>The strict merge and <code>same()</code>, shared with the Live Trainer</td></tr>
-<tr><td><code>tools/shiftview/</code></td><td>The Shift Viewer (window, page, launcher)</td></tr>
+<tr><td><code>tools/mockfloww/</code></td><td>Mockfloww (window, page, grading panel); replaced tools/shiftview</td></tr>
 <tr><td><code>tools/inflowwclone/</code></td><td>Shared Infloww renderer, Inter font</td></tr>
 <tr><td><code>tools/testflow/</code></td><td>Test bench and AI-training lab on the clone</td></tr>
 <tr><td><code>userdata/data/shiftlog/reads/*.jsonl</code></td><td>The journal (source of truth); <code>*.timeline.txt</code> next to video reads</td></tr>

@@ -28,7 +28,7 @@ import fandb  # noqa: E402
 import fanstore  # noqa: E402
 import mmadb  # noqa: E402
 
-SOURCES = {"fans": "fanfile", "shift": "shiftlog"}     # the page's names -> fandb's
+SOURCES = {"fans": "fanfile", "shift": "shiftlog", "video": "video"}   # the page's names -> fandb's
 
 
 class RealSource:
@@ -92,6 +92,8 @@ class RealSource:
                     fields = ((meta.get("panel") or {}).get("insights") or {}).get("fields") or {}
                     spend = fields.get("Total spend", "")
                     name = c["fan_name"] or "?"
+                    if source == "video" and c["title"]:
+                        name += "  · " + c["title"]               # which recording it came from
                 value = fanstore.spend_value(spend)
                 out.append({
                     "id": c["id"], "kind": "fan" if source == "fanfile" else "shift",

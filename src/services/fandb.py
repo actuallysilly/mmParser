@@ -38,6 +38,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -218,9 +219,10 @@ def _notes_replace(db, cid: int, d: dict, folder: Path) -> int:
     return n
 
 
-def import_file(db, source: str, root: Path, f: Path, force: bool = False, touched: set | None = None) -> str:
+def import_file(db, source: str, root: Path, f: Path, force: bool = False, touched: set | None = None,
+                prefix: str = "") -> str:
     """One file -> one conversation. 'new' | 'updated' | 'same' | 'bad'."""
-    src = f.relative_to(root).as_posix()
+    src = prefix + f.relative_to(root).as_posix()
     sig = _sig(f)
     row = db.execute("SELECT id, sig FROM conversations WHERE source=? AND src=?", (source, src)).fetchone()
     if row and row["sig"] == sig and not force:
@@ -243,7 +245,7 @@ def import_file(db, source: str, root: Path, f: Path, force: bool = False, touch
 def files(source: str, root: Path) -> list[Path]:
     if not root or not Path(root).exists():
         return []
-    pat = "*/*/fan.json" if source == "fanfile" else "*/*.json"
+    pat = "*/*/fan.json" if source == "fanfile" else "*/*.json"       # shiftlog + video: chats/<acct>/<fan>.json
     return sorted(Path(root).glob(pat))
 
 
@@ -277,6 +279,31 @@ def import_all(db, fandata: Path | None = None, shiftlog: Path | None = None, fo
     out["seconds"] = round(time.time() - t, 1)
     log.info("import", f"{out}")
     return out
+
+
+def import_video(db, chats: Path, name: str) -> dict:
+    """Rec2Chat (Mockfloww step 4): one converted recording into mma.db as source
+    'video'. video2chat writes a shift log into a temp folder; its chats/ come in here
+    as `<name>/<acct>/<fan>.json`. Converting the same video again replaces its chats
+    (a graded one stays, orphaned, like any real chat)."""
+    name = re.sub(r"[^\w.-]+", "_", name).strip("_")[:60] or "video"
+    prefix = name + "/"
+    c = {"new": 0, "updated": 0, "same": 0, "bad": 0, "gone": 0}
+    touched: set = set()
+    present = set()
+    with db:
+        for f in files("video", chats):
+            present.add(prefix + f.relative_to(chats).as_posix())
+            c[import_file(db, "video", chats, f, True, touched, prefix)] += 1
+        for r in db.execute("SELECT id, src FROM conversations WHERE source='video' AND src LIKE ?",
+                            (prefix + "%",)).fetchall():
+            if r["src"] not in present:
+                db.execute("DELETE FROM conversations WHERE id=?", (r["id"],))
+                c["gone"] += 1
+        db.executemany("UPDATE conversations SET title=? WHERE id=?", [(name, i) for i in touched])
+        c["captions_linked"] = link_captions(db, touched) if touched else 0
+    log.info("video", f"{name}: {c}")
+    return c
 
 
 def link_captions(db, conv_ids: set | None = None) -> int:
@@ -430,6 +457,22 @@ def _test() -> int:
         db.execute("DELETE FROM feedback")
         ok("deleted file, nothing graded -> gone", import_all(db, d / "fd", d / "sl")["fanfile"]["gone"], 1)
         ok("its messages gone too", db.execute("SELECT count(*) FROM messages WHERE conv_id=?", (cid,)).fetchone()[0], 0)
+        vc = d / "vid" / "chats" / "CIN"
+        vc.mkdir(parents=True)
+        for who in ("Ann", "Bo"):
+            (vc / f"{who}.json").write_text(json.dumps({**chat, "account": "CIN", "fan": who}), encoding="utf-8")
+        r = import_video(db, d / "vid" / "chats", "shift rec 12.mp4")
+        ok("video: two chats in", (r["new"], db.execute(
+            "SELECT count(*) FROM conversations WHERE source='video'").fetchone()[0]), (2, 2))
+        ok("video: src and title", db.execute("SELECT src, title FROM conversations WHERE source='video'"
+                                              " ORDER BY src").fetchone()[:], ("shift_rec_12.mp4/CIN/Ann.json",
+                                                                               "shift_rec_12.mp4"))
+        (vc / "Bo.json").unlink()
+        r = import_video(db, d / "vid" / "chats", "shift rec 12.mp4")
+        ok("video again: replaces its chats", (r["updated"], r["gone"]), (1, 1))
+        ok("fan files untouched by a video", import_all(db, d / "fd", d / "sl")["fanfile"]["gone"], 0)
+        ok("video kept by import_all", db.execute(
+            "SELECT count(*) FROM conversations WHERE source='video'").fetchone()[0], 1)
         db.close()
     print("all passed" if not fails else f"{fails} FAILED")
     return 1 if fails else 0
