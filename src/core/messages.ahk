@@ -1,4 +1,4 @@
-#Requires AutoHotkey v2.0
+﻿#Requires AutoHotkey v2.0
 
 ; SILLY
 ; ═══════════════════════════════════════════════════════════════════════════════
@@ -84,30 +84,6 @@ global MMA_MSG_AUTOPARSE      := 0x8010
 ;  cannot simply be called from there. This asks the window that owns it to open
 ;  it. No payload.
 global MMA_MSG_ADD_HOTKEY     := 0x8011
-
-; ─── Settings → everything ────────────────────────────────────────────────────
-;  The WebView Settings window is its own PROCESS (it carries an Edge runtime,
-;  and the main window must never wait on one to open). The Win32 Settings is a
-;  Gui inside the main window and could simply call UpdateModelButtons and
-;  ApplyWindowTheme when it saved; a separate process cannot.
-;
-;  So it broadcasts this instead, and the shells answer by re-reading the cfg
-;  keys they cache — model names and the theme — and repainting. No payload: the
-;  file is the message, exactly as with MMA_MSG_MASSES_CHANGED above.
-global MMA_MSG_SETTINGS_CHANGED := 0x8012
-
-; ─── The WebView Settings → the main window ───────────────────────────────────
-;  The WebView Settings deliberately does not draw the tabs that drive screen
-;  capture — the calibration drags, the region pickers, the detector readouts. Its
-;  button for those asks for the Win32 Settings, which is a Gui built inside the
-;  MAIN window's process out of that window's globals, so it cannot simply be run.
-;  Same shape as MMA_MSG_ADD_HOTKEY above. No payload.
-global MMA_MSG_OPEN_SETTINGS := 0x8013
-; The Python Tools page (src/services/hub, 2026-11-29) asks the main window for
-; what only it can do: switch a background service through the SVC registry, or
-; open one of its own windows. wParam = what (see CORE_ToolsFromMsg), lParam = a
-; service's 1-based place in SVC_ORDER for the service codes.
-global MMA_MSG_TOOLS := 0x8014
 
 ; ─── The hotkey registry ──────────────────────────────────────────────────────
 ;  Broadcast by HK_Broadcast to every MMA script (see hotkeys.ahk), which is why

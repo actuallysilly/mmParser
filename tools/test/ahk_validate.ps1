@@ -25,7 +25,7 @@ New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 
 if (-not $Files -or $Files.Count -eq 0) {
   $Files = @("MMA.ahk","src\mass\engine.ahk","src\ui\main_window.ahk",
-             "src\ui\webview_main_window.ahk","src\updater.ahk")
+             "src\ui\hotkeys_window.ahk","src\ui\hotstrings_window.ahk","src\updater.ahk")
 }
 if (-not (Test-Path $Ahk)) { Write-Host "AutoHotkey64.exe not found: $Ahk"; exit 9 }
 

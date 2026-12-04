@@ -798,63 +798,20 @@ OpenSettings(*) {
     y += 12
     _rowTop := y
 
-    ; ── left column: what the main window IS, and what its Load/Save looks like ─
-    ;  The two radios pick which of the two front ends MMA.ahk starts — see
-    ;  MMA_ShellPath in core\paths.ahk. They are added consecutively, for the same
-    ;  reason the theme radios above are: a radio followed by anything else starts
-    ;  its own group, and a group of one never unchecks the other.
+    ; ── left column: the main window's Load/Save ──────────────────────────────
+    ;  The Main window / Settings window / Hotkey editor choices went on
+    ;  2026-12-04 with the WebView and Python windows they chose between.
     sg.SetFont("s9 Bold")
     sg.Add("Text", "x" CX " y" y " w" _colW, "Main window")
     sg.SetFont("s9 Norm")
-    _shellCur := Trim(IniRead(CFG_FILE, "Settings", "MainWindowShell", "webview"))
-    rdShellWeb := sg.Add("Radio", "x" CX " y" (y + 22) " w150 Group"
-                       . (_shellCur = "webview" ? " Checked" : ""), "WebView (Edge)")
-    rdShellWin := sg.Add("Radio", "x" (CX + 156) " y" (y + 22) " w150"
-                       . (_shellCur = "webview" ? "" : " Checked"), "Classic (Win32)")
-    ; ── the other two windows that come in both kinds ─────────────────────────
-    ;  Settings and the hotkey editor each have a WebView version and a Win32 one,
-    ;  and the choice is per window rather than one switch for the lot: WebView2
-    ;  can be fine for one and not another. All three read through MMA_ShellFor in
-    ;  core\paths.ahk, so every launcher gets the same answer.
-    ;
-    ;  Offered HERE as well as in the WebView Settings on purpose. This is the
-    ;  window you are in when the other one will not open, so it has to be the one
-    ;  that can send you back — a preference reachable only from the thing it
-    ;  might switch off is not a preference.
-    ;
-    ;  Two more Group-led radio pairs; see the note above on why they are added
-    ;  consecutively.
-    sg.Add("Text", "x" CX " y" (y + 46) " w150", "Settings window")
-    _setCur := StrLower(Trim(IniRead(CFG_FILE, "Settings", "SettingsShell", "webview")))
-    rdSetWeb := sg.Add("Radio", "x" (CX + 156) " y" (y + 46) " w110 Group"
-                     . (_setCur = "legacy" ? "" : " Checked"), "WebView")
-    rdSetWin := sg.Add("Radio", "x" (CX + 272) " y" (y + 46) " w110"
-                     . (_setCur = "legacy" ? " Checked" : ""), "Classic")
-
-    sg.Add("Text", "x" CX " y" (y + 70) " w150", "Hotkey editor")
-    _hkCur := StrLower(Trim(IniRead(CFG_FILE, "Settings", "HotkeysShell", "webview")))
-    rdHkWeb := sg.Add("Radio", "x" (CX + 156) " y" (y + 70) " w110 Group"
-                    . (_hkCur = "legacy" ? "" : " Checked"), "WebView")
-    rdHkWin := sg.Add("Radio", "x" (CX + 272) " y" (y + 70) " w110"
-                    . (_hkCur = "legacy" ? " Checked" : ""), "Classic")
-
-    chkLegacyLS := sg.Add("Checkbox", "x" CX " y" (y + 96) " w" _colW
+    chkLegacyLS := sg.Add("Checkbox", "x" CX " y" (y + 22) " w" _colW
                         . (_IniInt(CFG_FILE, "Settings", "LegacyLoadSaveUI", 0)
                               ? " Checked" : ""),
                           "Use the legacy Load/Save grid")
     sg.SetFont("s8")
-    sg.Add("Text", "x" (CX + 18) " y" (y + 118) " w" (_colW - 18) " cGray",
-           "WebView draws each window with Edge and CSS instead of Win32 controls."
-         . " It runs the mass engine, the sequence watcher, your startup scripts"
-         . " and every hotkey exactly as Classic does — one copy of all of it,"
-         . " shared. Classic is fully supported: pick it if WebView2 will not"
-         . " start here, or if you prefer the Win32 window."
-         . "  •  Only the MAIN window restarts MMA. Settings and the hotkey editor"
-         . " are read when you press the button."
-         . "  •  Calibration, the region pickers and the detector probes are here"
-         . " in Classic Settings whichever you pick."
-         . "  •  Legacy Load/Save: off gives ONE Load and Save for the tab in front"
-         . " of you; on gives the per-model grid. Restarts MMA.")
+    sg.Add("Text", "x" (CX + 18) " y" (y + 44) " w" (_colW - 18) " cGray",
+           "Off gives ONE Load and Save for the tab in front of you; on gives the"
+         . " per-model grid. Restarts MMA.")
     sg.SetFont("s9")
 
     ; ── the picture in the main window's corner ───────────────────────────────
@@ -1305,19 +1262,6 @@ OpenSettings(*) {
         _legacyChg := (_legacyLS != _IniInt(CFG_FILE, "Settings", "LegacyLoadSaveUI", 0))
         IniWrite(_legacyLS, CFG_FILE, "Settings", "LegacyLoadSaveUI")
 
-        ; Which front end MMA.ahk starts. Read before the write, like the theme, or
-        ; the comparison is against what was just saved.
-        _shellPick := rdShellWeb.Value ? "webview" : "legacy"
-        _shellChg  := (_shellPick != Trim(IniRead(CFG_FILE, "Settings",
-                                                  "MainWindowShell", "webview")))
-        IniWrite(_shellPick, CFG_FILE, "Settings", "MainWindowShell")
-        ; No restart and no broadcast: MMA_ShellFor reads these at the moment a
-        ; button is pressed, so the next press already obeys them.
-        IniWrite(rdSetWeb.Value ? "webview" : "legacy",
-                 CFG_FILE, "Settings", "SettingsShell")
-        IniWrite(rdHkWeb.Value ? "webview" : "legacy",
-                 CFG_FILE, "Settings", "HotkeysShell")
-
         ; ── the corner picture ────────────────────────────────────────────────
         ; Written, then applied in place: CREDIT_Refresh reloads the file and
         ; RelayoutNow puts her back at whatever size now fits. Item 1 of the list
@@ -1366,21 +1310,6 @@ OpenSettings(*) {
         ; because you edited the default FU3 text would kill a send in flight.
         if (featChanged || waitChanged)
             ApplyModeToRunning()
-
-        ; Switching front ends is NOT a Reload: Reload restarts the script that is
-        ; running, which is the one you just chose to stop using. So the running
-        ; window's children are torn down and MMA.ahk is started again — it re-reads
-        ; MainWindowShell and opens the other one, which then launches whatever it
-        ; launches. Going through the launcher rather than Running the shell path
-        ; here keeps ONE place that decides which window MMA is.
-        if (_shellChg) {
-            StopSettingsTimers()
-            sg.Destroy()
-            CORE_AutowordModelCheck()       ; window gone first: see the end of Save
-            KillAllScripts()
-            Run '"' A_AhkPath '" "' MMA_ROOT '\MMA.ahk"'
-            ExitApp
-        }
 
         ; Model count, the load/save layout and the theme all change what the main
         ; window builds rather than how it behaves, so these are the settings that

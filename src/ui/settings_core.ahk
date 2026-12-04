@@ -345,33 +345,6 @@ SETTINGS_Fields(cur := "") {
         _th.Push([t.id, t.label])
     _add("Theme", "Interface", "Settings", "Theme", "choice", "pink",
          "Theme", "Applies to every MMA window.", _th)
-    _add("MainWindowShell", "Interface", "Settings", "MainWindowShell", "choice", "webview",
-         "Main window",
-         "WebView draws the panel with Edge and CSS and is what MMA opens."
-       . " Classic is the Win32 window — pick it if WebView2 will not start on"
-       . " this machine.",
-         [["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]], true)
-    ; ── the other two windows that come in both kinds ─────────────────────────
-    ;  One question per window rather than one switch for the lot: WebView2 can
-    ;  be fine for one of these and not another, and the Win32 versions are not
-    ;  going anywhere. All three read through MMA_ShellFor in core\paths.ahk, so
-    ;  every launcher gets the same answer — including the Classic main window's
-    ;  Settings button, which used to be able to open only its own Win32 tabs and
-    ;  so made this preference a half-truth.
-    ;
-    ;  Neither needs a restart: both are read when the button is pressed.
-    _add("SettingsShell", "Interface", "Settings", "SettingsShell", "choice", "python",
-         "Settings window",
-         "This window, or the Win32 tabs. Classic Settings is the only place the"
-       . " calibration drags, the region pickers and the detector probes live, so"
-       . " it stays reachable either way from the link below.",
-         [["python", "Python (new)"], ["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
-    _add("HotkeysShell", "Interface", "Settings", "HotkeysShell", "choice", "python",
-         "Hotkey editor",
-         "Both read and write the same hotkeys.ini and capture keys the same way"
-       . " — the WebView one draws them as keycaps and puts the clashes on the"
-       . " row. If Edge will not start it opens the Win32 one for you.",
-         [["python", "Python (new)"], ["webview", "WebView (Edge)"], ["legacy", "Classic (Win32)"]])
     _add("LegacyLoadSaveUI", "Interface", "Settings", "LegacyLoadSaveUI", "bool", "0",
          "Use the legacy Load/Save grid",
          "Off gives one Load and one Save for the tab in front of you. On gives"

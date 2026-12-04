@@ -436,14 +436,6 @@ PromptSaveTarget(detectedName := "") {
 ; so clicking again just refreshes it rather than piling up windows.
 OpenHotstrings(*) {
     global SCRIPT_DIR
-    ; With the Python Settings chosen, the Python Hotstrings manager
-    ; (src\services\hub, 2026-11-30); the AHK one if Python will not start.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.hotstrings", "opening the Python Hotstrings manager")
-        if RUN_Open("hotstrings")
-            return
-        LOGW("gui.hotstrings", "the Python Hotstrings manager would not start — opening the AHK one")
-    }
     path := MMA_SRC "\ui\hotstrings_window.ahk"
     if !FileExist(path) {
         MsgBox "hotstrings_window.ahk isn't in " MMA_SRC "\ui", "Hotstrings", 0x30
@@ -1120,32 +1112,18 @@ OcrClipGo(*) {
         LOGE("gui.ocrclip", "OCR to clipboard needs Python; nothing started")
 }
 
-; The chat simulator: its own
-; process because it carries a WebView2, and raised rather than relaunched when
-; it is already up, so a second press does not throw away the fan lines you were
-; part way through writing.
+; The chat simulator was a WebView page. Silly, 2026-12-04: "forget every webview
+; page, all trash". It comes back only after its design is approved as HTML.
 OpenChatSim(*) {
-    ; With the Python Settings chosen, the Python chat simulator (src\services\hub,
-    ; chatsim_page.py + masslib.py; 2026-11-30). It raises itself when already
-    ; open. The AHK one below if Python will not start.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.chatsim", "opening the Python chat simulator")
-        if RUN_Open("chatsim")
-            return
-        LOGW("gui.chatsim", "the Python chat simulator would not start — opening the AHK one")
-    }
-    win := MMA_SRC "\ui\chat_window.ahk"
-    if !FileExist(win) {
-        LOGE("gui.chatsim", "chat_window.ahk is missing — the chat simulator"
-                          . " cannot open", win)
-        return
-    }
-    if WinExist("MMA Chat simulator ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Chat simulator ahk_class AutoHotkeyGUI")
-        return
-    }
-    LOGI("gui.chatsim", "opening the chat simulator")
-    LOG_Try("gui.chatsim", "Run chat_window.ahk", () => Run(win))
+    MMA_WindowRemoved("Chat simulator")
+}
+
+; Said out loud, never a silent no-op: the key, the menu item and the Tools row
+; stay where they are until the window's new design is approved.
+MMA_WindowRemoved(name) {
+    LOGI("gui.removed", name " was a WebView page and was removed on 2026-12-04")
+    ToolTip(name " was removed (it was a WebView page).`nIt comes back after its design is approved.")
+    SetTimer(() => ToolTip(), -4000)
 }
 
 ; ─── Arming the shared behaviour ──────────────────────────────────────────────
@@ -1170,17 +1148,6 @@ CORE_Arm() {
     OnMessage(MMA_MSG_ADD_HOTKEY, OpenAddHotkeyFromMsg)
     ; The webgui's "Send to MMA" button, which copies a sentinel to the clipboard.
     OnClipboardChange(WebImportFromClipboard)
-    ; The WebView Settings asking for the Win32 Settings — the tabs it does not
-    ; draw. See MMA_MSG_OPEN_SETTINGS.
-    OnMessage(MMA_MSG_OPEN_SETTINGS, CORE_OpenSettingsFromMsg)
-    ; ...and the same window saying it just SAVED. The Win32 Settings is a Gui
-    ; inside this process and calls UpdateModelButtons() directly; the WebView one
-    ; is its own script and cannot. Without this handler a rename or a theme
-    ; change made there landed in the cfg and nowhere on screen until a restart,
-    ; which reads exactly like the setting did not save.
-    OnMessage(MMA_MSG_SETTINGS_CHANGED, CORE_SettingsChangedFromMsg)
-    ; ...and the Python Tools page asking for a service switch or a window.
-    OnMessage(MMA_MSG_TOOLS, CORE_ToolsFromMsg)
 
     ; Keys live in hotkeys.ini under [gui].
     HK_Bind("gui.addHotkeyGrab",  AddHotkeyGrab)
@@ -1196,171 +1163,25 @@ CORE_Arm() {
 }
 
 ; ── the activity chart ────────────────────────────────────────────────────────
-;  The chart has always existed and has only ever had one door: the gui.activity
-;  key. That is a door you have to already know about, and the log says this one
-;  had never been opened once — act.boot every session, act.chart never.
-;
-;  So: a button, in both shells, going through here.
-;
-;  It does NOT run activity_window.ahk itself. The tracker owns the minute in
-;  progress and flushes it before opening the chart — without that the chart
-;  comes up showing everything EXCEPT the minute you just pressed the button
-;  about. So the button FIRES gui.activity through the registry and the tracker
-;  answers, exactly as the Actions menu runs a key that lives in another
-;  process. One implementation, and the button and the key cannot drift.
-;
-;  Every branch that cannot do that says why, out loud. A button that silently
-;  does nothing is the failure this tree keeps being bitten by, and a broadcast
-;  nobody answers is precisely that shape.
+;  The chart was a WebView page, deleted 2026-12-04. The tracker still records.
 CORE_OpenActivity() {
-    if !FEAT("activity") {
-        MsgBox("The activity tracker is switched off, so nothing is being"
-             . " recorded and there is no chart to draw.`n`nSwitch it on in"
-             . " Settings " Chr(0x25B8) " Features " Chr(0x25B8) " Interface,"
-             . " then give it a few minutes of typing.",
-               "MMA " Chr(0x2014) " Activity", 0x40)
-        return
-    }
-    ; Already open: raise it. #SingleInstance Force over there would make a
-    ; second press close and rebuild the window you were reading.
-    if WinExist("MMA Activity ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Activity ahk_class AutoHotkeyGUI")
-        return
-    }
-
-    ; The tracker is running: let IT open the chart, so the pending minute is
-    ; flushed first.
-    if SVC_Running("activity") {
-        idx := 0
-        for _i, _id in HK_ORDER {
-            if (_id = "gui.activity") {
-                idx := _i
-                break
-            }
-        }
-        if idx {
-            LOGI("gui.activity", "asking the tracker to open the chart")
-            HK_Broadcast(HK_MSG_FIRE, idx)
-            return
-        }
-        LOGW("gui.activity", "gui.activity is not in HK_ORDER — opening the chart"
-                           . " directly instead, so it will be missing the minute"
-                           . " in progress")
-    }
-
-    ; The tracker is not running (or the registry could not be asked). Everything
-    ; already on disk is still there to look at; only the current minute is
-    ; missing, so this is worth doing rather than refusing.
-    win := MMA_SRC "\ui\activity_window.ahk"
-    if !FileExist(win) {
-        LOGE("gui.activity", "activity_window.ahk is missing — there is no way to"
-                           . " see what the tracker recorded", win)
-        return
-    }
-    LOGI("gui.activity", "the tracker is not running — opening the chart directly")
-    ; A_AhkPath, never a bare Run(path): a bare path goes through the .ahk file
-    ; association, which is whatever is registered on this machine — an editor,
-    ; or AutoHotkey v1.
-    LOG_Try("gui.activity", "Run activity_window.ahk",
-            () => Run(A_AhkPath ' "' win '"'))
+    MMA_WindowRemoved("The Activity chart")
 }
 
-; ── Settings, whichever kind is asked for ─────────────────────────────────────
-;  Both shells' Settings button comes through here, so "WebView vs Classic" is
-;  one answer for both rather than a choice the Classic window could not offer.
-;
-;  Classic could only ever open its own Win32 Settings, which made the preference
-;  a half-truth: pick WebView Settings, run the Classic main window, and the
-;  button still gave you the Win32 tabs with nothing saying why.
-;
-;  The Win32 Settings is a Gui built inside THIS process out of THIS window's
-;  globals, so "legacy" is a direct call and "webview" is a script to run. If the
-;  script will not start, the Win32 one opens instead — a preference must never
-;  leave the button doing nothing.
+; ── Settings ─────────────────────────────────────────────────────────────────
+;  One Settings: the Win32 one built inside this window.
 CORE_OpenSettingsPreferred() {
-    if (MMA_ShellFor("settings") = "legacy") {
-        OpenSettings()
-        return
-    }
-    ; The Python hub (2026-11-29). Its own single-instance check brings an open
-    ; one forward. If Python will not start, the WebView one below opens instead.
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.settings", "opening the Python Settings")
-        if RUN_Open("settings")
-            return
-        LOGW("gui.settings", "the Python Settings would not start — opening the WebView one")
-    }
-    if WinExist("MMA Settings ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Settings ahk_class AutoHotkeyGUI")
-        return
-    }
-    LOGI("gui.settings", "opening the WebView Settings")
-    ; The &ok out-param, not the return value: LOG_Try RETURNS whatever fn
-    ; returned, and Run returns nothing — so testing the return would read every
-    ; successful launch as a failure and open both windows.
-    LOG_Try("gui.settings", "Run settings_webview.ahk",
-            () => Run(A_AhkPath ' "' MMA_SRC_SETTINGS_WV '"'), &started)
-    if !started {
-        LOGW("gui.settings", "the WebView Settings would not start — opening the"
-                           . " Win32 one instead")
-        OpenSettings()
-    }
+    OpenSettings()
 }
 
-; The Tools window: with the Python Settings chosen, its Tools section IS the
-; Tools window (src\services\hub, 2026-11-29); otherwise the AHK one.
 CORE_OpenToolsPreferred(ownerHwnd := 0) {
-    if (MMA_ShellFor("settings") = "python") {
-        LOGI("gui.tools", "opening the Python Tools")
-        if RUN_Open("settingsTools")
-            return
-        LOGW("gui.tools", "the Python Tools would not start — opening the AHK one")
-    }
     OpenToolsWindow(ownerHwnd)
 }
 
 ;  Settings ▸ Help, straight from a key: the list of what every key does.
-;  An already-open WebView Settings is brought forward rather than restarted —
-;  it is #SingleInstance Force, and a restart would throw away unsaved edits.
 CORE_OpenHelp(*) {
-    if (MMA_ShellFor("settings") = "legacy") {
-        OpenSettings()
-        try SW_TAB.Value := SW_HELP_TAB
-        return
-    }
-    if (MMA_ShellFor("settings") = "python" && RUN_Open("settingsHelp"))
-        return
-    if WinExist("MMA Settings ahk_class AutoHotkeyGUI") {
-        WinActivate("MMA Settings ahk_class AutoHotkeyGUI")
-        return
-    }
-    LOG_Try("gui.help", "Run settings_webview.ahk section=Help",
-            () => Run(A_AhkPath ' "' MMA_SRC_SETTINGS_WV '" section=Help'), &started)
-    if !started {
-        OpenSettings()
-        try SW_TAB.Value := SW_HELP_TAB
-    }
-}
-
-; Another process saved Settings. Re-read what this window shows.
-;
-; Only the three things a save can change WITHOUT a restart, which is exactly the
-; set the Win32 Settings calls in-process after its own save — so both routes end
-; at the same three functions and neither can drift ahead of the other. Anything
-; that needs a restart needs one either way and is not this handler's business.
-;
-; Each call is guarded on its own. These are per-shell functions and the WebView
-; shell's versions talk to a page that may not have finished loading; one of them
-; throwing must not cost the other two, or a rename would depend on the theme.
-CORE_SettingsChangedFromMsg(wParam, lParam, msg, hwnd) {
-    LOGI("gui.settings", "another process saved Settings — re-reading the names,"
-                       . " the theme and the layout")
-    CORE_ReloadModelNames()
-    LOG_Try("gui.settings", "repaint the model names", () => UpdateModelButtons())
-    LOG_Try("gui.settings", "repaint the theme",       () => ApplyWindowTheme())
-    LOG_Try("gui.settings", "re-lay out the window",   () => RelayoutNow())
-    LOG_Try("gui.settings", "apply autoword's model",  () => CORE_AutowordModelCheck())
-    return 1
+    OpenSettings()
+    try SW_TAB.Value := SW_HELP_TAB
 }
 
 ; ── Autoword's settings ──────────────────────────────────────────────────────
@@ -1398,52 +1219,6 @@ CORE_AutowordModelCheck() {
         TOOLS_Restart({id: "autoword"})
 }
 
-; The Win32 Settings, asked for by the WebView Settings window (another process).
-; It is built out of this process's globals, which is why it is opened here rather
-; than run over there. The caller has already called AllowSetForegroundWindow, so
-; the window comes up IN FRONT rather than blinking in the taskbar behind it.
-; The Python Tools page (src/services/hub/tools_page.py). Each request is run on
-; a timer, not inside the message, so a slow service start cannot hold the sender.
-;   wParam  1 archive   2 hotstrings manager   3 payout calculator   4 chat sim
-;           5 activity chart   6 the classic Tools window   7 desktop shortcuts
-;           10 service on   11 service off   12 restart   (lParam = SVC_ORDER place)
-CORE_ToolsFromMsg(wParam, lParam, msg, hwnd) {
-    LOGI("gui.tools", "Python Tools page asked for " wParam " / " lParam)
-    switch wParam {
-        case 1: SetTimer((*) => OpenArchive(), -1)
-        case 2: SetTimer((*) => OpenHotstrings(), -1)
-        case 3: SetTimer((*) => OpenPayoutCalc(), -1)
-        case 4: SetTimer((*) => OpenChatSim(), -1)
-        case 5: SetTimer((*) => CORE_OpenActivity(), -1)
-        case 6: SetTimer((*) => OpenToolsWindow(), -1)
-        case 7: SetTimer(CORE_ToolsShortcuts, -1)
-        case 10, 11, 12:
-            if (lParam < 1 || lParam > SVC_ORDER.Length) {
-                LOGW("gui.tools", "service place " lParam " is not in SVC_ORDER — ignored")
-                return 0
-            }
-            svc := SVC_ORDER[lParam], act := wParam
-            if (act = 12)
-                SetTimer((*) => TOOLS_Restart({id: svc}), -1)
-            else
-                SetTimer((*) => TOOLS_Set({id: svc}, act = 10), -1)
-        default:
-            return 0
-    }
-    return 1
-}
-
-CORE_ToolsShortcuts() {
-    made := AIS_MakeShortcuts()
-    MsgBox(made = "" ? "No shortcut could be written — see the log."
-                     : "On your desktop: " made " (named `"MMA …`").", "AI suite", 0x40)
-}
-
-CORE_OpenSettingsFromMsg(wParam, lParam, msg, hwnd) {
-    LOGI("gui.settings", "classic Settings requested by the WebView Settings window")
-    OpenSettings()
-    return 1
-}
 
 ; ─── Telling a shell that something changed ───────────────────────────────────
 ;  Most of this file changes state by writing a cell, and a shell that redraws

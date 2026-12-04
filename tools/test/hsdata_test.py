@@ -3,7 +3,7 @@ hsdata_test.py — overloads, pins and uses: Python must read what AHK reads, an
 its writes must read back.
 
 Reads your real hotstring_overloads.ini and hotstring_usage.ini through AHK
-(tools/test/hsdata_dump.ahk) and through src/services/hub/hsdata.py and compares.
+(tools/test/hsdata_dump.ahk) and through src/services/hsdata.py and compares.
 Every write is done on temp copies. Exit 1 on any failure.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "services"))
-sys.path.insert(0, str(ROOT / "src" / "services" / "hub"))
+sys.path.insert(0, str(ROOT / "src" / "services"))
 import hsdata as D  # noqa: E402
 
 AHK = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"

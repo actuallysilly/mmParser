@@ -1,5 +1,5 @@
 """
-hub/hsdata.py — what the Hotstrings manager keeps beside your message scripts.
+hsdata.py — what the Hotstrings manager keeps beside your message scripts.
 
 Ported 2026-11-29 from AHK, for the Python Hotstrings manager:
 

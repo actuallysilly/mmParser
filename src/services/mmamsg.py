@@ -90,7 +90,7 @@ def ahk_windows() -> list[int]:
 def main_window() -> int:
     """The running MMA main window (either kind), or 0."""
     for h in ahk_windows():
-        if _title(h).lower().endswith(("\\main_window.ahk", "\\webview_main_window.ahk")):
+        if _title(h).lower().endswith("\\main_window.ahk"):
             return h
     return 0
 

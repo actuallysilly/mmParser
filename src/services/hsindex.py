@@ -1,5 +1,5 @@
 """
-hub/hsindex.py — your message library, read out of the .ahk message scripts.
+hsindex.py — your message library, read out of the .ahk message scripts.
 
 Ported 2026-11-29 from src/hotstrings/index.ahk (HSI_*), step for step, for the
 Python Hotstrings manager. tools/test/hsindex_test.py runs the AHK index over the

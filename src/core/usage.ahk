@@ -1,4 +1,4 @@
-; ═══════════════════════════════════════════════════════════════════════════════
+﻿; ═══════════════════════════════════════════════════════════════════════════════
 ;  usage.ahk — the usage log: one line per thing you actually used.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  userdata\data\usage\<yyyy-MM>.tsv, tab-separated, appended, never rewritten:
@@ -10,8 +10,7 @@
 ;
 ;  kinds: key (a hotkey or an Actions-menu run, after the anti-fumble guards),
 ;  hotstring, typed (a shortcut trigger), tool (a Python tool asked to open, from
-;  AHK or the Tools window), window (a Python hub window actually opened, written
-;  by hub.pyw itself: see src\services\usage.py).
+;  AHK or the Tools window).
 ;
 ;  Why its own file and not mma.log: mma.log rotates every few hours, so it can
 ;  never answer "what did I use in the last two weeks?" (2026-11-28). This file

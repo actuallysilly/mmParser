@@ -188,107 +188,14 @@ global MMA_SRC_UTILS     := MMA_SRC "\core\utils.ahk"
 global MMA_SRC_HOTKEYS   := MMA_SRC "\core\hotkeys.ahk"
 global MMA_SRC_SEQUENCES := MMA_SRC "\sequences\sequences.ahk"
 global MMA_SRC_GUI       := MMA_SRC "\ui\main_window.ahk"
-; The WebView shell — the same window drawn by Edge instead of by Win32, and the
-; one MMA starts unless you ask for the other. It lived in tools\ while it was a
-; prototype; it is release code now, and it sits beside the Win32 shell and the
-; pages it loads (ui\webview\).
-;
-; MMA_SRC_GUI still points at main_window.ahk whichever one is running. That path
-; is the Win32 shell's own identity and nothing else: what used to address "the
-; GUI" through it now calls MMA_GuiWin() below, which answers with whichever
-; shell is actually up.
-global MMA_SRC_WEBVIEW   := MMA_SRC "\ui\webview_main_window.ahk"
-; The other two windows that come in both kinds. Settings has no standalone
-; Win32 script - the classic one is a Gui built inside the MAIN window, so
-; "legacy" there means "ask the main window", not "run this file".
-global MMA_SRC_SETTINGS_WV := MMA_SRC "\ui\settings_webview.ahk"
-global MMA_SRC_HOTKEYS_WV  := MMA_SRC "\ui\hotkeys_webview.ahk"
 global MMA_SRC_HOTKEYS_GUI := MMA_SRC "\ui\hotkeys_window.ahk"
 
-; Which of the two MMA.ahk should start — Settings ▸ GUI ▸ Main window.
-;
-; The default is the WebView shell. The key is only ever WRITTEN by Settings, so
-; an install that has never touched that radio has no key at all and takes the
-; default — which is the whole mechanism by which this became the new front end.
-; "legacy" is still honoured and still fully supported; it is a choice now rather
-; than the starting point.
-;
-; Falls back to the Win32 window whenever the WebView file is missing, rather than
-; failing to start: this is a preference, and a preference must not be able to
-; leave you with no window at all. IniRead and nothing else — paths.ahk is included
-; by scripts that include nothing, so it cannot call into log.ahk.
-MMA_ShellPath() {
-    return (MMA_ShellFor("main") = "webview") ? MMA_SRC_WEBVIEW : MMA_SRC_GUI
-}
-
-; Which KIND of window to open: "webview" or "legacy". One function for all three
-; windows that come in both, so "everything is configurable as WebView vs AHK"
-; is one question asked the same way each time rather than three launchers each
-; reading their own key their own way.
-;
-;     which        key                  legacy means
-;     ---------    ------------------   ----------------------------------------
-;     "main"       MainWindowShell      run ui\main_window.ahk
-;     "settings"   SettingsShell        the Win32 Gui INSIDE the main window
-;     "hotkeys"    HotkeysShell         run ui\hotkeys_window.ahk
-;
-; WebView is the default for all three, and every key is only ever WRITTEN by
-; Settings - an install that has never touched them has no keys at all and takes
-; the default, which is the mechanism by which these became the front ends.
-;
-; Falls back to legacy whenever the WebView file is MISSING rather than failing:
-; this is a preference, and a preference must never be able to leave you with no
-; window at all. IniRead and nothing else - paths.ahk is included by scripts that
-; include nothing, so it cannot call into log.ahk.
-MMA_ShellFor(which) {
-    which := StrLower(Trim(which))
-    if (which = "settings") {
-        key := "SettingsShell", wv := MMA_SRC_SETTINGS_WV
-    } else if (which = "hotkeys") {
-        key := "HotkeysShell",  wv := MMA_SRC_HOTKEYS_WV
-    } else {
-        key := "MainWindowShell", wv := MMA_SRC_WEBVIEW
-    }
-    v := StrLower(Trim(IniRead(MMA_CFG, "Settings", key, (which = "main") ? "webview" : "python")))
-    ; "python" = the Python hub (src\services\hub): Settings (with Tools) and Hotkeys.
-    if (v = "python" && which != "main" && FileExist(MMA_SRC "\services\hub\hub.pyw"))
-        return "python"
-    if (v = "python")
-        v := "webview"
-    return (v = "webview" && FileExist(wv)) ? "webview" : "legacy"
-}
-
-; The WinTitle of the main window that is actually RUNNING, whichever shell it is.
-;
-; An AHK script's hidden main window is titled with its full path, and two things
-; address the GUI that way across processes: sequences.ahk, which posts the
-; Discord import's auto-parse message, and hotstrings_window.ahk, whose
-; "Add hotkey..." button asks the GUI to open a dialog built out of the GUI's own
-; globals.
-;
-; Both hard-coded MMA_SRC_GUI, which was right while main_window.ahk was the only
-; front end and silently wrong the moment the WebView shell could be the window
-; MMA started: the message goes to a title nothing has, WinExist says the GUI is
-; not running, and the import reports itself as "MMA is not open" while MMA is
-; plainly open. That is the failure this function exists to prevent.
-;
-; Asks the preference first, then tries the other shell, so it is right whichever
-; one is up even if the setting was changed without a restart. If neither is
-; running it still returns a title, so the caller's own "not running" branch and
-; its log line say something meaningful.
+; The WinTitle of the main window. An AHK script's hidden main window is titled
+; with its full path; sequences.ahk (the Discord import's auto-parse message) and
+; hotstrings_window.ahk ("Add hotkey...") address the GUI that way. There is one
+; main window (Win32); the WebView shell was deleted on 2026-12-04.
 MMA_GuiWin() {
-    prev := A_DetectHiddenWindows
-    DetectHiddenWindows true
-    try {
-        for _, path in [MMA_ShellPath(), MMA_SRC_GUI, MMA_SRC_WEBVIEW] {
-            title := path " ahk_class AutoHotkey"
-            if WinExist(title)
-                return title
-        }
-        return MMA_ShellPath() " ahk_class AutoHotkey"
-    }
-    finally
-        DetectHiddenWindows prev
+    return MMA_SRC_GUI " ahk_class AutoHotkey"
 }
 
 ; ─── Resolvers ────────────────────────────────────────────────────────────────

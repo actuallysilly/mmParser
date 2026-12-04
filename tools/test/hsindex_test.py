@@ -2,7 +2,7 @@
 hsindex_test.py — the Python message-library index must equal the AHK one.
 
 Runs tools/test/hsindex_dump.ahk (HSI_Build over your real message scripts, read
-only) and src/services/hub/hsindex.py over the same files, and compares every
+only) and src/services/hsindex.py over the same files, and compares every
 record field by field. Exit 1 on any difference.
 
     python tools/test/hsindex_test.py
@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src" / "services" / "hub"))
+sys.path.insert(0, str(ROOT / "src" / "services"))
 import hsindex  # noqa: E402
 
 AHK = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"

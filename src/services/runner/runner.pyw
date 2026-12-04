@@ -154,15 +154,6 @@ TOOLS = [
     Tool("ocrclip", r"src\services\ocr\ocrclip.pyw", restart="never"),
     # one window for debugging: status, logs, screens, tests (tools/debugsuite)
     Tool("debugsuite", r"tools\debugsuite\debugsuite.pyw", restart="never", show=1),
-    # The Python hub (2026-11-29): Settings first; the AHK windows retire after it.
-    Tool("settings", r"src\services\hub\hub.pyw", restart="never", show=1),
-    Tool("settingsHelp", r"src\services\hub\hub.pyw", ("--section", "Help"), restart="never", show=1),
-    Tool("settingsTools", r"src\services\hub\hub.pyw", ("--section", "Tools"), restart="never", show=1),
-    Tool("hotkeys", r"src\services\hub\hub.pyw", ("--page", "hotkeys"), restart="never", show=1),
-    Tool("hotstrings", r"src\services\hub\hub.pyw", ("--page", "hotstrings"), restart="never", show=1),
-    Tool("activity", r"src\services\hub\hub.pyw", ("--page", "activity"), restart="never", show=1),
-    Tool("calc", r"src\services\hub\hub.pyw", ("--page", "calc"), restart="never", show=1),
-    Tool("chatsim", r"src\services\hub\hub.pyw", ("--page", "chatsim"), restart="never", show=1),
 ]
 TOOLS_BY_NAME = {t.name.lower(): t for t in TOOLS}
 
