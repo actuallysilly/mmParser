@@ -5,7 +5,7 @@ Cut down 2026-12-04 to what stays true. Everything else was deleted and lives in
 | Start with | |
 |---|---|
 | **[ROADMAP.md](ROADMAP.md)** | The one plan: where MMA is going, the hard no's, what got done. |
-| **[FEATURES.html](FEATURES.html)** | Every feature: what state it's in, your verdict, and the proposal. |
+| **[features.html](features.html)** | Every feature: what state it's in, your verdict, and the proposal. |
 | **[todo.html](todo.html)** | The todo board's page (live at the board artifact). |
 
 ## [user/](user/) — using MMA

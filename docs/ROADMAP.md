@@ -64,7 +64,7 @@ later): [Vibecoding MMA, lazy edition](https://claude.ai/artifact/Vbr3msf8s3ETZb
 | Cloud OCR | never: "out, never upload" |
 | Reading Infloww internals (DOM/CDP/network) | never: pixels only |
 | Identifying models by avatar | never: by NAME only |
-| Branch builder | removed 2026-11-28 ("could be revisited sometime": see [FEATURES.html](FEATURES.html)) |
+| Branch builder | removed 2026-11-28 ("could be revisited sometime": see [features.html](features.html)) |
 | AFK click, old unread pinger | removed 2026-11-28 (AFK to be reworked, see §5) |
 | Numbered model keys | **kept on purpose**: the fallback when shared keys fail, and per-model manual keys some people prefer |
 
@@ -74,7 +74,7 @@ later): [Vibecoding MMA, lazy edition](https://claude.ai/artifact/Vbr3msf8s3ETZb
 
 | Date | What |
 |---|---|
-| 2026-12-04 (work copy) | Every WebView page wiped (main window shell, Settings, hotkey editor, Activity chart, Chat simulator, the Python hub); Win32 Hotkeys, Hotstrings and Payout calculator back; dead probes gone; docs cut to the plan, the features list and the user guides ([FEATURES.html](FEATURES.html)) |
+| 2026-12-04 (work copy) | Every WebView page wiped (main window shell, Settings, hotkey editor, Activity chart, Chat simulator, the Python hub); Win32 Hotkeys, Hotstrings and Payout calculator back; dead probes gone; docs cut to the plan, the features list and the user guides ([features.html](features.html)) |
 | 2026-11-30 (work copy) | Windows in Python: Activity chart, payout calculator, chat simulator (old AHK windows moved to `retired/`); mass library, parser, archive and Export in Python with parity tests; **Parse button uses the Python parser** (kill switch `MassParser=ahk`); **one window host** for every Python window; **one Python logger** (`mmalog.py`, mma.log's shape, crashes alone in error_log.txt) and a quiet mma.log (today's 72,753 lines → ~1,600); **one Python message sender** (`mmamsg.py`, numbers from `messages.ahk`); usage log counts Python windows. Report: <https://claude.ai/artifact/JdRimUQCLs8bLS5AnFCsyE> |
 | 2026-11-29 (pm) | OCR reader v3 live (Inter + Roboto + Segoe, 210 emoji); click wall and next follow-up through Screen Map; `__idea`; one-shot editable follow-up key; archive re-enabled; Morgan merged into CIN; fan recorder only files known models; message scripts in `userdata/hotstrings/`; **userdata in four folders** (config, data, live, cache; `settings.cfg`); `__menu` (Actions menu ranked by use); OBS recording check; todo board + vibecode guide |
 | 2026-11-29 | `f1.1/.2/.3` = parts 1/2/3; triple parse (several `!mm` masses in one paste → the current model's mass 1, 2, 3, saved); Profiles (`__profile`); docs reorganised into this structure; userdata mapped + leftovers retired; Screen Map snaps misread model names; Variants-window crash fixed; parser warns on skipped `f1.1` lines; first live shift on Screen Map detection analysed |
