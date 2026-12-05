@@ -2,8 +2,9 @@
 #Include "paths.ahk"
 #Include "runner.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
-;  ai_suite.ahk — open the AI tools: TestFlow, the Arena, Mockfloww (was Fan Viewer)
-;  and the "what's on screen" debug view. Live Trainer was dropped 2026-12-04.
+;  ai_suite.ahk — open the AI tools: Mockfloww (which replaced Fan Viewer, TestFlow
+;  and the Arena on 2026-12-04; Live Trainer was dropped) and the "what's on screen"
+;  debug view.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Its own file because two processes need it: the engine binds the hotkeys
 ;  ([util] testFlow / shiftViewer / chatView, see chat\nav.ahk),
@@ -16,18 +17,6 @@
 ;  instead of starting a second copy.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-TestFlowOpen(*) {
-    ; The Lab, not the clone: the clone's title contains "Infloww Messages",
-    ; which is what MMA's own screen readers look for, so it is not one to raise.
-    AIS_Open("TestFlow Lab ahk_exe pythonw.exe", "testflow")
-}
-
-; Both sides AI, you step in anywhere (tools/testflow/arena.py). Its title is
-; never "Infloww Messages", so it is safe to raise.
-ArenaOpen(*) {
-    AIS_Open("TestFlow Arena ahk_exe pythonw.exe", "arena")
-}
-
 ; Mockfloww (tools/mockfloww): every chat drawn as Infloww, with its control panel
 ; docked beside it. It replaced Fan Viewer on 2026-12-04, so it answers Fan Viewer's
 ; key (util.shiftViewer keeps its id: your key did not have to change).
@@ -35,13 +24,26 @@ ArenaOpen(*) {
 ; Raised by its EXACT title: "Mockfloww panel" contains "Mockfloww" too, and the
 ; panel alone is not the window you asked for.
 MockflowwOpen(*) {
+    if !MF_Raise()
+        AIS_Open("Mockfloww ahk_exe pythonw.exe", "mockfloww")
+}
+
+; TestFlow's key (util.testFlow keeps its id): Mockfloww opened on bot vs bot, the
+; AI fan against her AI (runner tool "mockfloww-bots" = the same app with --bots).
+; Already open: raised as it is; the panel's Source picks bot vs bot.
+MockflowwBotsOpen(*) {
+    if !MF_Raise()
+        AIS_Open("Mockfloww ahk_exe pythonw.exe", "mockfloww-bots")
+}
+
+MF_Raise() {
     for hwnd in WinGetList("ahk_exe pythonw.exe") {
         if (WinGetTitle(hwnd) == "Mockfloww") {
             WinActivate(hwnd)
-            return
+            return true
         }
     }
-    AIS_Open("Mockfloww ahk_exe pythonw.exe", "mockfloww")
+    return false
 }
 
 ; The chat reader's read drawn as an Infloww-style chat beside the real pane,
@@ -51,7 +53,7 @@ ChatViewOpen(*) {
 }
 
 ; Pick a screen recording and turn it into chats (tools/videoimport), saved to
-; the shift log or shown once in a throwaway Fan Viewer.
+; into mma.db or shown once in a throwaway Mockfloww.
 VideoImportOpen(*) {
     AIS_Open("MMA Video Import ahk_exe pythonw.exe", "videoimport")
 }
@@ -82,9 +84,7 @@ AIS_MakeShortcuts() {
     py := RUN_PythonExe()
     if (py = "" || !FileExist(RUN_SCRIPT))
         return ""
-    for t in [["TestFlow",     "testflow"],
-              ["Arena",        "arena"],
-              ["Mockfloww",    "mockfloww"]] {
+    for t in [["Mockfloww",    "mockfloww"]] {
         lnk := A_Desktop "\MMA " t[1] ".lnk"
         ico := MMA_ASSETS "\icon.ico"
         try {

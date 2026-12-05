@@ -12,7 +12,7 @@ What it does
     (its .venv), two run Tk event loops, and module names collide across folders
     (llm/reword.py vs autoword/reword.py).
   * Services sit in a Job Object with KILL_ON_JOB_CLOSE: if this process dies, so
-    do they. The GUI tools (TestFlow, Shift Viewer, ...) do not. They are windows the
+    do they. The GUI tools (Mockfloww, Video → chat, ...) do not. They are windows the
     user opened, and they outlive MMA exactly as they did when a .vbs started them.
   * Restarts a service that exits while it is wanted, with exponential backoff
     (1s doubling to 60s), and resets the backoff after 60s of stable uptime.
@@ -144,12 +144,12 @@ TOOLS = [
          "Global\\MMA.chatreader.stop"),
 
     # GUI tools: opened by a hotkey, the Tools window or a desktop shortcut
-    Tool("testflow", r"tools\testflow\testflow.pyw", restart="never"),
-    Tool("arena", r"tools\testflow\arena.pyw", restart="never"),
-    # every chat as Infloww + its control panel (replaced Fan Viewer; Live Trainer dropped)
+    # every chat as Infloww + its control panel (replaced Fan Viewer, TestFlow and the
+    # Arena; Live Trainer dropped). -bots: the same app opened on bot vs bot.
     Tool("mockfloww", r"tools\mockfloww\mockfloww.pyw", restart="never", show=1),
+    Tool("mockfloww-bots", r"tools\mockfloww\mockfloww.pyw", ("--bots",), restart="never", show=1),
     Tool("chatview", r"src\services\llm\chatview.pyw", restart="never", show=1),
-    # pick a recording -> video2chat, saved or a one-time Fan Viewer
+    # pick a recording -> video2chat, into mma.db or a one-time Mockfloww
     Tool("videoimport", r"tools\videoimport\videoimport.pyw", restart="never", show=1),
     # lore_gatherer: read a fan's chat upwards in the background, keep it, brief you
     Tool("lore", r"src\services\llm\lore.pyw", restart="never"),

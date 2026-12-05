@@ -26,6 +26,20 @@ whichever message you happened to send after a coffee. Holding it resident costs
 7.5GB of VRAM and nothing else.
 
 ────────────────────────────────────────────────────────────────────────────────
+TWO WAYS TO ASK: OLLAMA'S OWN API, OR ANY OPENAI-COMPATIBLE ONE
+────────────────────────────────────────────────────────────────────────────────
+`[Ollama] Api = ollama` (the default) talks to Ollama's /api/chat. `openai` talks
+to `[OpenAI] BaseUrl` + /chat/completions instead: Ollama's own /v1, a rented GPU
+pod (vLLM), anything that speaks it. Mockfloww always uses `openai` (Silly's spec,
+2026-12-04: models only through an OpenAI-compatible endpoint, the URL a setting),
+by setting API_OVERRIDE in its own process.
+
+Gemma 4 (Artemis) over /v1 IGNORES `think: false` and spends every token thinking
+(content ""): `[OpenAI] ReasoningEffort = none` is what turns it off there
+(measured 2026-12-04, Ollama 0.40.19). Blank = do not send it, for servers that
+refuse the field.
+
+────────────────────────────────────────────────────────────────────────────────
 IT NEVER RAISES AT THE CALLER
 ────────────────────────────────────────────────────────────────────────────────
 `chat()` returns (text, error). A drafter that throws when Ollama is not running
@@ -104,6 +118,14 @@ Temperature = 0.2
 ; above may become a roleplay model for suggestions, and that is the wrong tool
 ; for proofreading. Blank = use [Ollama] Model.
 Model = mistral-nemo:12b
+
+[OpenAI]
+; Used when [Ollama] Api = openai, and always by Mockfloww. Ollama serves one
+; itself at /v1; a rented pod gives you its own URL and key.
+BaseUrl = http://127.0.0.1:11434/v1
+Key =
+; "none" turns thinking off on Gemma 4 models over /v1. Blank = not sent.
+ReasoningEffort = none
 """
 
 
@@ -143,6 +165,42 @@ def host() -> str:
 
 # Set by a CLI's --model to try a model without editing llm.ini (comparisons).
 MODEL_OVERRIDE = ""
+# "openai" in a process that must use the OpenAI-compatible endpoint (Mockfloww).
+API_OVERRIDE = ""
+
+
+def api() -> str:
+    return (API_OVERRIDE or get("Ollama", "Api", "ollama")).lower()
+
+
+def base_url() -> str:
+    return get("OpenAI", "BaseUrl", "http://127.0.0.1:11434/v1").rstrip("/")
+
+
+def endpoint() -> str:
+    """Where requests go, for a status line."""
+    return base_url() if api() == "openai" else host()
+
+
+def _headers() -> dict:
+    h = {"Content-Type": "application/json"}
+    key = get("OpenAI", "Key", "")
+    if api() == "openai" and key:
+        h["Authorization"] = "Bearer " + key
+    return h
+
+
+def models() -> list[str]:
+    """The models the endpoint has (Ollama: pulled; OpenAI: /models). [] if down."""
+    try:
+        if api() == "openai":
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(
+                base_url() + "/models", headers=_headers()), timeout=3).read())
+            return sorted(m.get("id", "") for m in r.get("data", []))
+        r = json.loads(urllib.request.urlopen(host() + "/api/tags", timeout=3).read())
+        return sorted(m.get("name", "") for m in r.get("models", []))
+    except Exception:
+        return []
 
 
 def model() -> str:
@@ -150,8 +208,8 @@ def model() -> str:
 
 
 def _post(path: str, payload: dict, timeout: float):
-    req = urllib.request.Request(host() + path, json.dumps(payload).encode(),
-                                 {"Content-Type": "application/json"})
+    base = base_url() if api() == "openai" else host()
+    req = urllib.request.Request(base + path, json.dumps(payload).encode(), _headers())
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
@@ -164,11 +222,16 @@ def reachable() -> tuple[bool, str]:
     looking in the wrong place.
     """
     try:
-        req = urllib.request.Request(host() + "/api/tags")
-        tags = json.loads(urllib.request.urlopen(req, timeout=3).read())
+        if api() == "openai":
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(
+                base_url() + "/models", headers=_headers()), timeout=3).read())
+            names = {m.get("id", "") for m in r.get("data", [])}
+        else:
+            req = urllib.request.Request(host() + "/api/tags")
+            tags = json.loads(urllib.request.urlopen(req, timeout=3).read())
+            names = {m.get("name", "") for m in tags.get("models", [])}
     except Exception as e:
-        return False, f"Ollama is not answering on {host()} ({e.__class__.__name__})"
-    names = {m.get("name", "") for m in tags.get("models", [])}
+        return False, f"the model server is not answering on {endpoint()} ({e.__class__.__name__})"
     want = model()
     if want not in names and f"{want}:latest" not in names:
         have = ", ".join(sorted(names)) or "none"
@@ -192,6 +255,8 @@ def chat(messages: list[dict], *, temperature: float = 0.8,
     worse than one that says so.
     """
     timeout = get_int("Ollama", "TimeoutMs", 300000) / 1000.0
+    if api() == "openai":
+        return _chat_openai(messages, temperature, max_tokens, use_model, fmt, timeout)
     payload = {
         "model": use_model or model(),
         "messages": messages,
@@ -227,6 +292,41 @@ def chat(messages: list[dict], *, temperature: float = 0.8,
     return text, ""
 
 
+def _chat_openai(messages, temperature, max_tokens, use_model, fmt, timeout) -> tuple[str, str]:
+    """The same request over /chat/completions. keep_alive and num_thread are
+    Ollama's own and have no OpenAI form: the server decides."""
+    payload = {"model": use_model or model(), "messages": messages, "stream": False,
+               "temperature": temperature, "max_tokens": max_tokens}
+    effort = get("OpenAI", "ReasoningEffort", "none")
+    if effort:
+        payload["reasoning_effort"] = effort
+    if fmt == "json":
+        payload["response_format"] = {"type": "json_object"}
+    elif isinstance(fmt, dict):
+        payload["response_format"] = {"type": "json_schema",
+                                      "json_schema": {"name": "reply", "schema": fmt, "strict": True}}
+    try:
+        r = _post("/chat/completions", payload, timeout)
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            body = ""
+        return "", f"request failed: HTTP {e.code} {body}"
+    except urllib.error.URLError as e:
+        ok, why = reachable()
+        return "", why if not ok else f"request failed: {e}"
+    except Exception as e:
+        return "", f"request failed: {e.__class__.__name__}: {e}"
+    try:
+        text = (r["choices"][0]["message"].get("content") or "").strip()
+    except (KeyError, IndexError, TypeError):
+        return "", f"unexpected answer: {str(r)[:200]}"
+    if not text:
+        return "", "the model returned nothing"
+    return text, ""
+
+
 def warm() -> str:
     """Load the model now, so the first real request does not pay for it."""
     ok, why = reachable()
@@ -240,7 +340,9 @@ if __name__ == "__main__":
     import sys
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print(f"ini   : {INI}")
-    print(f"host  : {host()}")
+    if "--openai" in sys.argv:
+        API_OVERRIDE = "openai"
+    print(f"api   : {api()} -> {endpoint()}")
     print(f"model : {model()}")
     ok, why = reachable()
     print(f"status: {'OK' if ok else 'DOWN'} — {why}")

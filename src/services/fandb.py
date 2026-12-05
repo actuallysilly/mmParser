@@ -242,11 +242,18 @@ def import_file(db, source: str, root: Path, f: Path, force: bool = False, touch
     return "updated" if row else "new"
 
 
+SKIP_SHIFT_ACCOUNT = "testflow"
+
+
 def files(source: str, root: Path) -> list[Path]:
     if not root or not Path(root).exists():
         return []
     pat = "*/*/fan.json" if source == "fanfile" else "*/*.json"       # shiftlog + video: chats/<acct>/<fan>.json
-    return sorted(Path(root).glob(pat))
+    # The shift log's "TestFlow" account is the chat reader's OCR of TestFlow's own
+    # window: AI test chats, not real ones. Mockfloww migrated TestFlow's real data
+    # (sources/synthetic.migrate), so these copies stay out (2026-12-04).
+    return sorted(f for f in Path(root).glob(pat)
+                  if not (source == "shiftlog" and f.parent.name.lower() == SKIP_SHIFT_ACCOUNT))
 
 
 def import_all(db, fandata: Path | None = None, shiftlog: Path | None = None, force: bool = False) -> dict:

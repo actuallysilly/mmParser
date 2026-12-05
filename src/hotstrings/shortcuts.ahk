@@ -283,8 +283,8 @@ SHORTCUTS_Seed() {
 ;  Or  run:<path>  to launch a file. Relative paths are from the MMA
 ;  folder, so the probes in tools\ work as written.
 ;
-;  Or  tool:<name>  to open a Python tool: tool:lore, tool:testflow,
-;  tool:mockfloww, tool:arena, tool:chatview.
+;  Or  tool:<name>  to open a Python tool: tool:lore, tool:mockfloww,
+;  tool:mockfloww-bots, tool:chatview.
 ;
 ;  Triggers fire the INSTANT they are typed, with no space or Enter after
 ;  - so nothing extra lands in a fan's chat, and so a SHORT trigger will

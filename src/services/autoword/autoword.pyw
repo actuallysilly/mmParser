@@ -205,7 +205,7 @@ mmalog.crash_hook(log)
 # ── window scope ──────────────────────────────────────────────────────────────
 class Scope:
     """True when the foreground process is one we should suggest into, or its
-    window title contains one of `titles` (TestFlow runs as pythonw.exe, and
+    window title contains one of `titles` (Mockfloww runs as pythonw.exe, and
     letting every Python window in would be far too wide)."""
 
     def __init__(self, processes: list[str], titles: list[str] = ()):

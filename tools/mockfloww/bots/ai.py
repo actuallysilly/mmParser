@@ -1,12 +1,11 @@
 """
-TestFlow — the two AI roles.
+Mockfloww's bots (was tools/testflow/ai.py, moved 2026-12-04 when Mockfloww replaced
+TestFlow + the Arena): the two AI roles of a bot-vs-bot chat.
 
-HER (you play the fan): drafts come from the SAME pipeline as the suggestion key
-(src/services/llm/suggest.py): the same prompt file, the same voice examples, the
-same rules checked in code and redrawn. Nothing here re-implements it, so what you
-rate in TestFlow is what Ctrl+Alt+D would have offered. The only difference is
-where the chat comes from: TestFlow hands over its own conversation instead of
-the chat reader's OCR.
+HER: the SAME pipeline as the suggestion key (src/services/llm/suggest.py): the same
+prompt file, the same voice examples, the same rules checked in code and redrawn.
+Nothing here re-implements it, so what you grade in Mockfloww is what Ctrl+Alt+D
+would have offered. The only difference is where the chat comes from.
 
 THE FAN (you play her): a prompted fan with a persona (personas.json), written by
 prompts/fan.md. He answers once you stop sending: you send in pieces, the way you
@@ -24,7 +23,7 @@ import threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MMA_ROOT = HERE.parents[1]
+MMA_ROOT = HERE.parents[2]
 sys.path.insert(0, str(MMA_ROOT / "src" / "services" / "llm"))
 
 import client                      # noqa: E402
@@ -54,18 +53,15 @@ def persona(pid: str) -> dict:
 
 
 def installed_models() -> tuple[list[str], str]:
-    """Ollama's pulled models, or ([], why not)."""
+    """The endpoint's models, or ([], why not)."""
     ok, why = client.reachable()
-    try:
-        import urllib.request
-        tags = json.loads(urllib.request.urlopen(client.host() + "/api/tags", timeout=3).read())
-        names = sorted(m.get("name", "") for m in tags.get("models", []))
-        return [n.removesuffix(":latest") for n in names], ("" if ok else why)
-    except Exception as e:
-        return [], f"Ollama is not answering on {client.host()} ({e.__class__.__name__})"
+    names = client.models()
+    if not names:
+        return [], why
+    return [n.removesuffix(":latest") for n in names], ("" if ok else why)
 
 
-# ── turning a TestFlow chat into what the models read ────────────────────────
+# ── turning a bot chat into what the models read ────────────────────────
 def turns(chat: dict) -> list[T.Turn]:
     """The chat as transcript Turns, the shape suggest.py takes. A PPV is a media
     bubble (no text) followed by its caption, which is how the chat reader sees one."""
@@ -95,35 +91,6 @@ def chat_text(chat: dict, last: int = S.MAX_TURNS) -> str:
         if m.get("text"):
             lines.append(f"{who}: {m['text']}")
     return "\n".join(lines)
-
-
-# ── her: drafts for you to rate ──────────────────────────────────────────────
-def her_drafts(chat: dict, mode: str, tier: int, content: str, direction: str,
-               models: list[str], per_model: int, account: str = "") -> tuple[list[dict], str]:
-    """[{model, text, flags}] from each model in turn, and the last error if any.
-    `account`: TestFlow's model tab name. Co-chatter takes its voice from the
-    persona card listing it (name the tab AW or JES to try one); never from
-    MMA's live Infloww account."""
-    ts = turns(chat)
-    if not ts:
-        return [], "the chat is empty: write something as the fan first"
-    out, err = [], ""
-    with _gpu:
-        for m in models:
-            client.MODEL_OVERRIDE = m
-            try:
-                texts, e = S.suggest(ts, mode, tier, content, direction, per_model, account)
-                flags = getattr(S.suggest, "flags", [])
-                ctxs = getattr(S.suggest, "contexts", [])
-            finally:
-                client.MODEL_OVERRIDE = ""
-            if e and not texts:
-                err = f"{m}: {e}"
-            for i, t in enumerate(texts):
-                out.append({"model": m, "text": t,
-                            "flags": flags[i] if i < len(flags) else [],
-                            "context": ctxs[i] if i < len(ctxs) else None})
-    return out, err
 
 
 # ── her: just the reply ──────────────────────────────────────────────────────
@@ -186,13 +153,6 @@ def her_reply(chat: dict, model: str, invent_ppv: bool = True) -> dict:
         out["ppv"] = {"content": p["content"], "tier": rung,
                       "price": str(PPV_PRICES[min(rung - 1, len(PPV_PRICES) - 1)])}
     return out
-
-
-# ── her agent: the read ──────────────────────────────────────────────────────
-def agent_read(chat: dict, model: str) -> tuple[dict, str]:
-    """nextmove.read on this chat: interest, mood, evidence, step, note."""
-    with _gpu:
-        return nextmove.read(chat_text(chat), int(chat.get("tier", 0)), model)
 
 
 # ── the fan: his next message ────────────────────────────────────────────────

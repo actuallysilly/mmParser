@@ -376,13 +376,11 @@ HK_Def("util.sales",            "Shift sales so far",         , "engine.ahk")
 HK_Def("util.reword",           "Freestyle reword (PPV / follow-up)", , "engine.ahk")
 ; Debug window: the chat reader's read beside the real pane (chat/suggest.ahk).
 HK_Def("util.chatView",         "What's on screen (debug)",   , "engine.ahk")
-; The rest of the AI suite (core/ai_suite.ahk): the training lab, and the viewer
-; for what the shift recorder saved.
-HK_Def("util.testFlow",         "TestFlow (AI training lab)", , "engine.ahk")
+; The rest of the AI suite (core/ai_suite.ahk). Mockfloww replaced TestFlow and the
+; Arena 2026-12-04; testFlow keeps its id (and your key) and opens it on bot vs bot.
+HK_Def("util.testFlow",         "Mockfloww: bot vs bot (was TestFlow)", , "engine.ahk")
 ; Mockfloww (tools/mockfloww) replaced Fan Viewer 2026-12-04; the id stays so the key does.
 HK_Def("util.shiftViewer",      "Mockfloww (every chat as Infloww; grade it)", , "engine.ahk")
-; The Arena: the AI fan against her AI, with you stepping in (tools/testflow/arena.pyw).
-HK_Def("util.arena",            "Arena (AI fan vs her AI)",   , "engine.ahk")
 
 HK_Section("gui", "GUI")
 HK_Def("gui.addHotkeyGrab",  "Grab selection → Add Hotkey",  ,              "main_window.ahk")

@@ -174,9 +174,9 @@ ListSize = 5
 ; Empty = everywhere.
 Processes = infloww.exe
 ; also suggest in any window whose title contains one of these (comma separated).
-; TestFlow, the local Infloww clone in tools\\testflow, runs as pythonw.exe and is
-; let in this way instead of by process.
-Titles = TestFlow
+; Mockfloww, the local Infloww clone in tools\\mockfloww (it replaced TestFlow),
+; runs as pythonw.exe and is let in this way instead of by process.
+Titles = Mockfloww
 
 [Model]
 ; rebuild the n-gram model from the typelog corpus on every start. The corpus is
@@ -259,7 +259,7 @@ class Config:
     reword_list_size: int = 5
 
     processes: list[str] = field(default_factory=lambda: ["infloww.exe"])
-    titles: list[str] = field(default_factory=lambda: ["TestFlow"])
+    titles: list[str] = field(default_factory=lambda: ["Mockfloww"])
 
     retrain_on_start: bool = True
     extra_corpora: list[str] = field(default_factory=list)
@@ -344,7 +344,7 @@ def load(path: Path = INI) -> Config:
         reword_key=get("Reword", "Key", "ctrl+tab").strip().lower(),
         reword_list_size=max(1, num("Reword", "ListSize", 5)),
         processes=[p.lower() for p in _csv(get("Scope", "Processes", "infloww.exe"))],
-        titles=_csv(get("Scope", "Titles", "TestFlow")),
+        titles=_csv(get("Scope", "Titles", "Mockfloww")),
         retrain_on_start=get("Model", "RetrainOnStart", "true").strip().lower()
         in ("1", "true", "yes", "on"),
         extra_corpora=_csv(get("Model", "ExtraCorpora", "")),

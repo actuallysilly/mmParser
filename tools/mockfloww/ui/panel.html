@@ -52,7 +52,7 @@ textarea{resize:vertical;height:46px}
   <h3>Source</h3>
   <div class="seg" id="src">
     <button data-s="real" aria-pressed="true">Real chat</button>
-    <button data-s="bots" aria-pressed="false" disabled title="Bot vs bot comes in step 5">Bot vs bot</button>
+    <button data-s="bots" aria-pressed="false">Bot vs bot</button>
     <button data-s="fork" aria-pressed="false" disabled title="Forks come in step 6">Fork</button>
   </div>
   <p class="mute" id="srcnote">Your recorded chats, read-only. Pick a fan on the left; click any message to grade it.</p>
@@ -63,6 +63,12 @@ textarea{resize:vertical;height:46px}
   <div class="row"><label for="fanbot">Fan</label><select id="fanbot"></select></div>
   <div class="row"><label for="herbot">Her</label><select id="herbot"></select></div>
   <div class="row"><label for="mdl">Model</label><select id="mdl"></select></div>
+  <div class="btns" style="margin-top:8px">
+    <button class="btn p" id="botnew" title="A new chat with these bots, from one of your real mass openers">New chat</button>
+    <button class="btn" id="botset" title="Use these bots from the next message on, in the chat that is open">Apply to this chat</button>
+    <button class="btn" id="botdel" title="Delete the open bot chat and its grades">Delete</button>
+  </div>
+  <p class="mute" id="botnote"></p>
 </div>
 
 <div class="sec">
@@ -73,7 +79,7 @@ textarea{resize:vertical;height:46px}
     <button class="btn" id="stop" disabled>Stop</button>
     <button class="btn" id="forkhere" disabled title="Forks come in step 6">Fork here</button>
   </div>
-  <p class="mute">Real chats don't run; Step and Run light up for Bot vs bot and Fork.</p>
+  <p class="mute" id="runnote">Real chats don't run; Step and Run light up for Bot vs bot and Fork.</p>
 </div>
 
 <div class="grow">
@@ -93,7 +99,7 @@ textarea{resize:vertical;height:46px}
     </div>
   </div>
 
-  <div class="sec">
+  <div class="sec" id="forksec">
     <h3>Forks of this chat</h3>
     <ul class="forks" id="forks"><li>None yet.</li></ul>
   </div>

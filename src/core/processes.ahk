@@ -112,7 +112,7 @@ KillAllScripts() {
     ; goes on running after MMA is gone.
     SVC_StopPython()
     ; ...and the runner itself, which finishes stopping them (event, wait, kill)
-    ; and exits. GUI tools the user opened (TestFlow, Shift Viewer) stay open.
+    ; and exits. GUI tools the user opened (Mockfloww, Video → chat) stay open.
     RUN_Quit()
     myPID := ProcessExist()
     DetectHiddenWindows true

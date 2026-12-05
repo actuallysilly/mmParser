@@ -10,7 +10,7 @@
 #Include "../core/reply_tiers.ahk"
 #Include "../screen/ocr_grab.ahk"
 #Include "../screen/reply_scan.ahk"
-; TestFlowOpen / MockflowwOpen / ChatViewOpen, and the
+; MockflowwOpen / MockflowwBotsOpen / ChatViewOpen, and the
 ; desktop shortcuts — shared with the engine, which binds their hotkeys.
 #Include "../core/ai_suite.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
@@ -57,7 +57,7 @@ TW_Sections() {
     return [
         {grp: "AI suite"},
         {id: "aiSuite", label: "Open an AI tool", draw: "DrawAiSuite",
-         desc: "TestFlow is the training lab, Mockfloww shows every chat as Infloww (recorded or AI) and lets you grade it, Video → chat turns a recording into chats."},
+         desc: "Mockfloww shows every chat as Infloww (recorded, or an AI fan against her AI) and lets you grade it, Video → chat turns a recording into chats."},
 
         {grp: "Model detection"},
         {id: "modelDetector", label: "Model detector (Infloww)", draw: "",
@@ -325,12 +325,11 @@ class ToolsWindow {
     ; One button per tool, with its key on it, and the desktop shortcuts.
     DrawAiSuite(g, x, y, w) {
         y := this.Buttons(g, x, y,
-            [["TestFlow   " HKP_KeyLabel(HK_Key("util.testFlow")),         TestFlowOpen,    170],
-             ["Mockfloww   " HKP_KeyLabel(HK_Key("util.shiftViewer")),     MockflowwOpen,   170],
+            [["Mockfloww   " HKP_KeyLabel(HK_Key("util.shiftViewer")),     MockflowwOpen,   170],
+             ["Bot vs bot   " HKP_KeyLabel(HK_Key("util.testFlow")),       MockflowwBotsOpen, 170],
              ["What's on screen", ChatViewOpen, 150]])
         return this.Buttons(g, x, y,
-            [["Arena   " HKP_KeyLabel(HK_Key("util.arena")),              ArenaOpen,       170],
-             ["Video → chat", VideoImportOpen, 150],
+            [["Video → chat", VideoImportOpen, 150],
              ["Put shortcuts on the desktop", ObjBindMethod(this, "AiShortcuts"), 230]])
     }
     AiShortcuts(*) {
