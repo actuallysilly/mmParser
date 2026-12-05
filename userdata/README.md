@@ -44,7 +44,7 @@ The Tools window (System ▸ Your files) has buttons that open `config\` and `da
 | `shiftlog\` | Every chat the chat reader saw, per shift, plus PPV/media pictures. |
 | `ocr\` | OCR reader test material and benchmark results. `lore_keep_pages.flag` makes `__lore` keep every page picture: delete it to stop. |
 | `ppvlib.json` | PPV captions ranked by how well they sold (rebuilt from shiftlog). |
-| `usage\` | What you actually use, per month (`python tools\usage_report.py`). |
+| `usage\` | What you actually use, per month (`python core\system\usage_report.py`). |
 | `activity\` | Keystroke counts for the activity chart. |
 | `clipboard_history.txt` | Clipboard history (Ctrl+Win+V), last 25 copies. |
 | `ideas.txt` | Ideas typed with `__idea`, until they move onto the todo board. |
@@ -71,8 +71,8 @@ The Tools window (System ▸ Your files) has buttons that open `config\` and `da
 ## `cache\` — rebuilt on demand
 | | What |
 |---|---|
-| `ocr_synth\` | OCR practice pictures, made again by `src/services/ocr/synth.py` when retraining (deleted 2026-11-30). |
+| `ocr_synth\` | OCR practice pictures, made again by `core/screen_reading/infloww_ocr_model/synth.py` when retraining (deleted 2026-11-30). |
 | `webview\`, `hub\`, `debugsuite\` | Browser storage of MMA's web windows (TestFlow and Live Trainer's moved here from data\ on 2026-11-30). |
 
-For code: every path is named once, in `src/core/paths.ahk` (AHK) and `src/services/mmapaths.py` (Python).
+For code: every path is named once, in `core/hotkeys_and_sending/shared/paths.ahk` (AHK) and `core/system/mmapaths.py` (Python).
 See also: [../docs/README.md](../docs/README.md).

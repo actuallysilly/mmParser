@@ -26,7 +26,7 @@ can be mined for hotstrings — off, deliberately, it keeps the text) and autowo
 suggestions trained on that corpus). Say no and MMA runs fine; you just lose those four. It
 checks at startup and says so in the log instead of popping a dialog at you every launch.
 
-Everything else is pure AutoHotkey, the OCR included — `src/vendor/OCR.ahk` drives the engine
+Everything else is pure AutoHotkey, the OCR included — `core/hotkeys_and_sending/shared/vendor/OCR.ahk` drives the engine
 already in Windows, so model detection and the stats overlay need nothing installed.
 
 ## What it does
@@ -82,6 +82,6 @@ docs/          start at docs/README.md: roadmap, features, guides, dev docs
 Drop new per-account scripts into `userdata/hotstrings/accounts/` — they're picked up automatically,
 there's no list to update.
 
-**Every path resolves from one anchor**, `src/core/paths.ahk`. Nothing else hard-codes a
+**Every path resolves from one anchor**, `core/hotkeys_and_sending/shared/paths.ahk`. Nothing else hard-codes a
 folder. [docs/features.html](docs/features.html) lists every feature and its state;
 the plan is [docs/ROADMAP.md](docs/ROADMAP.md).

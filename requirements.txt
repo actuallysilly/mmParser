@@ -11,8 +11,8 @@
 #  There are two ways to install MMA, and they used to carry two hand-written
 #  copies of this list:
 #
-#      tools/install/install.ps1     numpy pillow opencv-python pynput
-#      tools/packaging/MMA.iss       numpy pillow opencv-python
+#      installer/install.ps1     numpy pillow opencv-python pynput
+#      installer/packaging/MMA.iss       numpy pillow opencv-python
 #
 #  They had already drifted. Anyone who installed from MMA-Setup.exe got no
 #  pynput, which is typelog AND autoword — two services that then refuse to start
@@ -29,10 +29,10 @@
 
 # pip resolves these paths relative to THIS file, so the aggregate works from any
 # working directory.
--r src/services/automation/requirements.txt
+-r tools/automation/requirements.txt
 -r src/services/pinger/requirements.txt
--r src/services/typelog/requirements.txt
--r src/services/autoword/requirements.txt
+-r data_harvesting/typed_messages/requirements.txt
+-r ai/shift_helpers/autoword/requirements.txt
 
 # src/services/llm/ is deliberately absent. It reaches Ollama over HTTP with
 # urllib from the standard library, Ollama itself is not a pip package, and the

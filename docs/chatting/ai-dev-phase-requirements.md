@@ -37,7 +37,7 @@ The baseline is what runs today: Rocinante 12B and Mistral Nemo 12B.
 ## Requirements
 
 **R1 — Same test for every model.** Every candidate runs through
-`src/services/llm/bakeoff.py` with the same prompts and fan histories, so
+`ai/training/bakeoff.py` with the same prompts and fan histories, so
 quality is compared like for like with Rocinante 12B.
 
 **R2 — Measure, don't guess.** For each run, record:

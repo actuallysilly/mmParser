@@ -36,5 +36,5 @@ ramp ⚠ unsolved, reply time, snapping, layout layer), `docs/archive/` and
 ## Outside docs/
 - [../README.md](../README.md) — install and run
 - [../CHANGELOG.md](../CHANGELOG.md) — every release
-- `src/services/automation/UI-ELEMENT-MAP.md` — Infloww's screen, measured
-- `src/services/llm/prompts/` — the AI's prompts (part of the code, not docs)
+- `tools/automation/UI-ELEMENT-MAP.md` — Infloww's screen, measured
+- `ai/engine/prompts/` — the AI's prompts (part of the code, not docs)

@@ -2,7 +2,7 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  MMA.ahk — the one thing you double-click.
 ; ───────────────────────────────────────────────────────────────────────────────
-;  A launcher, not the app. The GUI is src\ui\main_window.ahk; this only exists so
+;  A launcher, not the app. The GUI is core\ui\main_window.ahk; this only exists so
 ;  the front door stays at the top of the tree while the code lives in src\.
 ;
 ;  Why Run and not #Include: an AHK script's main window is TITLED WITH ITS FULL
@@ -13,8 +13,8 @@
 ;  and all three would quietly stop matching. Run keeps one canonical identity.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "src\core\paths.ahk"
-#Include "src\core\layout_migrate.ahk"
+#Include "core\hotkeys_and_sending\shared\paths.ahk"
+#Include "core\system\layout_migrate.ahk"
 
 ; userdata\ into config\, data\, live\, cache\ (2026-11-29). Before anything else
 ; starts, so no window or service has a file open. Does nothing once done.

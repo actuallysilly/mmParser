@@ -35,16 +35,16 @@ userdata/config/*
 # read these, and both are pointed at a file by hand.
 #
 # The listener itself is NOT in here: it is runtime, so it lives in
-# src/services/automation/ and is tracked. Only the screenshots and the one-off
+# tools/automation/ and is tracked. Only the screenshots and the one-off
 # detector prototypes stay out.
 tools/ui-research/
 
 # Screenshots automation.py drops while debugging a miss. Live UI, so same rule.
 # The code recreates the folder on demand.
-src/services/automation/debug/
+tools/automation/debug/
 
-# MMA-Setup.exe — a build output, rebuilt by tools/packaging/build.bat.
-tools/packaging/dist/
+# MMA-Setup.exe — a build output, rebuilt by installer/packaging/build.bat.
+installer/packaging/dist/
 
 # ─── debuglogs\ — diagnostics ─────────────────────────────────────────────────
 # Crash traces and probe dumps. Throwaway by nature, and they contain live UI
@@ -61,18 +61,18 @@ debuglogs/
 # it climbed two levels instead of four while its own docstring promised "MMA's
 # error_log.txt". Both now write to debuglogs\. This entry stays in case an old
 # copy of either script is still running somewhere.
-src/services/error_log.txt
+core/system/error_log.txt
 
 # autoword's own Python, for the optional language model — ~3 GB of CUDA torch.
-# Rebuilt from src/services/autoword/requirements-lm.txt.
-src/services/autoword/.venv/
+# Rebuilt from ai/shift_helpers/autoword/requirements-lm.txt.
+ai/shift_helpers/autoword/.venv/
 
 # ─── test captures of the live UI ─────────────────────────────────────────────
 # Real fans' names, @handles and purchase amounts, and the staff Discord. They
 # stay on disk so the self-tests run locally; tests that read them check shape,
 # never a real handle.
-src/services/automation/testdata/
-src/services/llm/testdata/
+tools/automation/testdata/
+tools/shift_alerts/testdata/
 mm_gatherer_*.png
 
 # Private notes to Claude.
@@ -81,8 +81,8 @@ mm_gatherer_*.png
 # ─── private as of 2026-11-28 ────────────────────────────────────────────────
 # Reports about Silly's live chats (fan names, handles, chat text) and the OCR
 # model, which was trained on text taken from fan chats. Both stay on this PC.
-src/services/ocr/model/
-src/services/ocr/model_*/
+core/screen_reading/infloww_ocr_model/model/
+core/screen_reading/infloww_ocr_model/model_*/
 docs/reports/2026-11-28-lore-report.html
 docs/reports/2026-11-27-ocr-lesson.html
 docs/reports/2026-11-28-ocr-report.html

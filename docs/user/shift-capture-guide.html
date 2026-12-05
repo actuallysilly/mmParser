@@ -137,8 +137,8 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <div class="cards">
   <div class="card"><h4>Live shift recorder</h4><p>Watches the Infloww window while you work and records each screenful the moment it changes. <code>chatreader.pyw</code> + <code>shiftlog.py</code></p></div>
   <div class="card"><h4>Video to chat</h4><p>Does the same to a screen recording (OBS, or a recorded Discord stream), frame by frame. <code>video2chat.py</code></p></div>
-  <div class="card"><h4>Mockfloww</h4><p>Shows everything collected as a copy of Infloww, so you can check and grade it. Replaced the Shift/Fan Viewer on 2026-12-04. <code>tools/mockfloww</code></p></div>
-  <div class="card"><h4>Infloww clone</h4><p>The one shared, pixel-faithful renderer of Infloww that the viewer and TestFlow both draw with. <code>tools/inflowwclone</code></p></div>
+  <div class="card"><h4>Mockfloww</h4><p>Shows everything collected as a copy of Infloww, so you can check and grade it. Replaced the Shift/Fan Viewer on 2026-12-04. <code>ai/chat_lab/mockfloww</code></p></div>
+  <div class="card"><h4>Infloww clone</h4><p>The one shared, pixel-faithful renderer of Infloww that the viewer and TestFlow both draw with. <code>ai/chat_lab/inflowwclone</code></p></div>
 </div>
 <div class="flow" aria-label="Data flow">
   <div class="step"><b>SOURCE</b>The Infloww window (live) or a video file</div>
@@ -169,7 +169,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="live">
 <h2><span class="n">03</span>Live: the chat reader loop</h2>
-<p><code>src/services/llm/chatreader.pyw</code> runs in the background (MMA starts it; Settings ▸ Features ▸ "Chat reader"). It also feeds reply suggestions through <code>userdata/internals/chat_now.json</code>; the shift recorder is a passenger on the same loop.</p>
+<p><code>data_harvesting/chat_reader/chatreader.pyw</code> runs in the background (MMA starts it; Settings ▸ Features ▸ "Chat reader"). It also feeds reply suggestions through <code>userdata/internals/chat_now.json</code>; the shift recorder is a passenger on the same loop.</p>
 <h3>Every 0.7 seconds (<code>POLL_S</code>)</h3>
 <ol>
   <li>Capture the Infloww window with PrintWindow.</li>
@@ -198,7 +198,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="frame">
 <h2><span class="n">04</span>Reading one frame</h2>
-<p><code>src/services/llm/transcript.py</code> turns one image into a list of messages ("turns").</p>
+<p><code>data_harvesting/chat_reader/transcript.py</code> turns one image into a list of messages ("turns").</p>
 <h3>1 · Find the message pane</h3>
 <p>Infloww draws its column dividers in exactly <code>#444444</code>. <code>find_layout()</code> looks for two vertical lines of that colour (±2) covering more than 95% of the middle of the window, then two horizontal lines between them: the line under the conversation header and the composer's top line. The rectangle between them is the message pane. The <b>scale</b> comes from the header line's height relative to its reference position (y = 133 on the 1920×1032 reference window). Your live window is 3442×1379 at scale 1.37.</p>
 <p>If the dividers aren't where a conversation puts them (the inbox, a settings page, a half-drawn frame), the answer is "no layout", never a guess.</p>
@@ -351,7 +351,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="video">
 <h2><span class="n">11</span>Video: recordings to chats</h2>
-<p><code>src/services/llm/video2chat.py</code> runs the same reading and the same journal on a video file. The differences, and why:</p>
+<p><code>data_harvesting/video_to_chats/video2chat.py</code> runs the same reading and the same journal on a video file. The differences, and why:</p>
 <h3>Sampling</h3>
 <p>One frame every <code>EVERY_S = 0.5</code> s of video. Decoding is the expensive part, so the frames in between are only <em>grabbed</em> (skipped cheaply). The settle rule is the same as live: pane, panel and header unchanged for <code>SETTLE = 2</code> samples, then all read from one frame.</p>
 <h3>Lines by contrast, not colour</h3>
@@ -443,7 +443,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <!-- ─────────────────────────────────────────────────────────────── -->
 <section id="viewer">
 <h2><span class="n">14</span>Shift Viewer and the clone</h2>
-<h3>Mockfloww (<code>tools/mockfloww</code>, was the Shift Viewer)</h3>
+<h3>Mockfloww (<code>ai/chat_lab/mockfloww</code>, was the Shift Viewer)</h3>
 <p>A desktop window (pywebview, title "Mockfloww", never "Infloww Messages") that draws the collected chats from mma.db as Infloww, with a grading panel docked beside it. Video → chat's Save imports a recording into mma.db (Source: recordings). Start it from the Tools window or <code>runner.pyw --start mockfloww</code>.</p>
 <ul>
   <li>Accounts as the pills at the top. Filters: All / Warnings / PPVs / Paid. Sorting and search. Reloads every 4 s while a shift is being recorded.</li>
@@ -452,7 +452,7 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
   <li>The right panel shows the latest insights plus "Spend during the shift" and "Read as" (all spellings).</li>
   <li><b>Rebuild</b> replays the whole journal (§05).</li>
 </ul>
-<h3>Infloww clone (<code>tools/inflowwclone</code>)</h3>
+<h3>Infloww clone (<code>ai/chat_lab/inflowwclone</code>)</h3>
 <p>One renderer, <code>IC.render(root, model, hooks)</code>, used by the Shift Viewer (read-only) and TestFlow (live, typeable). It's measured from your live window, and keeps the pixel contract the readers rely on: <code>#444444</code> only on the pane lines, <code>#262626</code> / <code>#353535</code> bubbles, the ⋮ menu 3×13 at (x0−12, y1−19), and the header line at y = 133 when framed. MMA's own readers read the clone exactly as they read Infloww, which is what makes TestFlow work as a test bench.</p>
 </section>
 
@@ -471,21 +471,21 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 <section id="commands">
 <h2><span class="n">16</span>Commands</h2>
 <pre><code># where Infloww is in a recording (no OCR, about 1 min per 17 min of video)
-python src/services/llm/video2chat.py "VIDEO.mp4" --scan
+python data_harvesting/video_to_chats/video2chat.py "VIDEO.mp4" --scan
 
 # the first read only, nothing saved: check it reads at all
-python src/services/llm/video2chat.py "VIDEO.mp4" --probe [--from 16.5]
+python data_harvesting/video_to_chats/video2chat.py "VIDEO.mp4" --probe [--from 16.5]
 
 # extract everything (replaces this video's earlier reads, then rebuilds)
-python src/services/llm/video2chat.py "VIDEO.mp4" --account "PINK VIP"
+python data_harvesting/video_to_chats/video2chat.py "VIDEO.mp4" --account "PINK VIP"
 #   --from / --to MIN    only part of it        --every 0.5   seconds between samples
 #   --upscale K          fixed enlargement      --no-rebuild  skip the rebuild at the end
 
 # rebuild all chats from the journal (after any stitching change)
-python -c "import sys; sys.path.insert(0,'src/services/llm'); import shiftlog; print(shiftlog.rebuild())"
+python -c "import sys; sys.path.insert(0,'data_harvesting/fan_records'); import shiftlog; print(shiftlog.rebuild())"
 
 # the viewer (Mockfloww)
-pythonw tools\mockfloww\mockfloww.pyw</code></pre>
+pythonw ai\chat_lab\mockfloww\mockfloww.pyw</code></pre>
 </section>
 
 <!-- ─────────────────────────────────────────────────────────────── -->
@@ -509,7 +509,7 @@ pythonw tools\mockfloww\mockfloww.pyw</code></pre>
   <li><code>shiftlog.py</code>: new <code>_mins()</code> (footer time → minutes past midnight; dated messages give none) and <code>_is_newer()</code> (§07). <code>_apply()</code> now tracks the previous read's chat in <code>_prev</code> to know when a read is "fresh", and appends newer misfits with <code>gap_before</code> instead of making an island. <code>rebuild()</code> resets <code>_prev</code>.</li>
   <li><code>shiftlog.record()</code> copies a video's <code>resumed</code> flag into the journal line; <code>_apply()</code> counts it as fresh.</li>
   <li><code>tools/shiftview/ui/view.js</code>: chats are split into sections at each <code>gap_before</code>, with a "not seen" divider; the "Recorded chat" label now heads the first part, not the last.</li>
-  <li><code>tools/inflowwclone</code>: a section can be a <code>gap</code> (blue label style).</li>
+  <li><code>ai/chat_lab/inflowwclone</code>: a section can be a <code>gap</code> (blue label style).</li>
   <li>All chats rebuilt from the journal. The chat reader was restarted so new reads use the fix.</li>
 </ul>
 <h3>Discord-aware video</h3>
@@ -537,13 +537,13 @@ pythonw tools\mockfloww\mockfloww.pyw</code></pre>
 <h2><span class="n">19</span>File map</h2>
 <div class="scroll"><table>
 <tr><th>Path</th><th>What</th></tr>
-<tr><td><code>src/services/llm/chatreader.pyw</code></td><td>Live loop: capture, thumbnails, settle, read, journal</td></tr>
-<tr><td><code>src/services/llm/transcript.py</code></td><td>Reading one frame: layout, bubbles, footers, name, panel</td></tr>
-<tr><td><code>src/services/llm/shiftlog.py</code></td><td>Journal, merge, islands, gaps, names, panel log, rebuild</td></tr>
-<tr><td><code>src/services/llm/video2chat.py</code></td><td>Video: locate, track, crop, read, timeline</td></tr>
+<tr><td><code>data_harvesting/chat_reader/chatreader.pyw</code></td><td>Live loop: capture, thumbnails, settle, read, journal</td></tr>
+<tr><td><code>data_harvesting/chat_reader/transcript.py</code></td><td>Reading one frame: layout, bubbles, footers, name, panel</td></tr>
+<tr><td><code>data_harvesting/fan_records/shiftlog.py</code></td><td>Journal, merge, islands, gaps, names, panel log, rebuild</td></tr>
+<tr><td><code>data_harvesting/video_to_chats/video2chat.py</code></td><td>Video: locate, track, crop, read, timeline</td></tr>
 <tr><td><code>tools/livetrainer/trainer.py</code></td><td>The strict merge and <code>same()</code>, shared with the Live Trainer</td></tr>
-<tr><td><code>tools/mockfloww/</code></td><td>Mockfloww (window, page, grading panel); replaced tools/shiftview</td></tr>
-<tr><td><code>tools/inflowwclone/</code></td><td>Shared Infloww renderer, Inter font</td></tr>
+<tr><td><code>ai/chat_lab/mockfloww/</code></td><td>Mockfloww (window, page, grading panel); replaced tools/shiftview</td></tr>
+<tr><td><code>ai/chat_lab/inflowwclone/</code></td><td>Shared Infloww renderer, Inter font</td></tr>
 <tr><td><code>tools/testflow/</code></td><td>Test bench and AI-training lab on the clone</td></tr>
 <tr><td><code>userdata/data/shiftlog/reads/*.jsonl</code></td><td>The journal (source of truth); <code>*.timeline.txt</code> next to video reads</td></tr>
 <tr><td><code>userdata/data/shiftlog/chats/&lt;account&gt;/*.json</code></td><td>Stitched chats (derived; rebuildable)</td></tr>

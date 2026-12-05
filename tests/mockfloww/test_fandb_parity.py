@@ -18,6 +18,14 @@ instead; a file changed since that import is listed as stale, not as a failure.
 Exit 0 = parity. Read-only on every file it compares.
 """
 from __future__ import annotations
+# ── MMA folders this file imports from (folder move, 2026-12-05) ──
+import sys as _mma_sys
+from pathlib import Path as _MmaPath
+for _mma_d in ("data_harvesting/fan_records", "data_harvesting/database",):
+    _mma_d = str(_MmaPath(__file__).resolve().parents[2] / _mma_d)
+    if _mma_d not in _mma_sys.path:
+        _mma_sys.path.insert(0, _mma_d)
+# ── end MMA folders ──
 
 import argparse
 import json
@@ -28,8 +36,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src" / "services"))
-sys.path.insert(0, str(ROOT / "src" / "services" / "llm"))
+sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "ai" / "engine"))
 
 import fandb  # noqa: E402
 import mmadb  # noqa: E402

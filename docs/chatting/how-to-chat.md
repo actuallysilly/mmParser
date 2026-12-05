@@ -2,7 +2,7 @@
 
 A guide from zero to OnlyFans chatting as Silly does it, written by Claude on
 2026-10-27 so Silly can check what I understand. Everything the co-chatter
-prompt (`src/services/llm/prompts/cochatter.md`) does should trace back to a
+prompt (`ai/engine/prompts/cochatter.md`) does should trace back to a
 line here, so if a line here is wrong, the prompt is wrong too.
 
 **Where each claim comes from:**

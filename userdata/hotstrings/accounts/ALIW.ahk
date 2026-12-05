@@ -1,6 +1,6 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
-#Include "../../../src/core/utils.ahk"
+#Include "../../../core/hotkeys_and_sending/shared/utils.ahk"
 
 ; @added 2026-06-12
 :*:_1stchat1::
