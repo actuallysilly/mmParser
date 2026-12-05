@@ -20,8 +20,10 @@ var SORTS = ["Newest first", "Top spenders", "Most messages", "Name"];
 var POLL_MS = 4000;
 var PICS = {};                 // media path -> data URL, or "" while it loads
 var PICKED = "";              // the message clicked for grading (its mid)
-var SRCNAME = { fans: "fan files", shift: "shift log", video: "recordings", bots: "bot vs bot" };
-var RUN = null;                // bot vs bot: {running, busy: "fan"|"her"|"", status, error, turns}
+var SRCNAME = { fans: "fan files", shift: "shift log", video: "recordings", bots: "bot vs bot", fork: "forks" };
+function botty() { return SRC === "bots" || SRC === "fork"; }
+var RUN = null;
+var OPEN = null;               // a chat the panel asked to open: opened after the next poll                // bot vs bot: {running, busy: "fan"|"her"|"", status, error, turns}
 
 function clock(sec) {
   if (!sec) return "";
@@ -108,19 +110,26 @@ function botChatModel(d) {
   var busy = RUN && RUN.conv === d.conv_id ? RUN.busy : "";
   var turns = d.turns || [];
   var mass = turns.length && turns[0].sender === "mass";
+  var fork = d.source === "fork", n = d.fork_n || 0;
+  // A fork: the real chat up to the message you forked at, a line, then the AI.
+  var sections = fork
+    ? [{ label: "Real chat, up to #" + n, messages: turns.slice(0, n).map(toMsg) },
+       { label: "Fork · AI from here (" + (b.model || "default model") + ")", messages: turns.slice(n).map(toMsg) }]
+    : [{ label: "Bot vs bot" + (mass ? " · started from a mass" : ""), messages: turns.map(toMsg) }];
   return {
     fan: { name: d.fan, typing: busy === "fan",
-      status: fanYou ? "You type as him" : "Bot: " + ((b.fan || {}).persona || "regular") },
+      status: fork ? "Fork at #" + n + (d.kept ? " · kept" : " · not kept yet") + (fanYou ? " · you type as him" : "")
+        : fanYou ? "You type as him" : "Bot: " + ((b.fan || {}).persona || "regular") },
     sub: (d.title ? d.title + " · " : "") + turns.length + " messages",
-    sections: [{ label: "Bot vs bot" + (mass ? " · started from a mass" : ""), messages: turns.map(toMsg) }],
+    sections: sections,
     typingHer: busy === "her" ? "her bot is typing…" : "",
     readonly: false,
-    placeholder: fanYou && !herYou ? "Type as him…" : "Type as her, or let the bots run…"
+    placeholder: fanYou && !herYou ? "Type as him…" : fork ? "Type as her to take over the fork…" : "Type as her, or let the bots run…"
   };
 }
 
 function chatModel(d) {
-  if (d.source === "bots" || SRC === "bots") return botChatModel(d);
+  if (d.source === "synthetic" || d.source === "fork" || botty()) return botChatModel(d);
   var turns = d.turns || [], islands = (d.islands || []).slice().sort(function (a, b) { return a.first - b.first; });
   var every = turns.concat.apply(turns, islands.map(function (i) { return i.turns; }));
   var timed = every.filter(function (t) { return t.time; }).length;
@@ -152,7 +161,7 @@ function chatModel(d) {
 function panelModel(d) {
   var panel = d.panel || {}, ins = panel.insights;
   var extra = [];
-  if (SRC === "bots") {
+  if (botty()) {
     var b = d.bots || {}, f = b.fan || {}, h = b.her || {};
     extra.push({ title: "Who plays whom", lines: [
       "Fan: " + (f.who === "you" ? "you" : "bot · " + (f.persona || "regular")),
@@ -160,7 +169,7 @@ function panelModel(d) {
       "Model: " + (b.model || "the default"), "PPV rung: " + (b.tier || 0)],
       note: "Change them in the panel →" });
     if (d.handoff) extra.push({ title: "Handed to you", lines: [d.handoff], note: "Her co-chatter would give this one to the chatter." });
-    return { tab: PTAB, fields: {}, empty: "Bot chats have no fan panel.", at: "", raw: { sales: [], notes: [] }, extra: extra };
+    return { tab: PTAB, fields: {}, empty: SRC === "fork" ? "A fork has no fan panel: open the real chat for his." : "Bot chats have no fan panel.", at: "", raw: { sales: [], notes: [] }, extra: extra };
   }
   if (SRC === "fans") {
     // Fan files: identity from the name modal; the panel is ignored live (decision 32).
@@ -204,22 +213,24 @@ function model() {
   var msgs = 0, ppv = 0, paid = 0;
   mine.forEach(function (f) { msgs += f.messages; ppv += f.ppv; paid += f.paid; });
   var sel = CHAT && CHAT.account === ACC ? CHAT : null;
-  var bots = SRC === "bots";
+  var bots = botty(), forks = SRC === "fork";
   var runText = !RUN ? "" : RUN.running ? "running · " + RUN.turns + " so far" + (RUN.busy ? " · " + (RUN.busy === "fan" ? "he" : "she") + " is writing" : "")
     : RUN.busy ? (RUN.busy === "fan" ? "he" : "she") + " is writing…" : (RUN.error || RUN.status || "");
   return {
     accounts: accs, account: ACC, mark: (TEMP ? "MOCKFLOWW · ONE-TIME VIEW" : "MOCKFLOWW · " + SRCNAME[SRC].toUpperCase()),
     tabs: [{ id: "home", name: "Home", home: true }].concat(sel ? [{ id: "fan", name: sel.fan }] : []),
     tab: "home", title: ACC || "Shift log", herName: ACC || "S",
-    banner: { text: bots ? "Bot vs bot · " + mine.length + " chats · " + msgs.toLocaleString() + " messages · " + ppv + " PPVs (" + paid + " bought)"
+    banner: { text: forks ? (sel ? "Fork of " + sel.fan + " at #" + (sel.fork_n || 0) : "Forks · " + mine.length)
+        : bots ? "Bot vs bot · " + mine.length + " chats · " + msgs.toLocaleString() + " messages · " + ppv + " PPVs (" + paid + " bought)"
         : "Recorded " + mine.length + " fans · " + msgs.toLocaleString() + " messages · " + ppv + " PPVs (" + paid + " paid)",
-      sub: STATUS || (bots ? (runText || "Start, step and run them in the panel →")
+      sub: STATUS || (bots ? (runText || (forks ? "Ungraded forks are deleted when Mockfloww closes · grade or pick to keep one"
+          : "Start, step and run them in the panel →"))
         : "from mma.db · new recordings show up within " + (POLL_MS / 1000 + 5) + "s"),
       actions: (TEMP ? [] : [{ id: "source", label: "Source: " + SRCNAME[SRC],
                   title: "Fan files (by @handle) → shift log (old) → recordings (Rec2Chat) → fan files" }]).concat([
                 { id: "reload", label: "Reload" },
                 { id: "rebuild", label: "Rebuild", title: "Replay every raw read and fold name spellings into one fan. After a shift, not during one." }]
-                .filter(function (a) { return !(a.id === "rebuild" && (SRC === "video" || SRC === "bots" || TEMP)); })) },
+                .filter(function (a) { return !(a.id === "rebuild" && (SRC === "video" || bots || TEMP)); })) },
     filters: [
       { id: "all", label: "All" },
       { id: "warn", label: "Warnings", count: mine.filter(function (f) { return warnings(f).length; }).length },
@@ -227,7 +238,8 @@ function model() {
       { id: "paid", label: "Paid", count: mine.filter(function (f) { return f.paid; }).length }
     ],
     filter: FILTER, sort: SORTS[SORT], searching: SEARCH !== null, search: SEARCH || "",
-    listEmpty: SEARCH ? "No fans match." : bots ? "No bot chats yet: start one in the panel →" : "Nothing recorded for this account yet.",
+    listEmpty: SEARCH ? "No fans match." : forks ? "No forks yet: open a real chat, click a message, then Fork here →"
+      : bots ? "No bot chats yet: start one in the panel →" : "Nothing recorded for this account yet.",
     list: rows.map(function (f) {
       var w = warnings(f);
       return { id: f.id, name: f.fan, spend: f.spend, time: clock(f.last_seen),
@@ -259,7 +271,7 @@ var HOOKS = {
   banner: function (id) {
     if (id === "reload") { SIG = ""; poll(); return; }
     if (id === "source") {
-      API.source({ fans: "shift", shift: "video", video: "fans", bots: "fans" }[SRC] || "fans").then(function (s) {
+      API.source({ fans: "shift", shift: "video", video: "fans", bots: "fans", fork: "fans" }[SRC] || "fans").then(function (s) {
         SRC = s; SEL = null; CHAT = null; ACC = null; SIG = ""; poll();
       });
       return;
@@ -307,6 +319,11 @@ function poll() {
     SIG = sig; FANS = res.fans; RAW = res.raw_reads; PENDING = res.pending || 0; SRC = res.source || SRC;
     RUN = res.run || null;
     TEMP = !!res.temp;
+    if (OPEN) {
+      var id = OPEN; OPEN = null; SEL = id; PICKED = "";
+      API.chat(id).then(function (d) { CHAT = d.error ? null : d; if (CHAT) ACC = CHAT.account; draw(); });
+      return;
+    }
     if (SEL) {
       API.chat(SEL).then(function (d) { CHAT = d.error ? null : d; draw(); });
     } else draw();
@@ -319,11 +336,11 @@ function boot() {
   poll();
   // Every second for a bot chat (it moves while you watch), every 4 s otherwise.
   var tick = 0;
-  setInterval(function () { tick++; if (SRC === "bots" || tick % (POLL_MS / 1000) === 0) poll(); }, 1000);
+  setInterval(function () { tick++; if (botty() || tick % (POLL_MS / 1000) === 0) poll(); }, 1000);
 }
 
 // The panel started or deleted a bot chat: show it (mockfloww.pyw calls these).
-window.openChat = function (id) { SIG = ""; PICKED = ""; openFan(id); poll(); };
+window.openChat = function (id) { OPEN = id; SIG = ""; poll(); };
 window.closeChat = function () { SEL = null; CHAT = null; PICKED = ""; SIG = ""; poll(); };
 
 window.addEventListener("pywebviewready", boot);

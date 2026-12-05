@@ -44,6 +44,7 @@ import mmapaths as UD  # noqa: E402
 import ai  # noqa: E402  (bots/ai.py; imports client, suggest, nextmove)
 
 SOURCE = "synthetic"
+FORK = "fork"                          # step 6: a real chat up to a message, then the bots
 ACCOUNT = "Bot vs bot"                 # the one "account" these are listed under
 MAX_RUN = 40                           # the approved design: "Run = until Stop or 40 messages"
 FAN_NAMES = ["Steven Martin", "Adrian Crawley", "Jason Holmes", "Daniel Price",
@@ -115,27 +116,36 @@ class Synthetic:
         self.version += 1
 
     # ---- list and chat (the page) ---------------------------------------------
-    def fans(self) -> list[dict]:
+    def fans(self, source: str = SOURCE) -> list[dict]:
+        """Bot chats (source "synthetic"), or forks ("fork": listed under the real
+        chat's account, named after its fan and the message it forked at)."""
         db = self._db()
         try:
             stats = {r["conv_id"]: r for r in db.execute(
                 "SELECT conv_id, count(*) AS n, sum(who='fan') AS fan_n, sum(price IS NOT NULL) AS ppv,"
                 " sum(paid = 1) AS paid, sum(origin != 'real') AS ai FROM messages m"
                 " JOIN conversations c ON c.id = m.conv_id WHERE c.source = ? AND m.orphan = 0"
-                " GROUP BY conv_id", (SOURCE,))}
+                " GROUP BY conv_id", (source,))}
             graded = {r[0] for r in db.execute(
                 "SELECT DISTINCT m.conv_id FROM feedback f JOIN messages m ON m.id = f.message_id")}
             out = []
-            for c in db.execute("SELECT * FROM conversations WHERE source = ? ORDER BY last_seen DESC", (SOURCE,)):
+            for c in db.execute("SELECT c.*, a.name AS account FROM conversations c"
+                                " LEFT JOIN accounts a ON a.id = c.account_id WHERE c.source = ?"
+                                " ORDER BY c.last_seen DESC", (source,)):
                 bots = json.loads(c["bots"] or "{}")
                 last = db.execute("SELECT who, text FROM messages WHERE conv_id = ? AND orphan = 0"
                                   " ORDER BY seq DESC LIMIT 1", (c["id"],)).fetchone()
                 s = stats.get(c["id"])
                 f = bots.get("fan") or {}
                 name = c["fan_name"] or "?"
-                tag = "you" if f.get("who") == "you" else f.get("persona", "")
+                if source == FORK:
+                    label = f"{name} · fork at #{self._fork_n(db, c['id'])}" + ("" if c["keep"] else " · not kept yet")
+                    account = c["account"] or ACCOUNT
+                else:
+                    tag = "you" if f.get("who") == "you" else f.get("persona", "")
+                    label, account = (f"{name} · {tag}" if tag else name), ACCOUNT
                 out.append({
-                    "id": c["id"], "kind": "bots", "account": ACCOUNT, "fan": f"{name} · {tag}" if tag else name,
+                    "id": c["id"], "kind": source, "account": account, "fan": label,
                     "names": [name], "handle": "", "tags": [], "messages": s["n"] if s else 0,
                     "fan_msgs": s["fan_n"] if s else 0, "timed": s["n"] if s else 0, "islands": 0,
                     "island_msgs": 0, "ppv": s["ppv"] if s else 0, "paid": s["paid"] if s else 0,
@@ -148,17 +158,28 @@ class Synthetic:
         finally:
             db.close()
 
+    @staticmethod
+    def _fork_n(db, conv_id: int) -> int:
+        """How many messages a fork takes from the chat it forked (its fork point's #)."""
+        own = db.execute("SELECT count(*) FROM messages WHERE conv_id=? AND island=0 AND orphan=0",
+                         (conv_id,)).fetchone()[0]
+        return len(convo.messages_of(db, conv_id)) - own
+
     def chat(self, conv_id: int) -> dict:
         db = self._db()
         try:
-            c = db.execute("SELECT * FROM conversations WHERE id = ? AND source = ?", (int(conv_id), SOURCE)).fetchone()
+            c = db.execute("SELECT c.*, a.name AS account FROM conversations c LEFT JOIN accounts a"
+                           " ON a.id = c.account_id WHERE c.id = ? AND c.source IN (?, ?)",
+                           (int(conv_id), SOURCE, FORK)).fetchone()
             if not c:
                 return {"error": "no such bot chat"}
+            msgs = convo.messages_of(db, c["id"])
+            ids = [m["id"] for m in msgs]
             stars = {r[0]: r[1] for r in db.execute(
-                "SELECT f.message_id, f.stars FROM feedback f JOIN messages m ON m.id = f.message_id"
-                " WHERE m.conv_id = ? ORDER BY f.id", (c["id"],))}
+                "SELECT message_id, stars FROM feedback WHERE message_id IN (%s) ORDER BY id"
+                % ",".join("?" * len(ids)), ids)} if ids else {}
             turns = []
-            for m in convo.messages_of(db, c["id"]):
+            for m in msgs:
                 t = fandb.row_turn(m)
                 t.update(mid=m["id"], origin=m["origin"], model=m["model"])
                 if m["price"] is not None and m["paid"] is None:
@@ -171,10 +192,13 @@ class Synthetic:
             bots = json.loads(c["bots"] or "{}")
             meta = json.loads(c["meta"] or "{}")
             name = c["fan_name"] or "?"
-            return {"conv_id": c["id"], "source": SOURCE, "account": ACCOUNT, "fan": name, "names": [name],
-                    "first_seen": c["first_seen"], "last_seen": c["last_seen"], "reads": 0, "turns": turns,
-                    "islands": [], "bots": bots, "picks": picks(bots), "title": c["title"] or "",
-                    "handoff": meta.get("handoff", ""), "panel": {}, "panel_log": []}
+            fork = c["source"] == FORK
+            return {"conv_id": c["id"], "source": c["source"], "account": (c["account"] or ACCOUNT) if fork else ACCOUNT,
+                    "fan": name, "names": [name], "first_seen": c["first_seen"], "last_seen": c["last_seen"],
+                    "reads": 0, "turns": turns, "islands": [], "bots": bots, "picks": picks(bots),
+                    "title": c["title"] or "", "handoff": meta.get("handoff", ""), "panel": {}, "panel_log": [],
+                    "fork_of": c["fork_of"], "fork_n": self._fork_n(db, c["id"]) if fork else 0,
+                    "kept": bool(c["keep"])}
         finally:
             db.close()
 
@@ -195,12 +219,31 @@ class Synthetic:
         self._changed()
         return cid
 
+    def fork(self, conv_id: int, msg_id: int, fan: str, her: str, model: str = "") -> int:
+        """Mockfloww step 6: chat `conv_id` (any source, a fork too) up to and including
+        message `msg_id`, then the bots. Starts unkept: grade or pick anything in it and
+        it stays, otherwise sweep() deletes it when Mockfloww closes."""
+        db = self._db()
+        try:
+            with db:
+                key = db.execute("SELECT key FROM messages WHERE id=?", (int(msg_id),)).fetchone()
+                if not key:
+                    raise ValueError("no such message")
+                bots = _bots(fan, her, model)
+                src = db.execute("SELECT fan_name FROM conversations WHERE id=?", (int(conv_id),)).fetchone()
+                bots["fan"]["name"] = (src["fan_name"] if src else "") or bots["fan"]["name"]
+                fid = convo.fork(db, int(conv_id), key[0], bots=bots)
+        finally:
+            db.close()
+        self._changed()
+        return fid
+
     def set_bots(self, conv_id: int, fan: str, her: str, model: str) -> dict:
         db = self._db()
         try:
             with db:
-                c = db.execute("SELECT bots FROM conversations WHERE id = ? AND source = ?",
-                               (int(conv_id), SOURCE)).fetchone()
+                c = db.execute("SELECT bots FROM conversations WHERE id = ? AND source IN (?, ?)",
+                               (int(conv_id), SOURCE, FORK)).fetchone()
                 if not c:
                     return {}
                 b = _bots(fan, her, model, json.loads(c["bots"] or "{}"))
@@ -214,10 +257,93 @@ class Synthetic:
         db = self._db()
         try:
             with db:
-                db.execute("DELETE FROM conversations WHERE id = ? AND source = ?", (int(conv_id), SOURCE))
+                db.execute("DELETE FROM conversations WHERE id = ? AND source IN (?, ?)", (int(conv_id), SOURCE, FORK))
         finally:
             db.close()
         self._changed()
+
+    def edit(self, msg_id: int, text: str) -> dict:
+        """Your edit of a bot or fork message (origin becomes human_edited, the first
+        text is kept: export makes it a better/worse pair). Recorded chats stay as read."""
+        text = (text or "").strip()
+        if not text:
+            return {"ok": False, "error": "an edit cannot be empty"}
+        db = self._db()
+        try:
+            r = db.execute("SELECT c.source FROM messages m JOIN conversations c ON c.id = m.conv_id"
+                           " WHERE m.id=?", (int(msg_id),)).fetchone()
+            if not r:
+                return {"ok": False, "error": "no such message"}
+            if r["source"] not in (SOURCE, FORK):
+                return {"ok": False, "error": "recorded chats are read-only: fork it, or grade it with a rewrite"}
+            with db:
+                convo.edit_message(db, int(msg_id), text)
+        finally:
+            db.close()
+        self._changed()
+        return {"ok": True}
+
+    # ---- forks: the list, the pair, the sweep -----------------------------------
+    def forks_of(self, conv_id: int) -> list[dict]:
+        """The forks made from this chat (and, for a fork, from the chat it forked),
+        for the panel's "Forks of this chat"."""
+        db = self._db()
+        try:
+            base = db.execute("SELECT id, fork_of FROM conversations WHERE id=?", (int(conv_id),)).fetchone()
+            if not base:
+                return []
+            root = base["fork_of"] or base["id"]
+            out = []
+            for c in db.execute("SELECT * FROM conversations WHERE fork_of=? ORDER BY created_at", (root,)):
+                bots = json.loads(c["bots"] or "{}")
+                st = db.execute("SELECT max(f.stars) FROM feedback f JOIN messages m ON m.id = f.message_id"
+                                " WHERE m.conv_id=?", (c["id"],)).fetchone()[0]
+                pr = db.execute("SELECT chosen FROM pairs WHERE fork_id=?", (c["id"],)).fetchone()
+                out.append({"id": c["id"], "at": self._fork_n(db, c["id"]), "model": bots.get("model") or "default",
+                            "stars": st or 0, "chosen": pr["chosen"] if pr else None, "kept": bool(c["keep"]),
+                            "open": c["id"] == int(conv_id)})
+            return out
+        finally:
+            db.close()
+
+    def pair(self, conv_id: int) -> dict | None:
+        """At the fork point: what she really sent next vs what the AI sent."""
+        db = self._db()
+        try:
+            r = db.execute("SELECT id, real_text, ai_text, model, chosen FROM pairs WHERE fork_id=?",
+                           (int(conv_id),)).fetchone()
+            return dict(r) if r else None
+        finally:
+            db.close()
+
+    def choose(self, conv_id: int, which: str) -> dict:
+        db = self._db()
+        try:
+            r = db.execute("SELECT id FROM pairs WHERE fork_id=?", (int(conv_id),)).fetchone()
+            if not r:
+                return {"ok": False, "error": "no pair yet: the AI has not answered at the fork point"}
+            with db:
+                convo.choose(db, r["id"], which)
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
+        finally:
+            db.close()
+        self._changed()
+        return {"ok": True}
+
+    def sweep(self) -> int:
+        """Keep graded only (Silly 2026-12-04): every fork nothing was graded or picked
+        in goes. Its pair stays, with its own text, for training."""
+        db = self._db()
+        try:
+            with db:
+                n = convo.sweep_forks(db)
+        finally:
+            db.close()
+        if n:
+            self._changed()
+            self._log(f"swept {n} ungraded fork(s)")
+        return n
 
     # ---- the chat as the players read it ---------------------------------------
     def _match(self, db, conv_id: int) -> dict | None:
@@ -229,10 +355,11 @@ class Synthetic:
         msgs = []
         for m in convo.messages_of(db, conv_id):
             extra = json.loads(m["extra"] or "{}")
-            d = {"id": m["id"], "who": "fan" if m["who"] == "fan" else "her", "text": m["text"] or "", "kind": "text"}
+            d = {"id": m["id"], "who": "fan" if m["who"] == "fan" else "her", "text": m["text"] or "", "kind": "text",
+                 "own": m["conv_id"] == conv_id}       # False: the real part of a fork, never changed
             if m["price"] is not None:
                 d["kind"] = "ppv"
-                d["ppv"] = {"price": m["price"], "paid": m["paid"] == 1, "decided": m["paid"] is not None,
+                d["ppv"] = {"price": m["price"], "paid": m["paid"] == 1, "decided": m["paid"] is not None or m["conv_id"] != conv_id,
                             "content": extra.get("ppv_content", ""), "tier": extra.get("ppv_tier", 0)}
             msgs.append(d)
         f = bots.get("fan") or {}
@@ -312,7 +439,7 @@ class Synthetic:
                     return
                 if who == "fan" and msgs[0].get("bought") is not None:
                     open_ppv = next((m for m in reversed(match["messages"])
-                                     if m["kind"] == "ppv" and not m["ppv"]["decided"]), None)
+                                     if m["kind"] == "ppv" and not m["ppv"]["decided"] and m.get("own", True)), None)
                     if open_ppv:
                         db.execute("UPDATE messages SET paid=? WHERE id=?", (1 if msgs[0]["bought"] else 0, open_ppv["id"]))
                         if msgs[0]["bought"]:
@@ -331,6 +458,8 @@ class Synthetic:
                     convo.add_message(db, conv_id, "fan" if who == "fan" else "model", m["text"], origin="ai",
                                       model=m.get("model", ""), prompt=m.get("prompt", ""),
                                       extra=json.dumps(extra, ensure_ascii=False) if extra else None, **fields)
+                if who == "her":
+                    convo.make_pair(db, conv_id)     # a fork: her AI reply vs her real one (None otherwise)
         finally:
             db.close()
         self._changed()
@@ -343,7 +472,8 @@ class Synthetic:
         conv_id = int(conv_id)
         db = self._db()
         try:
-            c = db.execute("SELECT bots FROM conversations WHERE id=? AND source=?", (conv_id, SOURCE)).fetchone()
+            c = db.execute("SELECT bots FROM conversations WHERE id=? AND source IN (?, ?)",
+                           (conv_id, SOURCE, FORK)).fetchone()
             if not c:
                 return {"ok": False, "error": "no such bot chat"}
             bots = json.loads(c["bots"] or "{}")

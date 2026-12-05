@@ -101,6 +101,44 @@ def test_synthetic():
     ok("deleted", s.fans(), [])
 
 
+def test_forks():
+    """Step 6: a real chat up to a message, then the bots; the pair; keep graded only."""
+    stub_players()
+    import convo
+    s = SY.Synthetic(log=lambda m: None)
+    db = mmadb.connect()
+    with db:
+        real = convo.new_conversation(db, "fanfile", account="CIN", fan_name="Sam")
+        ids = [convo.add_message(db, real, w, t, origin="real", **x) for w, t, x in
+               [("fan", "hey", {}), ("model", "hi babe", {}), ("model", "unlock me", {"price": "30"}),
+                ("fan", "what u doing", {}), ("model", "thinking of u", {}), ("model", "and u?", {}),
+                ("fan", "same", {})]]
+    db.close()
+    f = s.fork(real, ids[3], "regular", "co:basic", "stub")           # at his "what u doing"
+    d = s.chat(f)
+    ok("fork shows the real part", ([t["text"] for t in d["turns"]], d["fork_n"], d["source"]),
+       (["hey", "hi babe", "unlock me", "what u doing"], 4, "fork"))
+    ok("fork named after the real fan, under its account", (d["fan"], d["account"]), ("Sam", "CIN"))
+    ok("her turn", s.turn_of(f), {"who": "her", "bot": True})
+    s.step(f)                                                         # her AI burst
+    pr = s.pair(f)
+    ok("pair: her real burst vs the AI's", (pr["real_text"], pr["ai_text"].count("\n")), ("thinking of u\nand u?", 1))
+    s.step(f)                                                         # the fan bot
+    db = mmadb.connect()
+    paid = db.execute("SELECT paid FROM messages WHERE id=?", (ids[2],)).fetchone()[0]
+    db.close()
+    ok("a fork never decides the real chat's PPV", paid, None)
+    ok("listed under forks", [x["id"] for x in s.fans("fork")], [f])
+    g = s.fork(real, ids[0], "regular", "agent", "stub")              # a second fork, never graded
+    ok("forks of this chat", [(x["id"], x["at"]) for x in s.forks_of(real)], [(f, 4), (g, 1)])
+    ok("edit a real message refused", s.edit(ids[1], "x")["ok"], False)
+    mine = s.chat(f)["turns"][-1]["mid"]
+    ok("edit a fork message", s.edit(mine, "better line")["ok"], True)
+    ok("choose real", s.choose(f, "real"), {"ok": True})
+    ok("sweep: the ungraded fork goes, the picked one stays", (s.sweep(), [x["id"] for x in s.forks_of(real)]), (1, [f]))
+    ok("the real chat is untouched", len(s.chat(f)["turns"]) > 4, True)
+
+
 def test_migrate():
     old = Path(os.environ.get("MMA_TESTFLOW_DIR", r"D:\Software\Dev\Chatting\MMA\userdata\data\testflow"))
     if not (old / "state.json").exists():
@@ -121,6 +159,7 @@ def test_migrate():
 
 if __name__ == "__main__":
     test_synthetic()
+    test_forks()
     test_migrate()
     print("all passed" if not FAILS else f"{len(FAILS)} FAILED")
     sys.exit(1 if FAILS else 0)

@@ -43,6 +43,14 @@ textarea{resize:vertical;height:46px}
 .foot{padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .hidden{display:none!important}
 .legend{color:var(--mute);font-size:12px;margin-top:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair div{background:#101011;border:1px solid var(--line);border-radius:5px;padding:6px 7px;white-space:pre-wrap;max-height:120px;overflow:auto}
+.pair div.win2{border-color:var(--gold)}
+.pair small{display:block;color:var(--mute);font-size:11px;margin-bottom:3px}
+.forks li span:first-child{white-space:nowrap}.forks li span:last-child{text-align:right}
+.forks li.link{cursor:pointer}.forks li.link:hover span:first-child{color:var(--ink);text-decoration:underline}
+.forks li.open span:first-child{color:var(--pink)}
+.quote[contenteditable=true]{border-color:var(--pink);outline:none}
 </style>
 </head>
 <body>
@@ -53,7 +61,7 @@ textarea{resize:vertical;height:46px}
   <div class="seg" id="src">
     <button data-s="real" aria-pressed="true">Real chat</button>
     <button data-s="bots" aria-pressed="false">Bot vs bot</button>
-    <button data-s="fork" aria-pressed="false" disabled title="Forks come in step 6">Fork</button>
+    <button data-s="fork" aria-pressed="false">Fork</button>
   </div>
   <p class="mute" id="srcnote">Your recorded chats, read-only. Pick a fan on the left; click any message to grade it.</p>
 </div>
@@ -77,12 +85,25 @@ textarea{resize:vertical;height:46px}
     <button class="btn" id="step" disabled>Step ▸ 1 message</button>
     <button class="btn p" id="run" disabled>Run ▸▸</button>
     <button class="btn" id="stop" disabled>Stop</button>
-    <button class="btn" id="forkhere" disabled title="Forks come in step 6">Fork here</button>
+    <button class="btn" id="forkhere" disabled title="Click a message in the chat, then this: the AI takes over from there">Fork here</button>
   </div>
   <p class="mute" id="runnote">Real chats don't run; Step and Run light up for Bot vs bot and Fork.</p>
 </div>
 
 <div class="grow">
+  <div class="sec hidden" id="pairsec">
+    <h3>At the fork point</h3>
+    <p class="mute" style="margin:0 0 6px">Which reply is better? Your pick is training data.</p>
+    <div id="pairnone" class="mute">The AI has not answered at the fork point yet. (A pair forms when you fork at one of HIS messages.)</div>
+    <div id="pairbox" class="hidden">
+      <div class="pair" id="pair">
+        <div data-c="real"><small>What she really sent</small><span id="pairreal"></span></div>
+        <div data-c="ai"><small>What the AI sent</small><span id="pairai"></span></div>
+      </div>
+      <div class="btns" style="margin-top:6px"><button class="btn" data-pick="real">Real is better</button><button class="btn" data-pick="ai">AI is better</button></div>
+    </div>
+  </div>
+
   <div class="sec">
     <h3>Selected message</h3>
     <div id="selnone" class="mute">Click a message in the chat.</div>
@@ -95,7 +116,7 @@ textarea{resize:vertical;height:46px}
       <div class="legend" id="starword">Pick stars: 1 harmful or bot · 2 wrong move · 3 sendable after edits · 4 good · 5 perfect</div>
       <input type="text" id="note" placeholder="Note (why)" style="margin:6px 0">
       <textarea id="rewrite" placeholder="What it should have said (optional)"></textarea>
-      <div class="btns" style="margin-top:6px"><button class="btn p" id="save">Save grade</button></div>
+      <div class="btns" style="margin-top:6px"><button class="btn p" id="save">Save grade</button><button class="btn" id="edit" title="Change what this message says (bot chats and forks; your edit is training data)">Edit message</button></div>
     </div>
   </div>
 

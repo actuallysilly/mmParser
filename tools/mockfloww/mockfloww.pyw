@@ -7,8 +7,8 @@ Trainer is dropped. Three layers, kept apart:
     UI        ui/index.html + ui/view.js: the Infloww clone (tools/inflowwclone),
               drawing whatever model it is given. It never knows where data comes from.
     sources   sources/real.py (recorded chats, out of mma.db) and sources/synthetic.py
-              (bot vs bot, step 5: replaced TestFlow + the Arena); forked comes next.
-              Every source gives the same shape.
+              (bot vs bot, step 5: replaced TestFlow + the Arena; forks, step 6: a
+              real chat up to a message, then the bots). Every source gives the same shape.
     control   ui/panel.html: a second window docked against Mockfloww's right edge
               (approved mockup, docs/reports/2026-12-04-mockfloww-mockup.html):
               source, bots, step/run, grading, forks. Close it and Mockfloww is still
@@ -87,7 +87,7 @@ class Api:
         self._src = ("video" if ONCE is not None or "--video" in sys.argv
                      else "bots" if "--bots" in sys.argv
                      else "shift" if "--shift" in sys.argv else "fans")
-        self._last_real = self._src if self._src != "bots" else "fans"
+        self._last_real = self._src if self._src not in ("bots", "fork") else "fans"
         self._main = None
         self._panel = None
         self._sel = None
@@ -101,30 +101,46 @@ class Api:
             return self._src
         if which == "real":
             which = self._last_real
-        if which in ("fans", "shift", "video", "bots"):
+        if which in ("fans", "shift", "video", "bots", "fork"):
             self._src = which
-            if which != "bots":
+            if which not in ("bots", "fork"):
                 self._last_real = which
             self._push("onSource", self._src)
         return self._src
 
+    def _botsrc(self) -> bool:
+        return self._src in ("bots", "fork")
+
     def fans(self) -> dict:
-        bots = self._src == "bots"
+        bots = self._botsrc()
         v = self._real.version + self._bots.version
-        return {"fans": self._bots.fans() if bots else self._real.fans(self._src), "raw_reads": v,
+        rows = (self._bots.fans("fork" if self._src == "fork" else "synthetic") if bots
+                else self._real.fans(self._src))
+        return {"fans": rows, "raw_reads": v,
                 "pending": 0, "source": self._src, "version": v, "temp": ONCE is not None,
                 "run": dict(self._bots.run_state) if bots else None}
 
     def chat(self, conv_id) -> dict:
         try:
-            d = (self._bots if self._src == "bots" else self._real).chat(int(conv_id))
+            d = (self._bots if self._botsrc() else self._real).chat(int(conv_id))
         except (ValueError, TypeError) as e:
             return {"error": str(e)}
         if self._conv != d.get("conv_id"):
             self._conv = d.get("conv_id")
-            self._push("onChat", {"conv_id": self._conv, "fan": d.get("fan", ""), "forks": [],
-                                  "picks": d.get("picks"), "handoff": d.get("handoff", "")})
+            self._push_chat(d)
         return d
+
+    def chat_info(self, d: dict | None = None) -> dict | None:
+        """The panel's view of the open chat: its bots, its forks, its pair."""
+        if not self._conv:
+            return None
+        d = d or {}
+        return {"conv_id": self._conv, "fan": d.get("fan", ""), "source": self._src,
+                "forks": self._bots.forks_of(self._conv), "pair": self._bots.pair(self._conv),
+                "picks": d.get("picks"), "handoff": d.get("handoff", "")}
+
+    def _push_chat(self, d: dict | None = None) -> None:
+        self._push("onChat", self.chat_info(d))
 
     # ---- bot vs bot (sources/synthetic.py) --------------------------------------
     def bot_options(self) -> dict:
@@ -141,14 +157,14 @@ class Api:
         return {"ok": True, "conv_id": cid}
 
     def bot_set(self, fan: str, her: str, model: str = "") -> dict:
-        if self._src != "bots" or not self._conv:
-            return {"ok": False, "error": "open a bot chat first"}
+        if not self._botsrc() or not self._conv:
+            return {"ok": False, "error": "open a bot chat or a fork first"}
         self._bots.set_bots(self._conv, fan, her, model)
         return {"ok": True}
 
     def bot_step(self) -> dict:
-        if self._src != "bots" or not self._conv:
-            return {"ok": False, "error": "open a bot chat first"}
+        if not self._botsrc() or not self._conv:
+            return {"ok": False, "error": "open a bot chat or a fork first"}
         threading.Thread(target=self._step_bg, args=(self._conv,), daemon=True).start()
         return {"ok": True}
 
@@ -158,10 +174,11 @@ class Api:
             self._bots.run_state["status"] = why
             self._bots.version += 1
         self._push_run()
+        self._push_chat()                            # the pair appears after her first reply
 
     def bot_run(self) -> dict:
-        if self._src != "bots" or not self._conv:
-            return {"ok": False, "error": "open a bot chat first"}
+        if not self._botsrc() or not self._conv:
+            return {"ok": False, "error": "open a bot chat or a fork first"}
         r = self._bots.run(self._conv)
         self._push_run()
         return r
@@ -172,8 +189,8 @@ class Api:
         return {"ok": True}
 
     def bot_delete(self) -> dict:
-        if self._src != "bots" or not self._conv:
-            return {"ok": False, "error": "open a bot chat first"}
+        if not self._botsrc() or not self._conv:
+            return {"ok": False, "error": "open a bot chat or a fork first"}
         self._bots.delete(self._conv)
         self._conv = None
         self._push_main("closeChat", None)
@@ -181,10 +198,45 @@ class Api:
         return {"ok": True}
 
     def send(self, text: str) -> dict:
-        """The chat's input box (bot chats only; recorded chats are read-only)."""
-        if self._src != "bots" or not self._conv:
-            return {"ok": False, "error": "recorded chats are read-only"}
+        """The chat's input box (bot chats and forks; recorded chats are read-only)."""
+        if not self._botsrc() or not self._conv:
+            return {"ok": False, "error": "recorded chats are read-only: Fork here first"}
         return self._bots.send(self._conv, text)
+
+    # ---- forks (step 6) ------------------------------------------------------------
+    def fork_here(self, fan: str, her: str, model: str = "") -> dict:
+        """The open chat up to the message you clicked, then the bots (the panel's pickers)."""
+        if not self._conv or not self._sel:
+            return {"ok": False, "error": "click a message in the chat first"}
+        try:
+            fid = self._bots.fork(self._conv, self._sel["id"], fan, her, model)
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
+        log.info("fork", f"fork {fid} of conversation {self._conv} at message {self._sel['id']}")
+        self.open_fork(fid)
+        return {"ok": True, "conv_id": fid}
+
+    def open_fork(self, fid) -> dict:
+        self._src, self._conv, self._sel = "fork", None, None
+        self._push("onSource", self._src)
+        self._push("onSelect", None)
+        self._push_main("openChat", int(fid))
+        return {"ok": True}
+
+    def pair_choose(self, which: str) -> dict:
+        if self._src != "fork" or not self._conv:
+            return {"ok": False, "error": "open a fork first"}
+        r = self._bots.choose(self._conv, which)
+        if r.get("ok"):
+            log.info("pair", f"fork {self._conv}: {which} is better")
+            self._push_chat()
+        return r
+
+    def edit(self, mid, text: str) -> dict:
+        r = self._bots.edit(int(mid), text)
+        if r.get("ok"):
+            self.select(mid)
+        return r
 
     def run_state(self) -> dict:
         return dict(self._bots.run_state)
@@ -254,6 +306,8 @@ class Api:
         log.info("grade", f"message {mid}: {stars or '-'} stars{' + note' if note else ''}"
                           f"{' + rewrite' if rewrite else ''}")
         self._real.version += 1                      # the chat redraws with the stars
+        self._bots.version += 1
+        self._push_chat()                            # a graded fork now shows as kept
         return {"ok": True}
 
     def _push_main(self, fn: str, data) -> None:
@@ -344,6 +398,8 @@ def main() -> int:
         finally:
             db.close()
     bots = synthetic.Synthetic(log=lambda m: log.info("bots", m))
+    if ONCE is None:
+        bots.sweep()                                 # forks left ungraded by a crash
     api = Api(real, bots)
     base = serve_tools()
     win = webview.create_window(TITLE, base + "mockfloww/ui/index.html", js_api=api, width=1500, height=950,
@@ -361,6 +417,11 @@ def main() -> int:
         webview.start(_dock, (win, pan))
     finally:
         stop.set()
+        if ONCE is None:
+            try:
+                bots.sweep()                         # keep graded only: the rest go now
+            except Exception as e:
+                log.warn("sweep", f"{e.__class__.__name__}: {e}")
         drop_once()
         log.exit("stop", "Mockfloww closed")
     return 0

@@ -138,9 +138,14 @@ def keep(db, conv_id: int, yes: bool = True) -> None:
 
 # ---------------------------------------------------------------------- pairs --
 def make_pair(db, fork_id: int) -> int | None:
-    """The real reply vs the AI reply at a fork point. Her side only: the real reply is
-    her (who=model) first message after the fork point in the source; the AI reply is
-    the fork's first message from her. None until both exist."""
+    """The real reply vs the AI reply at a fork point: the SAME moment, answered twice.
+
+    Only when you forked at a FAN message and both answers are hers: the real one is
+    her burst right after the fork point in the source, the AI one is the fork's
+    opening burst, written by the AI (a reply you typed yourself is not the AI's).
+    A burst is every message she sent in a row, joined by newlines, since she and
+    the co-chatter both send in pieces. None until both exist (or never, when the
+    fork point was her message: then the two answers would follow different chats)."""
     f = db.execute("SELECT fork_of, fork_at FROM conversations WHERE id=?", (fork_id,)).fetchone()
     if not f or not f["fork_of"]:
         return None
@@ -149,19 +154,29 @@ def make_pair(db, fork_id: int) -> int | None:
         return have[0]
     src = messages_of(db, f["fork_of"])
     i = next((n for n, m in enumerate(src) if m["key"] == f["fork_at"]), None)
-    if i is None:
+    if i is None or src[i]["who"] != "fan":
         return None
-    real = next((m for m in src[i + 1:] if m["who"] == "model"), None)
-    ai = db.execute("SELECT * FROM messages WHERE conv_id=? AND who='model' AND orphan=0 ORDER BY seq LIMIT 1",
-                    (fork_id,)).fetchone()
-    if not real or not ai:
+
+    def burst(rows):
+        out = []
+        for m in rows:
+            if m["who"] != "model":
+                break
+            out.append(m)
+        return out
+    real = burst(src[i + 1:])
+    own = [dict(r) for r in db.execute("SELECT * FROM messages WHERE conv_id=? AND island=0 AND orphan=0"
+                                       " ORDER BY seq", (fork_id,))]
+    ai = burst(own)
+    if not real or not ai or any(m["origin"] != "ai" for m in ai):
         return None
     ctx = [{"who": m["who"], "text": m["text"] or ""} for m in src[:i + 1]]
     cur = db.execute(
         "INSERT INTO pairs(source_id, fork_id, fork_at, context, real_text, ai_text, real_msg_id, ai_msg_id,"
         " model, prompt, at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-        (f["fork_of"], fork_id, f["fork_at"], json.dumps(ctx, ensure_ascii=False), real["text"] or "",
-         ai["text"] or "", real["id"], ai["id"], ai["model"], ai["prompt"], time.time()))
+        (f["fork_of"], fork_id, f["fork_at"], json.dumps(ctx, ensure_ascii=False),
+         "\n".join(m["text"] or "" for m in real), "\n".join(m["text"] or "" for m in ai),
+         real[0]["id"], ai[0]["id"], ai[0]["model"], ai[0]["prompt"], time.time()))
     return cur.lastrowid
 
 
@@ -276,10 +291,20 @@ def _test() -> int:
         ok("graded fork survives", db.execute("SELECT count(*) FROM conversations WHERE id=?", (f,)).fetchone()[0], 1)
         f3 = fork(db, real, keys[2])
         add_message(db, f3, "model", "same old")
+        add_message(db, f3, "model", "wbu")
         p3 = make_pair(db, f3)
+        ok("pair takes her whole burst", db.execute("SELECT ai_text FROM pairs WHERE id=?", (p3,)).fetchone()[0],
+           "same old\nwbu")
+        f4 = fork(db, real, keys[1])                      # at HER message: no pair
+        add_message(db, f4, "fan", "lol")
+        add_message(db, f4, "model", "hehe")
+        ok("no pair when forked at her message", make_pair(db, f4), None)
+        f5 = fork(db, real, keys[2])                      # you typed her reply: not the AI's
+        add_message(db, f5, "model", "me typing", origin="real")
+        ok("no pair for your own reply", make_pair(db, f5), None)
         sweep_forks(db)
         ok("pair outlives its swept fork", tuple(db.execute(
-            "SELECT fork_id, ai_text FROM pairs WHERE id=?", (p3,)).fetchone()), (None, "same old"))
+            "SELECT fork_id, ai_text FROM pairs WHERE id=?", (p3,)).fetchone()), (None, "same old\nwbu"))
         choose(db, p, "real")
         edit_message(db, ids[1], "hii babe")
         ok("edit keeps the first text", tuple(db.execute(
