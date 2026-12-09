@@ -442,3 +442,9 @@ PpvNameToday()
     Sendt("and if it cannot", 1000)
     Sendt("ban kai", 1000)
 }
+
+; @added 2026-12-06 03:39
+:*:game_rules::
+{
+    snd("game rules: slowly edge to those pics and then send me a when you pass the stage")
+}
