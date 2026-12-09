@@ -78,9 +78,9 @@ These are ignored by git, so the branch cannot move them. Move them by hand when
 | From (live MMA) | To |
 |---|---|
 | `src\services\ocr\model\` and `model_*\` (the trained OCR) | `src\core\screen_reading\infloww_ocr_model\` |
-| `src\services\autoword\.venv\` | `ai\shift_helpers\autoword\.venv\` |
-| `src\services\automation\testdata\` and `debug\` | `tools\automation\` |
-| `src\services\llm\testdata\` | `tools\shift_alerts\testdata\` |
+| `src\services\autoword\.venv\` | `src\ai\shift_helpers\autoword\.venv\` |
+| `src\services\automation\testdata\` and `debug\` | `src\tools\automation\` |
+| `src\services\llm\testdata\` | `src\tools\shift_alerts\testdata\` |
 | `src\services\error_log.txt` | `src\core\system\error_log.txt` |
 
 - **Hotstring files:** `userdata\hotstrings\general.ahk` and `accounts\*.ahk` include the utils
