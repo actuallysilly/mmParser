@@ -1,6 +1,6 @@
 """
 Offline checks for the Screen Map's measuring, on saved captures. Reads only
-files in tools/ui-research; writes nothing (the map file is never touched).
+files in src/tools/ui-research; writes nothing (the map file is never touched).
 
     python src/core/screen_reading/screen_map/screenmap_test.py
 """

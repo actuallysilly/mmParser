@@ -13,7 +13,7 @@ userdata/internals/layout/infloww.json; AHK reads the same file through src/core
 Pixels only (memory: infloww-pixels-only): PrintWindow captures, never Infloww's
 internals, never focus.
 
-── What it measures, at scale 1 (tools/ui-research/Whole UI.png, 1920x1034) ──
+── What it measures, at scale 1 (src/tools/ui-research/Whole UI.png, 1920x1034) ──
     model tab strip     y 0..48    background #0D0D0D (13); the ACTIVE model tab
                                    is a #303030 (48) block, inactive tabs are bare
     fan-tab row         y 49..80   #303030 (48) bar ("Home", "Remy", "Nick"...)

@@ -101,7 +101,7 @@ def read_window(hwnd: int, title: str = "Infloww Messages") -> tuple[list[dict],
 
 
 def selftest() -> int:
-    """Saved captures in tools/ui-research: bubbles found, sides right, text read."""
+    """Saved captures in src/tools/ui-research: bubbles found, sides right, text read."""
     from PIL import Image
     ref = SM.MMA_ROOT / "src" / "tools" / "ui-research"
     fails = 0

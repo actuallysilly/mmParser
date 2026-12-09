@@ -37,7 +37,7 @@ userdata/config/*
 # The listener itself is NOT in here: it is runtime, so it lives in
 # src/tools/automation/ and is tracked. Only the screenshots and the one-off
 # detector prototypes stay out.
-tools/ui-research/
+src/tools/ui-research/
 
 # Screenshots automation.py drops while debugging a miss. Live UI, so same rule.
 # The code recreates the folder on demand.
