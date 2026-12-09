@@ -723,7 +723,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="mma.db")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--build", action="store_true", help="import the sales log and the fan files")
-    ap.add_argument("--log", default=str(UD.MMA_ROOT / "debuglogs" / "error_log.txt"))
+    ap.add_argument("--log", default=str(UD.MMA_ROOT / "userdata" / "debuglogs" / "error_log.txt"))
     ap.add_argument("--fandata", default=r"D:\FanData")
     ap.add_argument("--search", nargs="?", const="")
     ap.add_argument("--account")

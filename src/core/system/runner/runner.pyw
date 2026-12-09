@@ -92,7 +92,7 @@ from pathlib import Path                                            # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 MMA_ROOT = HERE.parents[3]                       # src\core\system\runner -> MMA
-LOG_DIR = MMA_ROOT / "debuglogs"
+LOG_DIR = MMA_ROOT / "userdata" / "debuglogs"
 TOOL_LOG_DIR = LOG_DIR / "runner"
 
 PIPE_NAME = r"\\.\pipe\MMA.runner"

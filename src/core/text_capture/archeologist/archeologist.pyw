@@ -59,7 +59,7 @@ import mmapaths as UD  # noqa: E402
 OUT_DIR = UD.DATA / "gathered"
 OUT_JSONL = OUT_DIR / "archeologist.jsonl"
 OUT_TXT = OUT_DIR / "archeologist.txt"
-LOG = ROOT / "debuglogs" / "archeologist.log"
+LOG = ROOT / "userdata" / "debuglogs" / "archeologist.log"
 STOP_EVENT = "Global\\MMA.archeologist.stop"
 MUTEX = "Global\\MMA.archeologist"
 
@@ -406,7 +406,7 @@ def find_next(rgb, cards_x, dump=False):
     if dump:
         try:
             from PIL import Image
-            out = ROOT / "debuglogs" / "archeologist_no_next.png"
+            out = ROOT / "userdata" / "debuglogs" / "archeologist_no_next.png"
             Image.fromarray(band.astype(np.uint8)).save(out)
             log(f"no Next in the pager band; OCR read {[l[4] for l in lines]!r} (saved {out.name})")
         except Exception as e:

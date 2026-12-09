@@ -85,8 +85,8 @@ OutputBaseFilename=MMA-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=..\..\assets\icon.ico
-UninstallDisplayIcon={app}\assets\icon.ico
+SetupIconFile=..\..\src\assets\icon.ico
+UninstallDisplayIcon={app}\src\assets\icon.ico
 ; Nothing is bundled, so this stays tiny.
 DiskSpanning=no
 
@@ -100,8 +100,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 ; Point the shortcut at the AutoHotkey interpreter with the script as an argument
 ; rather than at the .ahk itself — that works even when .ahk files are not
 ; associated, which is the usual state right after a fresh AutoHotkey install.
-Name: "{group}\MMA";              Filename: "{code:GetAhkExe}"; Parameters: """{app}\MMA.ahk"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\icon.ico"
-Name: "{autodesktop}\MMA";        Filename: "{code:GetAhkExe}"; Parameters: """{app}\MMA.ahk"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\icon.ico"; Tasks: desktopicon
+Name: "{group}\MMA";              Filename: "{code:GetAhkExe}"; Parameters: """{app}\MMA.ahk"""; WorkingDir: "{app}"; IconFilename: "{app}\src\assets\icon.ico"
+Name: "{autodesktop}\MMA";        Filename: "{code:GetAhkExe}"; Parameters: """{app}\MMA.ahk"""; WorkingDir: "{app}"; IconFilename: "{app}\src\assets\icon.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{code:GetAhkExe}"; Parameters: """{app}\MMA.ahk"""; WorkingDir: "{app}"; \
@@ -115,7 +115,7 @@ Filename: "{code:GetAhkExe}"; Parameters: """{app}\MMA.ahk"""; WorkingDir: "{app
 ; of it) on every uninstall.
 Type: filesandordirs; Name: "{app}\lib"
 Type: filesandordirs; Name: "{app}\automation"
-Type: filesandordirs; Name: "{app}\assets"
+Type: filesandordirs; Name: "{app}\src\assets"
 
 [Code]
 var

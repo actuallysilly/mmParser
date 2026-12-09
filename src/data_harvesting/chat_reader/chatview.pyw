@@ -75,7 +75,7 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[3] / "src" / "core" / "system"))
 import mmapaths as UD  # noqa: E402  every userdata path, named once
 
-DEBUGLOGS = CR.MMA_ROOT / "debuglogs"
+DEBUGLOGS = CR.MMA_ROOT / "userdata" / "debuglogs"
 # Written by suggest.py; same paths as its LAST / RATINGS (not imported from it,
 # so the viewer opens even when the LLM client cannot load).
 SUGG_LAST = UD.SUGGEST_LAST

@@ -28,7 +28,7 @@ import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 MMA_ROOT = Path(__file__).resolve().parents[4]
 MMA_USERDATA = UD.USERDATA
-MMA_DEBUGLOGS = MMA_ROOT / "debuglogs"
+MMA_DEBUGLOGS = MMA_ROOT / "userdata" / "debuglogs"
 INI = UD.AUTOWORD_INI
 
 # [Suggest] StopWords when the ini has none; the same list DEFAULT_INI writes.

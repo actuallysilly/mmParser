@@ -71,7 +71,7 @@ skipExact  := Map("userdata/mass_gui.cfg", 1, "userdata/config/settings.cfg", 1,
 ; messages, skipped the same way. The older spellings stay listed so an update from
 ; an older copy of the repo cannot recreate them over nothing.
 skipPfx    := ["content/", "userdata/hotstrings/", "userdata/general.ahk", "userdata/accounts/",
-               "userdata/detector_status", "debuglogs/", ".git"]
+               "userdata/detector_status", "userdata/debuglogs/", ".git"]
 binaryExts := Map("ico", 1, "exe", 1, "png", 1, "jpg", 1, "gif", 1)
 
 updatePaths := []

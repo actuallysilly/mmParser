@@ -110,7 +110,7 @@ import mmapaths as UD  # noqa: E402  every userdata path, named once
 # repo root.
 MMA_ROOT       = Path(__file__).resolve().parents[3]
 MMA_USERDATA   = UD.USERDATA
-MMA_DEBUGLOGS  = MMA_ROOT / "debuglogs"
+MMA_DEBUGLOGS  = MMA_ROOT / "userdata" / "debuglogs"
 MMA_DEBUGLOGS.mkdir(exist_ok=True)
 
 # The recorded text — the product — lands in userdata\ beside the activity CSVs,

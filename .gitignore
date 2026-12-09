@@ -51,7 +51,7 @@ installer/packaging/dist/
 # text: the next-follow-up probe writes back the whole conversation it OCR'd, so
 # this is fan messages on disk and must never reach a public remote. paths.ahk
 # recreates the folder on demand, so nothing here needs tracking.
-debuglogs/
+userdata/debuglogs/
 
 # A log that should never have existed, twice. automation.py resolved MMA_LOG one
 # folder short of the repo root, so instead of appending to the shared log it
@@ -90,3 +90,5 @@ docs/reports/2026-11-27-ocr-answers.md
 
 # Claude Code local permissions (personal)
 .claude/settings.local.json
+# the old place (before 2026-12-09): never commit logs, even if something still writes there
+/debuglogs/

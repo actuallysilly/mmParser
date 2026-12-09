@@ -47,7 +47,7 @@ import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-LOGS = ROOT / "debuglogs"
+LOGS = ROOT / "userdata" / "debuglogs"
 USERDATA = UD.USERDATA
 AHK = Path(r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe")
 sys.path.insert(0, str(ROOT / "src" / "core" / "screen_reading" / "window_capture"))

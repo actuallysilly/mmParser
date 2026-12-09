@@ -46,7 +46,7 @@ import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-LOGS = Path(os.environ["MMA_LOG_DIR"]) if os.environ.get("MMA_LOG_DIR") else ROOT / "debuglogs"   # tests: a temp folder
+LOGS = Path(os.environ["MMA_LOG_DIR"]) if os.environ.get("MMA_LOG_DIR") else ROOT / "userdata" / "debuglogs"   # tests: a temp folder
 ERROR_LOG = LOGS / "error_log.txt"
 MAX_BYTES = 2 * 1024 * 1024
 REPEAT_SUMMARY_S = 600

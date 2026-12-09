@@ -20,7 +20,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$log  = Join-Path $root "debuglogs\AHK_engine.log"
+$log  = Join-Path $root "userdata\debuglogs\AHK_engine.log"
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 
 if (-not $Files -or $Files.Count -eq 0) {

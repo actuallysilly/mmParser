@@ -60,7 +60,7 @@ MMA_At(new, old) {
 ; What MMA ships (tracked in git): what a new profile starts with.
 global MMA_DEFAULTS    := MMA_CONFIG "\defaults"
 global MMA_SC_DEFAULT  := MMA_DEFAULTS "\shortcuts.default.ini"
-global MMA_ASSETS    := MMA_ROOT "\assets"
+global MMA_ASSETS    := MMA_ROOT "\src\assets"
 ; Pictures that are only ever looked at — the corner girl and anything else you
 ; drop in. Kept apart from assets\ proper because the files THERE are load-bearing
 ; (icon.ico, copy_text.png is matched on screen), and a glob for "every image in
@@ -70,7 +70,7 @@ global MMA_DECOR     := MMA_ASSETS "\decoration"
 ; because these are THROWAWAY — you read one, you fix the thing, you delete it —
 ; and mixing them into userdata\ put them next to masses.json and hotkeys.ini,
 ; the two files you must never delete by mistake.
-global MMA_DEBUGLOGS := MMA_ROOT "\debuglogs"
+global MMA_DEBUGLOGS := MMA_ROOT "\userdata\debuglogs"
 
 ; ─── Files the user owns ──────────────────────────────────────────────────────
 ; All of these live in userdata\, which is gitignored except for the .default

@@ -363,7 +363,7 @@ def build_predictor(cfg: cfgmod.Config, force_train: bool = False) -> NgramPredi
     return pred
 
 
-SHADOW_LM_LOG = cfgmod.MMA_ROOT / "debuglogs" / "autoword_lm_shadow.log"
+SHADOW_LM_LOG = cfgmod.MMA_ROOT / "userdata" / "debuglogs" / "autoword_lm_shadow.log"
 
 
 def wrap_predictor(cfg: cfgmod.Config, pred: NgramPredictor):

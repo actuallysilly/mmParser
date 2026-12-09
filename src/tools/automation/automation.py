@@ -213,7 +213,7 @@ MMA_USERDATA = UD.USERDATA
 # mkdir here for the same reason paths.ahk does it: the log writer is wrapped so
 # it can never take the listener down with it, which also means a missing folder
 # would silently produce no log at all.
-MMA_DEBUGLOGS = MMA_ROOT / "debuglogs"
+MMA_DEBUGLOGS = MMA_ROOT / "userdata" / "debuglogs"
 MMA_DEBUGLOGS.mkdir(exist_ok=True)
 
 # Hotkeys live in MMA's one ini, same as every AHK key — never in this file.

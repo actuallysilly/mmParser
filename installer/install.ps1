@@ -87,7 +87,7 @@ function New-DesktopShortcut {
             $sc.TargetPath = $target
         }
         $sc.WorkingDirectory = $root
-        $icon = Join-Path $root 'assets\icon.ico'
+        $icon = Join-Path $root 'src\assets\icon.ico'
         if (Test-Path $icon) { $sc.IconLocation = $icon }
         $sc.Save()
         Ok "created: $(Join-Path $desktop 'MMA.lnk')"
