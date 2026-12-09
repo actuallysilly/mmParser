@@ -8,11 +8,11 @@
 ;      AutoHotkey64.exe parse_door_dump.ahk <cases.json> <out.json> <work dir>
 ;  The runner is stubbed as DOWN, so this never sends a word to a running MMA.
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/modes.ahk"
-#Include "../core/mass_library/store.ahk"
-#Include "../core/mass_library/parse_py.ahk"
-#Include "../core/hotkeys_and_sending/shared/vendor/json.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/modes.ahk"
+#Include "../src/core/mass_library/store.ahk"
+#Include "../src/core/mass_library/parse_py.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/vendor/json.ahk"
 
 OnError(DumpDie)
 DumpDie(e, mode) {

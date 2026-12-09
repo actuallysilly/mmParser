@@ -3,14 +3,14 @@ hsdata_test.py — overloads, pins and uses: Python must read what AHK reads, an
 its writes must read back.
 
 Reads your real hotstring_overloads.ini and hotstring_usage.ini through AHK
-(tests/hsdata_dump.ahk) and through core/hotkeys_and_sending/hotstrings/hsdata.py and compares.
+(tests/hsdata_dump.ahk) and through src/core/hotkeys_and_sending/hotstrings/hsdata.py and compares.
 Every write is done on temp copies. Exit 1 on any failure.
 """
 from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/hotkeys_and_sending/hotstrings",):
+for _mma_d in ("src/core/hotkeys_and_sending/hotstrings",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -24,8 +24,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "core" / "system"))
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import hsdata as D  # noqa: E402
 
 AHK = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"

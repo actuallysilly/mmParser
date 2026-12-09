@@ -2,7 +2,7 @@
 
 Written by Silly (2026-10-13). This is the spec for every AI chatting feature in
 MMA. The prompt the model actually receives is built from it:
-[`ai/engine/prompts/sexting.md`](../../src/services/llm/prompts/sexting.md).
+[`src/ai/engine/prompts/sexting.md`](../../src/services/llm/prompts/sexting.md).
 Change the rules here first, then carry them into the prompt.
 
 ## The job

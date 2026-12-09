@@ -21,11 +21,11 @@
 
 #Warn All, StdOut
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/mass_library/store.ahk"
-#Include "../core/mass_library/parser.ahk"
-#Include "../core/ui/theme.ahk"
-#Include "../core/mass_library/archive.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/mass_library/store.ahk"
+#Include "../src/core/mass_library/parser.ahk"
+#Include "../src/core/ui/theme.ahk"
+#Include "../src/core/mass_library/archive.ahk"
 
 Out(s) {
     try FileAppend(s "`n", "*")
@@ -94,7 +94,7 @@ ModelLabel(n) {
     return n " — Model " n
 }
 
-#Include "../core/ui/alt_fu_window.ahk"
+#Include "../src/core/ui/alt_fu_window.ahk"
 
 ; ══ 1. the writer ══════════════════════════════════════════════════════════════
 Out("── writer ──")

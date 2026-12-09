@@ -22,11 +22,11 @@
 ; The cfg must be pointed at scratch BEFORE click_wall.ahk loads, because its
 ; seeding block runs at load and would otherwise write [ClickWall] into the real
 ; settings.cfg — which is exactly the kind of test that breaks the app it tests.
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
 global MMA_CFG := A_Temp "\mma_clickwall_test_" A_TickCount ".cfg"
 ; Screen Map's status file too: the live one would decide which rectangle wins.
 global MMA_DETECTOR := A_Temp "\mma_clickwall_test_det_" A_TickCount ".ini"
-#Include "../core/hotkeys_and_sending/follow_ups/click_wall.ahk"
+#Include "../src/core/hotkeys_and_sending/follow_ups/click_wall.ahk"
 
 pass := 0, fail := 0
 Out(s) => FileAppend(s "`n", "*")

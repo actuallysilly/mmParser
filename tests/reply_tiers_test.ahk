@@ -23,7 +23,7 @@
 ;  Prints to stdout. Exit 0 = all passed.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../tools/reply_box/reply_tiers.ahk"
+#Include "../src/tools/reply_box/reply_tiers.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError((e, m) => (Out("ERROR: " e.Message " @ " e.File ":" e.Line), ExitApp(1)))

@@ -8,7 +8,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("data_harvesting/fan_records", "data_harvesting/database", "ai/chat_lab/mockfloww/sources",):
+for _mma_d in ("src/data_harvesting/fan_records", "src/data_harvesting/database", "src/ai/chat_lab/mockfloww/sources",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[2] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -24,7 +24,7 @@ from pathlib import Path
 TMP = Path(tempfile.mkdtemp(prefix="mf-synth-"))
 os.environ["MMA_DB"] = str(TMP / "t.db")
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "ai" / "chat_lab" / "mockfloww" / "sources"))
+sys.path.insert(0, str(ROOT / "src" / "ai" / "chat_lab" / "mockfloww" / "sources"))
 
 import synthetic as SY  # noqa: E402
 import mmadb  # noqa: E402

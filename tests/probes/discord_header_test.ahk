@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
-#Include "../../core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../../src/core/hotkeys_and_sending/shared/paths.ahk"
 #SingleInstance Force
-#Include "../../core/hotkeys_and_sending/shared/vendor/OCR.ahk"
+#Include "../../src/core/hotkeys_and_sending/shared/vendor/OCR.ahk"
 
 ; ============================================================================
 ;  discord_header_test.ahk — tune the Discord header band.

@@ -8,9 +8,9 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 
 #Warn VarUnset, StdOut
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/shortcuts.ahk"
-#Include "../tools/sequence_recorder/scripts.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/shortcuts.ahk"
+#Include "../src/tools/sequence_recorder/scripts.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError(Err)

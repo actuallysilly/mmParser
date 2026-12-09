@@ -1,6 +1,6 @@
 """
 massparse_test.py — the mass parser: Python must fill exactly the fields AHK fills
-(core/mass_library/parser.ahk, run the way the Parse button runs it) for every paste.
+(src/core/mass_library/parser.ahk, run the way the Parse button runs it) for every paste.
 
 The pastes: every mass in your archive (mass_archive.txt, read only; a copy goes
 to a temp folder) plus made-up ones covering each rule of the format — keyword,
@@ -15,7 +15,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/mass_library", "core/system",):
+for _mma_d in ("src/core/mass_library", "src/core/system",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -29,7 +29,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import mmapaths as UD    # noqa: E402
 import massparse as P    # noqa: E402
 

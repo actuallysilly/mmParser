@@ -5,7 +5,7 @@
 global MMA_PROFILES := A_Temp "\mma_snap_test\profiles"
 global MMA_CONFIG   := A_Temp "\mma_snap_test\config"
 global MMA_PROFILE  := "Silly"
-#Include "../core/system/profiles.ahk"
+#Include "../src/core/system/profiles.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError((e, *) => (Out("ERROR: " e.Message " @ " e.Line), ExitApp(1)))

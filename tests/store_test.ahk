@@ -10,7 +10,7 @@
 ;  switching tabs would quietly wipe the other two.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../core/mass_library/store.ahk"
+#Include "../src/core/mass_library/store.ahk"
 
 pass := 0, fail := 0
 Out(s) => FileAppend(s "`n", "*")

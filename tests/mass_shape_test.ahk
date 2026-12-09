@@ -28,7 +28,7 @@
 
 #Warn VarUnset, StdOut
 
-#Include "../core/mass_library/shape.ahk"
+#Include "../src/core/mass_library/shape.ahk"
 
 Out(s) {
     try FileAppend(s "`n", "*")

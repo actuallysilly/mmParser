@@ -29,10 +29,10 @@
 
 # pip resolves these paths relative to THIS file, so the aggregate works from any
 # working directory.
--r tools/automation/requirements.txt
+-r src/tools/automation/requirements.txt
 -r src/services/pinger/requirements.txt
--r data_harvesting/typed_messages/requirements.txt
--r ai/shift_helpers/autoword/requirements.txt
+-r src/data_harvesting/typed_messages/requirements.txt
+-r src/ai/shift_helpers/autoword/requirements.txt
 
 # src/services/llm/ is deliberately absent. It reaches Ollama over HTTP with
 # urllib from the standard library, Ollama itself is not a pip package, and the

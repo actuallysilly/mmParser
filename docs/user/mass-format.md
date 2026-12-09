@@ -3,7 +3,7 @@
 The full user guide is **[docs/guide.html](guide.html)** — open it from the main window's
 **How to Use** button. This file is the format alone, for reading in an editor.
 
-Everything here is what `core/mass_library/parser.ahk` actually does.
+Everything here is what `src/core/mass_library/parser.ahk` actually does.
 
 ---
 

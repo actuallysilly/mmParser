@@ -2,16 +2,16 @@
 #Warn All, StdOut
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  masslib_dump.ahk — the mass library as AHK sees it, for tests/masslib_test.py
-;  to compare with core/mass_library/masslib.py.
+;  to compare with src/core/mass_library/masslib.py.
 ;      AutoHotkey64.exe masslib_dump.ahk <cfg> <masses.json> <chat_sim.json> <out.json> <saved.json>
 ;  Every path is a temp copy. <saved.json> is what MASS_Save writes for <masses.json>.
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/modes.ahk"
-#Include "../core/mass_library/store.ahk"
-#Include "../core/mass_library/shape.ahk"
-#Include "../core/ui/sim_notes.ahk"
-#Include "../core/hotkeys_and_sending/shared/vendor/json.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/modes.ahk"
+#Include "../src/core/mass_library/store.ahk"
+#Include "../src/core/mass_library/shape.ahk"
+#Include "../src/core/ui/sim_notes.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/vendor/json.ahk"
 
 OnError(DumpDie)
 DumpDie(e, mode) {

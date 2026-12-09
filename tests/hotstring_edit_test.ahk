@@ -29,8 +29,8 @@
 
 #Warn VarUnset, StdOut
 
-#Include "../core/hotkeys_and_sending/hotstrings/index.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/usage.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/index.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/usage.ahk"
 
 Out(s) {
     try FileAppend(s "`n", "*")

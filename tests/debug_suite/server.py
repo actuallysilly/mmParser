@@ -10,7 +10,7 @@ debugsuite/server.py — the data behind the Debug Suite window (127.0.0.1 only)
                                every log merged by time, filtered, + a 48-bar strip
     GET  /api/shot?hwnd=       a capture of that Infloww window with Screen Map's
                                regions drawn on it (JPEG)
-    GET  /api/usage?days=      core/system/usage_report.py's output
+    GET  /api/usage?days=      src/core/system/usage_report.py's output
     POST /api/launch {tool}    start a runner tool (chatview, ghost, ...)
     POST /api/test {id}        run one self-test, return its output and verdict
 
@@ -21,7 +21,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/system", "core/screen_reading/window_capture",):
+for _mma_d in ("src/core/system", "src/core/screen_reading/window_capture",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[2] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -42,7 +42,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import sys as _sys
 from pathlib import Path as _Path
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "core" / "system"))
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "src" / "core" / "system"))
 import mmapaths as UD  # noqa: E402  every userdata path, named once
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,8 +50,8 @@ HERE = Path(__file__).resolve().parent
 LOGS = ROOT / "debuglogs"
 USERDATA = UD.USERDATA
 AHK = Path(r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe")
-sys.path.insert(0, str(ROOT / "core" / "screen_reading" / "window_capture"))
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "screen_reading" / "window_capture"))
+sys.path.insert(0, str(ROOT / "src" / "tools"))
 
 import psutil                                      # noqa: E402
 
@@ -196,7 +196,7 @@ def restarts() -> list[dict]:
 
 
 def status() -> dict:
-    sys.path.insert(0, str(ROOT / "core" / "system"))
+    sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
     import mmaprofile
     return {"time": datetime.now().strftime("%H:%M:%S"), "processes": processes(),
             "profile": mmaprofile.active(), "profiles": mmaprofile.profiles(),
@@ -399,8 +399,8 @@ TESTS = {
                                                       str(ROOT / "tests/branch_parse_test.ahk")]),
     "services": ("Service registry (145 checks)", [str(AHK), "/ErrorStdOut",
                                                    str(ROOT / "tests/services_test.ahk")]),
-    "screenmap": ("Screen Map (layout, model, tabs)", [PY, str(ROOT / "core/screen_reading/screen_map/screenmap_test.py")]),
-    "scrollcap": ("__lore stitching + simulator (~20 s)", [PY, str(ROOT / "data_harvesting/chat_reader/scrollcap.py")]),
+    "screenmap": ("Screen Map (layout, model, tabs)", [PY, str(ROOT / "src/core/screen_reading/screen_map/screenmap_test.py")]),
+    "scrollcap": ("__lore stitching + simulator (~20 s)", [PY, str(ROOT / "src/data_harvesting/chat_reader/scrollcap.py")]),
 }
 PASS_RX = re.compile(r"ALL OK|ALL PASSED|\b0 failed\b|^ok\s+\d+ checks", re.I | re.M)
 
@@ -422,7 +422,7 @@ def run_test(tid: str) -> dict:
 
 
 def usage(days: int) -> str:
-    r = subprocess.run([PY, str(ROOT / "core/system/usage_report.py"), "--days", str(days)],
+    r = subprocess.run([PY, str(ROOT / "src/core/system/usage_report.py"), "--days", str(days)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=60, creationflags=0x08000000)
     return (r.stdout or "") + (r.stderr or "")
@@ -437,7 +437,7 @@ def launch(tool: str) -> dict:
     if tool not in TOOLS:
         return {"error": "unknown tool"}
     pyw = PY.replace("python.exe", "pythonw.exe")
-    subprocess.Popen([pyw, str(ROOT / "core/system/runner/runner.pyw"), "--start", tool],
+    subprocess.Popen([pyw, str(ROOT / "src/core/system/runner/runner.pyw"), "--start", tool],
                      cwd=str(ROOT), creationflags=0x08000000)
     return {"ok": True, "started": TOOLS[tool]}
 

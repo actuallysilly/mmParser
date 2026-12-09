@@ -12,8 +12,8 @@
 ;  Prints to stdout. Exit 0 = all passed.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../core/hotkeys_and_sending/follow_ups/active_model.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/modes.ahk"
+#Include "../src/core/hotkeys_and_sending/follow_ups/active_model.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/modes.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError(Err)

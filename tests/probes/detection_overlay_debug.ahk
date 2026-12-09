@@ -85,7 +85,7 @@
 ;  dialogs for as long as the overlay was up.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../../core/hotkeys_and_sending/follow_ups/runtime.ahk"
+#Include "../../src/core/hotkeys_and_sending/follow_ups/runtime.ahk"
 
 ; Everything the includes above registered — __mm, the numbered mass triggers,
 ; the whole hotstring library — off, in this process, before the first line of

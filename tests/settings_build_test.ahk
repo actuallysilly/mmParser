@@ -30,15 +30,15 @@
 if (A_Args.Length > 2)
     EnvSet("MMA_THEME", A_Args[3])
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
-#Include "../core/hotkeys_and_sending/follow_ups/active_model.ahk"
-#Include "../core/mass_library/archive.ahk"
-#Include "../core/system/processes.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/hotkeys_and_sending/follow_ups/active_model.ahk"
+#Include "../src/core/mass_library/archive.ahk"
+#Include "../src/core/system/processes.ahk"
 ; The GUI tab's "Corner picture" section lists what is in assets\ and its Save
 ; applies the choice live. Included for real rather than stubbed: CREDIT_AssetList
 ; runs while the window BUILDS, which is the thing under test.
-#Include "../core/ui/credit.ahk"
+#Include "../src/core/ui/credit.ahk"
 
 ; `try`, because "*" is stdout and there ISN'T one when this is launched without a
 ; redirect — FileAppend then throws "the handle is invalid", which kills the run at
@@ -143,8 +143,8 @@ CORE_AutowordModelCheck() {
 ; The owner window OpenSettings hangs itself off. Never shown.
 global g := Gui("+Resize", "stub main")
 
-#Include "../core/ui/settings_window.ahk"
-#Include "../core/ui/tools_settings.ahk"
+#Include "../src/core/ui/settings_window.ahk"
+#Include "../src/core/ui/tools_settings.ahk"
 
 ; ── build it ──────────────────────────────────────────────────────────────────
 OpenSettings()

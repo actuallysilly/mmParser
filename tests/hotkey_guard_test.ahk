@@ -11,10 +11,10 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 #Warn VarUnset, StdOut
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
-#Include "../core/ui/hotkeys_panel.ahk"
-#Include "../core/ui/help_panel.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/ui/hotkeys_panel.ahk"
+#Include "../src/core/ui/help_panel.ahk"
 
 Out(s) {
     try FileAppend(s "`n", "*")

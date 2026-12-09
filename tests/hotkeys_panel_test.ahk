@@ -28,9 +28,9 @@
 ; first line runs, and from the outside is indistinguishable from a hang.
 #Warn VarUnset, StdOut
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
-#Include "../core/ui/hotkeys_panel.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/ui/hotkeys_panel.ahk"
 
 ; `try`, because "*" is stdout and there ISN'T one when this is double-clicked.
 Out(s) {

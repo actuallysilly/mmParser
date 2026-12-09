@@ -5,7 +5,7 @@ Replays your REAL chats (D:\\FanData fan files) through the key's real decision
 code. For every follow-up you actually sent from a known mass (masses.json + the
 mass archive), it takes the messages of yours that were on screen just before
 (the last --visible model bubbles: the Screen Map hands the key only YOUR
-bubbles), asks the AHK functions in core/hotkeys_and_sending/follow_ups/next_fu.ahk what they would send,
+bubbles), asks the AHK functions in src/core/hotkeys_and_sending/follow_ups/next_fu.ahk what they would send,
 and compares that with what you sent.
 
     agree   = it would have sent exactly that follow-up
@@ -23,7 +23,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/mass_library",):
+for _mma_d in ("src/core/mass_library",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -41,7 +41,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import massarchive as MA  # noqa: E402
 import massparse as MP  # noqa: E402
 

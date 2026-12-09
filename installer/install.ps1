@@ -13,13 +13,13 @@
                       extra.
 
       Python          OPTIONAL, for the four background services:
-                        • tools\automation\automation.py — the ^!k / ^!u / ^!s
+                        • src\tools\automation\automation.py — the ^!k / ^!u / ^!s
                           hotkeys. Needs numpy; ^!s (count sales) also needs Pillow.
                         • src\services\pinger\pinger.pyw — beeps when a fan tab goes
                           unread. Needs numpy and opencv-python.
-                        • data_harvesting\typed_messages\typelog.pyw — records what you type in
+                        • src\data_harvesting\typed_messages\typelog.pyw — records what you type in
                           Infloww, to mine for hotstrings. Needs pynput.
-                        • ai\shift_helpers\autoword\autoword.pyw — next-word suggestions
+                        • src\ai\shift_helpers\autoword\autoword.pyw — next-word suggestions
                           from that corpus. Needs pynput 1.8+.
 
     Decline Python and this script writes AutomationListener=0 and Pinger=0 into

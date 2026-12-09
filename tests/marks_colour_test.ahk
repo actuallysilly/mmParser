@@ -48,13 +48,13 @@
 
 #Warn VarUnset, StdOut
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
 ; theme.ahk explicitly, for the two functions that moved there. In the app it
 ; arrives through mass/runtime.ahk → core/utils.ahk, but this test deliberately
 ; includes neither — a file that names a function includes the file that defines
 ; it, and without this the run dies on "THEME_SwapRB not found".
-#Include "../core/ui/theme.ahk"
-#Include "../tools/tab_marks/tab_marks.ahk"
+#Include "../src/core/ui/theme.ahk"
+#Include "../src/tools/tab_marks/tab_marks.ahk"
 
 pass := 0, fail := 0
 

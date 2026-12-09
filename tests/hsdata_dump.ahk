@@ -4,9 +4,9 @@
 ;  hsdata_dump.ahk — OL_Load, HSU_Uses and HSU_Pinned as JSON, for
 ;  tests/hsdata_test.py to compare with src/services/hub/hsdata.py. Reads only.
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/overloads.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/usage.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/overloads.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/usage.ahk"
 
 OnError(DumpDie)
 DumpDie(e, mode) {

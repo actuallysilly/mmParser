@@ -11,7 +11,7 @@ tools/ui-research and the test SKIPS when they are not there.
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("tools/automation",):
+for _mma_d in ("src/tools/automation",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools" / "automation"))
+sys.path.insert(0, str(ROOT / "src" / "tools" / "automation"))
 import automation as A  # noqa: E402
 
 FRAMES = Path(os.environ.get("MMA_UI_RESEARCH", r"D:\Software\Dev\Chatting\MMA\tools\ui-research"))

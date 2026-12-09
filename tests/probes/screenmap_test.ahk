@@ -8,7 +8,7 @@
 ;      AutoHotkey64.exe /ErrorStdOut tests\probes\screenmap_test.ahk
 ;  Prints one line per check; exit code = number of failures.
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../../core/screen_reading/screen_map/screenmap.ahk"
+#Include "../../src/core/screen_reading/screen_map/screenmap.ahk"
 
 global fails := 0
 ; An error must print and exit, never open a dialog: a dialog hangs the run.

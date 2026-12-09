@@ -36,8 +36,8 @@
 ; global one of its includes did not set would otherwise hang the whole run with
 ; no output — see the note in tests\README.md.
 #Warn VarUnset, StdOut
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/shortcuts.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/shortcuts.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError(Err)

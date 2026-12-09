@@ -16,7 +16,7 @@
 ;  Prints to stdout. Exit 0 = all passed.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../core/hotkeys_and_sending/follow_ups/runtime.ahk"
+#Include "../src/core/hotkeys_and_sending/follow_ups/runtime.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError(Err)

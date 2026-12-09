@@ -15,7 +15,7 @@ PROBES. Renaming them is worth doing and is not done here.
 ## Running them
 
 From MMA: **Settings ▸ Debug ▸ Run all**. That runs the list in `DebugPanel.TESTS`
-([core/ui/debug_panel.ahk](../../src/ui/debug_panel.ahk)) — add a new test there or it will
+([src/core/ui/debug_panel.ahk](../../src/ui/debug_panel.ahk)) — add a new test there or it will
 only ever run by hand.
 
 By hand, from anywhere:
@@ -59,9 +59,9 @@ StdOut` for the same reason. Prefer `VarUnset`: `All` also prints the tree's ~80
 
 ## Writing another one
 
-Includes are relative to this folder, so they start `../../src/`. Nothing else needs to
+Includes are relative to this folder, so they start `../src/`. Nothing else needs to
 know where the file lives: `MMA_ROOT` is derived from `A_LineFile` in
-[core/paths.ahk](../../src/core/paths.ahk), not from `A_ScriptDir`, precisely so a test can
+[paths.ahk](../src/core/hotkeys_and_sending/shared/paths.ahk), not from `A_ScriptDir`, precisely so a test can
 be moved between folders without every path in MMA quietly re-pointing.
 
 Print with a `try FileAppend(s "\`n", "*")` helper — there is no stdout when the file is

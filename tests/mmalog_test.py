@@ -7,7 +7,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/system",):
+for _mma_d in ("src/core/system",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix="mma_log_"))
 os.environ["MMA_LOG_DIR"] = str(TMP)
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import mmalog  # noqa: E402
 
 AHK = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"

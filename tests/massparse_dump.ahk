@@ -8,11 +8,11 @@
 ;  boxes held after each mass in it (one, or one per mass for a triple parse).
 ;  The test never sends a case with an f1.4-style line: that one shows a tooltip.
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/modes.ahk"
-#Include "../core/mass_library/store.ahk"
-#Include "../core/mass_library/parser.ahk"
-#Include "../core/hotkeys_and_sending/shared/vendor/json.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/modes.ahk"
+#Include "../src/core/mass_library/store.ahk"
+#Include "../src/core/mass_library/parser.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/vendor/json.ahk"
 
 OnError(DumpDie)
 DumpDie(e, mode) {

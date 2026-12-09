@@ -1,9 +1,9 @@
 #Requires AutoHotkey v2.0
 ; nextfu_replay.ahk — the AHK half of nextfu_replay.py: the key's REAL decision
-; (core/hotkeys_and_sending/follow_ups/next_fu.ahk, the same functions DoNextFu calls) on each case.
+; (src/core/hotkeys_and_sending/follow_ups/next_fu.ahk, the same functions DoNextFu calls) on each case.
 ;   in:  want <TAB> visible text <TAB> mass fu1 fu1_5 fu1_7 fu2 ... fu3_7
 ;   out: what it would send (0 = nothing) <TAB> why
-#Include "../core/hotkeys_and_sending/follow_ups/runtime.ahk"
+#Include "../src/core/hotkeys_and_sending/follow_ups/runtime.ahk"
 
 OnError((e, m) => (FileAppend("ERROR: " e.Message " @ " e.File ":" e.Line "`n", "*"), ExitApp(1)))
 FIELDS := ["mass", "fu1", "fu1_5", "fu1_7", "fu2", "fu2_5", "fu2_7", "fu3", "fu3_5", "fu3_7"]

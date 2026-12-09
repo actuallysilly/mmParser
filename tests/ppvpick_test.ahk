@@ -2,7 +2,7 @@
 ; ppvpick_test.ahk — the PPV picker's search and ordering, offline. No window is
 ; created: only the pure helpers are called. Exit 0 = all passed.
 #Warn VarUnset, Off      ; ppvpick.ahk names MMA functions this test does not load
-#Include "../core/ppv_picker/ppvpick.ahk"
+#Include "../src/core/ppv_picker/ppvpick.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError((e, *) => (Out("ERROR: " e.Message " @ " e.Line), ExitApp(1)))

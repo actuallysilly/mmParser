@@ -1,8 +1,8 @@
 """
 massarchive_test.py — the archive's data half and the export format: Python
-(core/mass_library/massarchive.py) must do exactly what AHK does.
+(src/core/mass_library/massarchive.py) must do exactly what AHK does.
 
-AHK's functions are lifted out of core/mass_library/archive.ahk as they are (by name, from the line that opens them to the `}` that closes them)
+AHK's functions are lifted out of src/core/mass_library/archive.ahk as they are (by name, from the line that opens them to the `}` that closes them)
 into a temporary harness with fake globals, so this runs AHK's real code without
 building any window. Everything works on a temp copy of your archive.
 
@@ -15,7 +15,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/mass_library", "core/system",):
+for _mma_d in ("src/core/mass_library", "src/core/system",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -30,7 +30,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import mmaini            # noqa: E402
 import mmapaths as UD    # noqa: E402
 import masslib as M      # noqa: E402
@@ -82,16 +82,16 @@ deletes = [entries[0], entries[len(entries) // 2], {"ts": "nope", "model": "nope
 harness = tmp / "harness.ahk"
 harness.write_text(f'''#Requires AutoHotkey v2.0
 #Warn All, StdOut
-#Include "{ROOT}\\core\\hotkeys_and_sending\\shared\\paths.ahk"
-#Include "{ROOT}\\core\\mass_library\\store.ahk"
-#Include "{ROOT}\\core\\hotkeys_and_sending\\shared\\vendor\\json.ahk"
+#Include "{ROOT}\\src\\core\\hotkeys_and_sending\\shared\\paths.ahk"
+#Include "{ROOT}\\src\\core\\mass_library\\store.ahk"
+#Include "{ROOT}\\src\\core\\hotkeys_and_sending\\shared\\vendor\\json.ahk"
 OnError((e, mode) => (FileAppend("ERROR: " e.Message " at " e.Line "`n", "*"), ExitApp(1)))
 global MMA_ARCHIVE := A_Args[1], CFG_FILE := A_Args[2], MMA_CFG := A_Args[2]
 global tabs := {{Value: 1}}, edPaste := {{Value: ""}}, edCtrls := Map()
 for f in MASS_Fields()
     edCtrls["m1_" f] := {{Value: ""}}
 
-{lift(ROOT / "core/mass_library/archive.ahk", ["ArchiveFile", "ReadArchiveEntries", "DeleteArchiveEntry", "NormalizeMass",
+{lift(ROOT / "src/core/mass_library/archive.ahk", ["ArchiveFile", "ReadArchiveEntries", "DeleteArchiveEntry", "NormalizeMass",
                                       "ArchiveDayStamp", "ArchiveFindDuplicate", "ArchiveFlatten",
                                       "ArchiveMatchesTerms", "ArchiveExportSeparator", "ArchiveExportModelKey",
                                       "ExportMMA"])}

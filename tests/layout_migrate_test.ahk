@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/system/layout_migrate.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/system/layout_migrate.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  layout_migrate_test.ahk — the userdata\ moves: into config\ data\ internals\ cache\
 ;  (from the old flat layout), then live\ -> internals\ and AI data -> data\ai\

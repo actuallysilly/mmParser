@@ -1,11 +1,20 @@
 # The folder move (2026-12-05)
 
+**2026-12-09: second step.** Silly's note: "move ai, core, data_harv, tools to /src". The four code
+folders now sit inside `src/`; everything below names them from there (`core/x` = `src/core/x`).
+`tests/`, `installer/`, `packaging/`, `docs/`, `assets/`, `userdata/` and `debuglogs/` stay at the top.
+Checked the same way: 513 paths the Python files build from their own place resolve exactly as
+before; 92 AHK scripts parse (91 before, plus `accounts/HAIL.ahk`, whose include was still pre-move);
+70 imports and every test give the same result. The new-account and wipe-TEMP templates in
+`main_core.ahk` still wrote the pre-move include; fixed.
+
 The approved tree from the Engineering Plan, page 4 (https://claude.ai/artifact/XVQcFeGRdGcmy2zp626N9r#folders),
 built on branch `folder-move` in `D:\Software\Dev\Chatting\MMA3`. It was branched from `mockfloww`, so it holds
 everything, including python-port and python-port-work. Local only; nothing is pushed or merged, and the live MMA is untouched.
 
 ```
 MMA.ahk  install.bat
+src/   (since 2026-12-09: core, data_harvesting, ai and tools live in here)
 core/
   hotkeys_and_sending/  follow_ups/  hotstrings/  nav_hotkeys/  hotkey_registry/  shared/ (+ vendor/)
   mass_library/  text_capture/  ppv_picker/  ui/  system/
@@ -68,11 +77,11 @@ These are ignored by git, so the branch cannot move them. Move them by hand when
 
 | From (live MMA) | To |
 |---|---|
-| `src\services\ocr\model\` and `model_*\` (the trained OCR) | `core\screen_reading\infloww_ocr_model\` |
+| `src\services\ocr\model\` and `model_*\` (the trained OCR) | `src\core\screen_reading\infloww_ocr_model\` |
 | `src\services\autoword\.venv\` | `ai\shift_helpers\autoword\.venv\` |
 | `src\services\automation\testdata\` and `debug\` | `tools\automation\` |
 | `src\services\llm\testdata\` | `tools\shift_alerts\testdata\` |
-| `src\services\error_log.txt` | `core\system\error_log.txt` |
+| `src\services\error_log.txt` | `src\core\system\error_log.txt` |
 
 - **Hotstring files:** `userdata\hotstrings\general.ahk` and `accounts\*.ahk` include the utils
   file; their `#Include` line was updated here. Your live copies need the same one-line change, or git

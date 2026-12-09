@@ -23,7 +23,7 @@
 ;  was up, and the F-keys are spoken for. A probe must not cost you a key.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../../core/hotkeys_and_sending/follow_ups/runtime.ahk"
+#Include "../../src/core/hotkeys_and_sending/follow_ups/runtime.ahk"
 
 OUT := MMA_PROBE_NEXTFU
 

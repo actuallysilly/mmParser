@@ -42,11 +42,11 @@
 ; in the Tools window), and tools_window.ahk is here because TOOLS_List is the
 ; one reader of SVC_ORDER that lives outside core — which is exactly the seam
 ; the old hand-written table went stale across.
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/ui/theme.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
-#Include "../core/system/processes.ahk"
-#Include "../core/ui/tools_window.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/ui/theme.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/system/processes.ahk"
+#Include "../src/core/ui/tools_window.ahk"
 
 ; The two globals processes.ahk expects its INCLUDER to own. The main window
 ; assigns both; a test does not, and reading an unassigned global is what the
@@ -95,7 +95,7 @@ for _id in SVC_ORDER {
 }
 
 ; ── every service is one of the two kinds, with what that kind needs ──────────
-_RunnerText := FileRead(MMA_ROOT "\core\system\runner\runner.pyw", "UTF-8")
+_RunnerText := FileRead(MMA_ROOT "\src\core\system\runner\runner.pyw", "UTF-8")
 for _id in SVC_ORDER {
     _s := SVC_META[_id]
     Ok("'" _id "' kind is ahk or python", _s.kind = "ahk" || _s.kind = "python")

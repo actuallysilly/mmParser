@@ -1,7 +1,7 @@
 """
-mmamsg_test.py — Python's message table and sender (core/mass_library/mmamsg.py).
+mmamsg_test.py — Python's message table and sender (src/core/mass_library/mmamsg.py).
 
-  * the table is read from core/hotkeys_and_sending/shared/messages.ahk, and every Python constant that
+  * the table is read from src/core/hotkeys_and_sending/shared/messages.ahk, and every Python constant that
     names a message equals the AHK one;
   * broadcast() reaches an MMA script (a stand-in AHK script in this folder, hidden)
     and logs it; with nobody listening it returns 0 and logs a WARN;
@@ -12,7 +12,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/mass_library",):
+for _mma_d in ("src/core/mass_library",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix="mma_msg_"))
 os.environ["MMA_LOG_DIR"] = str(TMP)
 sys.argv[0] = "mmamsg_test.py"
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import mmamsg as MM          # noqa: E402
 
 AHK = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"
@@ -44,7 +44,7 @@ def check(name, cond, extra=""):
     fails += 0 if cond else 1
 
 
-ahk_src = (ROOT / "core/hotkeys_and_sending/shared/messages.ahk").read_text(encoding="utf-8-sig")
+ahk_src = (ROOT / "src/core/hotkeys_and_sending/shared/messages.ahk").read_text(encoding="utf-8-sig")
 declared = set(re.findall(r"^global\s+((?:MMA|HK)_MSG_\w+)\s*:=", ahk_src, re.M))
 check(f"every message in messages.ahk is in the table ({len(declared)})", declared == set(MM.NUMBERS))
 try:

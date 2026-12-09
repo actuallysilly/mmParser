@@ -18,8 +18,8 @@
 ;      a day that had not started.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../tools/activity_analytics/record.ahk"
-#Include "../core/hotkeys_and_sending/shared/vendor/json.ahk"
+#Include "../src/tools/activity_analytics/record.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/vendor/json.ahk"
 
 pass := 0, fail := 0
 ; Guarded, per tests\README.md: double-clicked there is no stdout, and an

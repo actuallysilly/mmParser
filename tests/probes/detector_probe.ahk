@@ -1,8 +1,8 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
-#Include "../../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../../core/hotkeys_and_sending/shared/vendor/OCR.ahk"
-#Include "../../core/screen_reading/model_detection/pill_scan.ahk"
+#Include "../../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../../src/core/hotkeys_and_sending/shared/vendor/OCR.ahk"
+#Include "../../src/core/screen_reading/model_detection/pill_scan.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  detector_probe.ahk — what the model detector is actually looking at.
 ; ───────────────────────────────────────────────────────────────────────────────

@@ -6,8 +6,8 @@
 ;
 ;      AutoHotkey64.exe hsindex_dump.ahk <out.json>
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/index.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/index.ahk"
 
 OnError(DumpDie)
 DumpDie(e, mode) {

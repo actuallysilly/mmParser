@@ -2,8 +2,8 @@
 ; hs_search_test.ahk â€” the in-place hotstring search's ranking, offline. No
 ; window opens. Exit 0 = all passed.
 #Warn VarUnset, Off
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/search_box.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/search_box.ahk"
 
 Out(s) => FileAppend(s "`n", "*")
 OnError((e, *) => (Out("ERROR: " e.Message " @ " e.Line), ExitApp(1)))

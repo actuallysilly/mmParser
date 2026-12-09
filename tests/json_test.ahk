@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 ; ═══════════════════════════════════════════════════════════════════════════════
-;  json_test.ahk — prove core\hotkeys_and_sending\shared\vendor\json.ahk before the message library depends
+;  json_test.ahk — prove src\core\hotkeys_and_sending\shared\vendor\json.ahk before the message library depends
 ;  on it. Run it; it prints to stdout and exits 1 on any failure.
 ;
 ;  The cases that matter are the ones MMA's own data will hit: quotes and
@@ -8,7 +8,7 @@
 ;  emoji (they are all over the masses), and round-tripping.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-#Include "../core/hotkeys_and_sending/shared/vendor/json.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/vendor/json.ahk"
 
 pass := 0, fail := 0
 

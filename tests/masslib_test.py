@@ -1,6 +1,6 @@
 """
 masslib_test.py — the mass library: Python must read, write and SEND exactly what
-AHK does (core/mass_library/store.ahk, shape.ahk, sim_notes.ahk vs core/mass_library/masslib.py).
+AHK does (src/core/mass_library/store.ahk, shape.ahk, sim_notes.ahk vs src/core/mass_library/masslib.py).
 
 For your real masses.json and chat_sim.json (copied to a temp folder; the live
 ones are only read) and for a made-up library full of awkward cases, under
@@ -19,7 +19,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/mass_library", "core/system",):
+for _mma_d in ("src/core/mass_library", "src/core/system",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -33,7 +33,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import mmaini          # noqa: E402
 import mmapaths as UD  # noqa: E402
 import masslib as M    # noqa: E402

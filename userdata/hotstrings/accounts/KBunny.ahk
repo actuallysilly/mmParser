@@ -1,6 +1,6 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
-#Include "../../../core/hotkeys_and_sending/shared/utils.ahk"
+#Include "../../../src/core/hotkeys_and_sending/shared/utils.ahk"
 
 ; @added 2026-08-05 09:38
 :*:__bunny_tits_WC_good_boy_test::

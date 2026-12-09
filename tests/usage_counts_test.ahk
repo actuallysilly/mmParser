@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  usage_counts_test.ahk — USAGE_Counts, which ranks the Actions menu (__menu).
 ;

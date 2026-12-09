@@ -12,7 +12,7 @@
 # not include as unassigned — noise, not a bug.
 #
 #   powershell -ExecutionPolicy Bypass -File tests\ahk_validate.ps1
-#   ... -Files core\ui\main_window.ahk        # or specific entry points
+#   ... -Files src\core\ui\main_window.ahk        # or specific entry points
 param(
   [string[]]$Files,
   [string]$Ahk = "C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe",
@@ -24,8 +24,8 @@ $log  = Join-Path $root "debuglogs\AHK_engine.log"
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 
 if (-not $Files -or $Files.Count -eq 0) {
-  $Files = @("MMA.ahk","core\hotkeys_and_sending\follow_ups\engine.ahk","core\ui\main_window.ahk",
-             "core\ui\hotkeys_window.ahk","core\ui\hotstrings_window.ahk","core\system\updater.ahk")
+  $Files = @("MMA.ahk","src\core\hotkeys_and_sending\follow_ups\engine.ahk","src\core\ui\main_window.ahk",
+             "src\core\ui\hotkeys_window.ahk","src\core\ui\hotstrings_window.ahk","src\core\system\updater.ahk")
 }
 if (-not (Test-Path $Ahk)) { Write-Host "AutoHotkey64.exe not found: $Ahk"; exit 9 }
 

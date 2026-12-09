@@ -3,9 +3,9 @@
 ; Parser regression test: dash-only separator lines (Silly's mass, 2026-11-28:
 ; a trailing `---` put the whole mass into the PPV). Run:
 ;   AutoHotkey64.exe /ErrorStdOut tests\parser_dash_test.ahk
-#Include "..\core\hotkeys_and_sending\shared\paths.ahk"
-#Include "..\core\mass_library\store.ahk"
-#Include "..\core\mass_library\parser.ahk"
+#Include "..\src\core\hotkeys_and_sending\shared\paths.ahk"
+#Include "..\src\core\mass_library\store.ahk"
+#Include "..\src\core\mass_library\parser.ahk"
 
 ; The parser reads these globals, which live in the main window files (copied here).
 global keyMap := Map(

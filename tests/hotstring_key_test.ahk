@@ -38,8 +38,8 @@
 
 #Warn All, StdOut
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotkey_registry/hotkeys.ahk"
 
 Out(s) {
     try FileAppend(s "`n", "*")

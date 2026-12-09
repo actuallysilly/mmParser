@@ -20,8 +20,8 @@
 
 #Warn All, StdOut
 
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/mass_library/store.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/mass_library/store.ahk"
 
 Out(s) {
     try FileAppend(s "`n", "*")
@@ -73,7 +73,7 @@ global keyMap := Map(
     "ppv",    "ppv_base",
     "ppvfu1", "ppv_f1",  "ppvfu2", "ppv_f2",  "ppvfu3", "ppv_f3")
 
-#Include "../core/mass_library/parser.ahk"
+#Include "../src/core/mass_library/parser.ahk"
 
 ; One model's worth of controls, blank.
 Fresh(mNo) {

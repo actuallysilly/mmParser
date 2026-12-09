@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  log_test.ahk — does the logger actually log, and does each switch switch?
 ; ───────────────────────────────────────────────────────────────────────────────

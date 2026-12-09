@@ -2,7 +2,7 @@
 hsindex_test.py — the Python message-library index must equal the AHK one.
 
 Runs tests/hsindex_dump.ahk (HSI_Build over your real message scripts, read
-only) and core/hotkeys_and_sending/hotstrings/hsindex.py over the same files, and compares every
+only) and src/core/hotkeys_and_sending/hotstrings/hsindex.py over the same files, and compares every
 record field by field. Exit 1 on any difference.
 
     python tests/hsindex_test.py
@@ -11,7 +11,7 @@ from __future__ import annotations
 # ── MMA folders this file imports from (folder move, 2026-12-05) ──
 import sys as _mma_sys
 from pathlib import Path as _MmaPath
-for _mma_d in ("core/hotkeys_and_sending/hotstrings",):
+for _mma_d in ("src/core/hotkeys_and_sending/hotstrings",):
     _mma_d = str(_MmaPath(__file__).resolve().parents[1] / _mma_d)
     if _mma_d not in _mma_sys.path:
         _mma_sys.path.insert(0, _mma_d)
@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "core" / "system"))
+sys.path.insert(0, str(ROOT / "src" / "core" / "system"))
 import hsindex  # noqa: E402
 
 AHK = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"

@@ -7,8 +7,8 @@
 ;      AutoHotkey64.exe hswrite_dump.ahk <folder copy>
 ;  The folder must be a copy: this rewrites the files in it.
 ; ═══════════════════════════════════════════════════════════════════════════════
-#Include "../core/hotkeys_and_sending/shared/paths.ahk"
-#Include "../core/hotkeys_and_sending/hotstrings/index.ahk"
+#Include "../src/core/hotkeys_and_sending/shared/paths.ahk"
+#Include "../src/core/hotkeys_and_sending/hotstrings/index.ahk"
 
 OnError(DumpDie)
 DumpDie(e, mode) {
