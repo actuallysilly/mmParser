@@ -1,5 +1,5 @@
 ﻿# ahk_validate.ps1 — parse AHK entry points and write every engine complaint to
-# debuglogs\AHK_engine.log.
+# userdata\debuglogs\AHK_engine.log.
 #
 # Why this exists: a #Warn is a MODAL DIALOG that fires at LOAD, before MMA's own
 # logger in core\log.ahk is alive, so nothing in the tree can catch it. The only
@@ -19,13 +19,16 @@ param(
   [int]$TimeoutMs = 30000
 )
 $ErrorActionPreference = "Stop"
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path $PSScriptRoot -Parent   # tests\ sits directly in the MMA folder (was two levels up until 2026-12-09: wrong since the 12-05 move)
 $log  = Join-Path $root "userdata\debuglogs\AHK_engine.log"
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 
 if (-not $Files -or $Files.Count -eq 0) {
   $Files = @("MMA.ahk","src\core\hotkeys_and_sending\follow_ups\engine.ahk","src\core\ui\main_window.ahk",
-             "src\core\ui\hotkeys_window.ahk","src\core\ui\hotstrings_window.ahk","src\core\system\updater.ahk")
+             "src\core\ui\hotkeys_window.ahk","src\core\ui\hotstrings_window.ahk","src\core\system\updater.ahk",
+             # the other scripts MMA starts (proc.killall's list); account files are per user
+             "src\core\text_capture\sequences.ahk","src\core\screen_reading\model_detection\fansly_detector.ahk",
+             "src\tools\timer\timer.ahk","src\tools\activity_analytics\tracker.ahk")
 }
 if (-not (Test-Path $Ahk)) { Write-Host "AutoHotkey64.exe not found: $Ahk"; exit 9 }
 

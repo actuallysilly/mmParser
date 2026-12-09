@@ -985,10 +985,17 @@ OpenSettings(*) {
             return
         }
         ; A throw on a timer thread is a dialog every 400ms rather than one.
+        ; Hushed like ACTIVE_Publish: ActiveModelStatus explains every miss in the
+        ; log, which on a 400ms timer is 9,000 lines an hour with Settings open.
+        global LOG_HUSH
         try {
             lblDetOf.Value  := SW_DetInfloww()
             lblDetFan.Value := SW_DetFansly()
-            st := ActiveModelStatus()
+            LOG_HUSH += 1
+            try st := ActiveModelStatus()
+            LOG_HUSH -= 1
+            if !IsSet(st)
+                throw Error("no status")
             lblDetKeys.Value := st.no ? ModelLabel(st.no)
                               : "nothing — " (st.HasProp("why") && st.why != ""
                                               ? st.why : "no model is known for this screen")

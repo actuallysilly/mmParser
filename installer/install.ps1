@@ -45,10 +45,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# install.ps1 lives in installer\, so the repo root is two levels up.
+# install.ps1 lives in installer\, directly in the MMA folder, so the root is
+# ONE level up (it said two until 2026-12-09, wrong since the 12-05 move, and
+# every install then failed with "MMA.ahk not found").
 # Everything below joins onto $root, so this one line is what moves the
 # installer if the file is ever relocated again.
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path $PSScriptRoot -Parent
 
 function Say    { param($m) Write-Host $m }
 function Step   { param($m) Write-Host ''; Write-Host "==> $m" -ForegroundColor Cyan }
