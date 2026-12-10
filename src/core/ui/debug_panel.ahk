@@ -117,12 +117,6 @@ class DebugPanel {
         ; with a click you made a second earlier. Runs against a temp cfg, binds
         ; no keys, and never clicks anything.
         {label: "click wall",           file: "tests\click_wall_test.ahk"},
-        ; The reply-timer arithmetic. Pure — no screen, no config, and the clock
-        ; is an argument rather than A_Now, so midnight is testable at any hour.
-        ; Listed because both ways of being wrong are quiet: too quiet and a fan
-        ; waiting twelve minutes gets no box at all, too loud and the NEWEST row
-        ; in the list wears the loudest colour, which trains you to ignore them.
-        {label: "reply timers",         file: "tests\reply_tiers_test.ahk"},
         ; Builds a real Settings window and closes it, so a window flashes.
         {label: "settings window",      file: "tests\settings_build_test.ahk"},
         ; Same — builds the Add alt-FU window. Also covers what that window

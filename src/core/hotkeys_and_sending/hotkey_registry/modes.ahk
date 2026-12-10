@@ -264,11 +264,6 @@ FEAT_Def("modelDetector", "AutoDetectModel",    "Auto-detect the active model", 
 ; are for.
 FEAT_Def("fanslyDetector","AutoDetectFansly",   "Auto-detect the active Fansly model", "0", "Model detection")
 FEAT_Def("statsOverlay",  "StatsOverlay",       "Stats overlay",                       "0", "Screen helpers")
-; OFF by default because it is useless until calibrated: it needs a rectangle
-; drawn round YOUR conversation list, on your monitor at your window size, and
-; there is no default for that worth shipping. Settings ▸ General ▸ Reply timers
-; has the button. See screen/reply_box.ahk.
-FEAT_Def("replyBox",      "ReplyBox",           "Reply timers (box rows kept waiting)", "0", "Screen helpers")
 ; A countdown timer: a window (gui.timer) and a no-window start/stop key
 ; (gui.timerToggle). On by default: asked for. See src/tools/timer/timer.ahk.
 FEAT_Def("timer",         "TimerTool",          "Timer (countdown, beep, repeat)",     "1", "Screen helpers")

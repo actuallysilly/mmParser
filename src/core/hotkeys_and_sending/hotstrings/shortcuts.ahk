@@ -300,7 +300,6 @@ SHORTCUTS_Seed() {
 ; -- overlays -----------------------------------------------------------
 ..dorail   = gui.toggleRailBadge
 ..dostats  = gui.toggleStats
-; ..dotimers = gui.toggleReplyBox
 
 ; -- windows ------------------------------------------------------------
 ; ..doacts   = gui.actions

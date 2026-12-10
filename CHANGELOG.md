@@ -1,5 +1,42 @@
 ﻿# Changelog
 
+## 3.0.0 — 2026-12-10
+
+### New folder layout (breaking)
+
+- All code lives in `src\` (`core`, `data_harvesting`, `ai`, `tools`), tests in `tests\`.
+  `userdata\` is in four groups: `config\`, `data\` (everything AI under `data\ai\`),
+  `internals\` (was `live\`) and `cache\`. Logs moved to `userdata\debuglogs\`.
+  2.x installs do not run from this tree; the last 2.x build is kept as **MMA2**.
+
+### Since 2.1.0
+
+- **Screen Map** measures every Infloww window from its pixels and owns model detection;
+  the sending keys refuse when the lit tab changed since the name was read.
+- **mma.db**: one database for sales, every PPV caption, masses and their sends, recorded
+  chats, notes and usage. `__sales` totals your shift; `_200` types the anti-CC amount.
+- **Mockfloww** replaces Fan Viewer, TestFlow and the Arena: real chats, forks and
+  bot-vs-bot in one window, with 1–5 star feedback.
+- **Archeologist** (`__dig`): saves every `!mm` mass from Discord's search, page by page.
+- **PPV picker** (Ctrl+Win+P): search over every saved PPV; the fan's own words pick the caption.
+- **OCR to clipboard** (`__ocr`): drag a box, the text is on the clipboard (PP-OCRv5).
+- **Profiles** (`__profile`): each person's keys and whole config, model names included.
+- **Next follow-up** reads the chat through Screen Map (95% agree on real chats, 0 wrong).
+- Scripting tool, `__revolver`, `__idea`, `__menu`, Debug Suite, clipboard history,
+  hotstring search box (Alt+Shift+P), triple parse (several masses in one paste).
+- Python ports of the mass parser, archive and Export, Settings, the hotkey editor and the
+  Hotstrings manager.
+
+### Changed
+
+- OCR to clipboard moved to **Ctrl+Win+O** (was Ctrl+Shift+Win+R).
+- Export writes masses under **`!mm`** (was `!mma`). Both still parse.
+
+### Removed
+
+- **Reply timers**, and their section in the Tools window. See `docs/dead_features.md`.
+- **Open Farmolijer DM** (Ctrl+Shift+Win+F).
+
 ## 2.1.0 — 2026-11-26
 
 ### Chatting suite: recorder, lore gatherer, fan database

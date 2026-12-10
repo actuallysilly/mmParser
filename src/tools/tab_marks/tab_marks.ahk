@@ -542,9 +542,8 @@ _MARKS_CustomColour(idx, quiet, *) {
 }
 
 ; The system colour dialog now lives in core/theme.ahk as THEME_ChooseColour —
-; the file that owns every colour in MMA — because the reply-timer tiers in
-; ui/settings_window.ahk need the same dialog and a second copy of a 72-byte
-; hand-packed struct is a second place to get the x64 offsets wrong.
+; the file that owns every colour in MMA — so a second copy of a 72-byte
+; hand-packed struct is not a second place to get the x64 offsets wrong.
 ;
 ; The engine reaches theme.ahk through mass/runtime.ahk → core/utils.ahk, so this
 ; costs no include. _MARKS_SwapRB and _MARKS_HexVal went with it.

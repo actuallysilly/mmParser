@@ -309,10 +309,6 @@ SVC_Def("fanslyDetector", "ahk", MMA_ROOT "\src\core\screen_reading\model_detect
 SVC_Def("statsOverlay", "ahk", MMA_ROOT "\src\tools\stats_overlay\stats_overlay.ahk",
         "proc.stats", "the stats overlay")
 
-; Boxes conversation rows by how long they have waited. Holds gui.toggleReplyBox.
-SVC_Def("replyBox", "ahk", MMA_ROOT "\src\tools\reply_box\reply_box.ahk",
-        "proc.replybox", "the reply timers")
-
 ; The countdown timer. Owns gui.timer (window) and gui.timerToggle (no window).
 SVC_Def("timer", "ahk", MMA_ROOT "\src\tools\timer\timer.ahk",
         "proc.timer", "the timer")
@@ -660,8 +656,7 @@ StopEngine() {
 ; ─── sequences.ahk ────────────────────────────────────────────────────────────
 ;  Launched exactly like the engine, and for exactly the same reason.
 ;
-;  It owns the seq.* hotkeys — the Discord Ctrl+click import, Open Farmolijer,
-;  Select top PPV. It was reached only through StartupScripts, which is a list of
+;  It owns the seq.* hotkeys — the Discord Ctrl+click import and Select top PPV. It was reached only through StartupScripts, which is a list of
 ;  CHECKBOXES, and the default when the key is absent is "general.ahk" alone. So:
 ;
 ;    • every fresh install had the Ctrl+click import dead on arrival, because a

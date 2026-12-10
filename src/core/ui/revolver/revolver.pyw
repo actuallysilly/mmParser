@@ -64,7 +64,6 @@ FEATURES = [
     ("Idea inbox", "one line, saved for later", "__idea", "gui.idea"),
     ("Profiles", "whose keys, whose models", "__profile", "gui.profile"),
     ("Stats overlay", "sales and the PPV/fans ratio", "..dostats", "gui.toggleStats"),
-    ("Reply timers", "how long each fan has waited", "gui.toggleReplyBox", "gui.toggleReplyBox"),
     ("Timer", "a countdown that beeps", "gui.timer", "gui.timer"),
     ("Unsend last", "take back the last send", "automation.unsendLast", ""),
     ("Sales tally", "the Purchases page, totalled", "automation.countSales", ""),

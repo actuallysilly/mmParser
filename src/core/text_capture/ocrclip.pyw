@@ -1,7 +1,7 @@
 """
 ocr/ocrclip.pyw — OCR to clipboard, fast, no window.
 
-Press the key (gui.ocrClip, Ctrl+Shift+Win+R by default, or type __ocr), drag a
+Press the key (gui.ocrClip, Ctrl+Win+O by default, or type __ocr), drag a
 box over any text on any screen, let go: the text is on the clipboard and a small
 note by the mouse says what was copied. Esc or a right-click cancels.
 

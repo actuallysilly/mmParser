@@ -351,7 +351,6 @@ HK_Section("chat", "Chat")
 HK_Def("chat.captureEnter", "Send + remember last message", "chrome", "engine.ahk")
 
 HK_Section("seq", "Sequences")
-HK_Def("seq.openFarmolijer", "Open Farmolijer DM",            , "sequences.ahk")
 HK_Def("seq.copyDiscordMsg", "Copy Discord message → parse", "discord", "sequences.ahk")
 HK_Def("seq.selectTopPpv",   "Select top PPV",                , "sequences.ahk")
 HK_Def("seq.mmGather",       "MM Gatherer: save every mass in this channel (again = stop)", "discord", "sequences.ahk")
@@ -386,9 +385,6 @@ HK_Section("gui", "GUI")
 HK_Def("gui.addHotkeyGrab",  "Grab selection → Add Hotkey",  ,              "main_window.ahk")
 HK_Def("gui.ocrGrab",        "Add hotstring with OCR",       ,              "main_window.ahk")
 HK_Def("gui.toggleStats",    "Toggle stats overlay",         ,              "stats_overlay.ahk")
-; Show/hide the reply-timer frames without stopping the service, so turning them
-; back on is instant. Owned by the overlay itself, like the stats one above.
-HK_Def("gui.toggleReplyBox", "Toggle reply timers",          "replyBox",    "reply_box.ahk")
 ; Owned by the TRACKER, not by the main window: the chart is only reachable when
 ; something has been recorded, and the tracker running is exactly that condition.
 ; Owned by the timer service (src/tools/timer/timer.ahk). timerToggle is the no-window

@@ -692,10 +692,11 @@ ExportMMA(*) {
         v := StrReplace(StrReplace(v, "`r`n", "`n"), "`r", "`n")
         ; A mass that spans lines cannot go on the marker line — the line ends at
         ; the first break and the rest would come back as follow-ups. It is written
-        ; as a block under a bare `!mma`, closed by a `---` fence so whatever
+        ; as a block under a bare `!mm`, closed by a `---` fence so whatever
         ; follows is still read as the follow-ups it is. MassHeaderBlock in
         ; mass/parser.ahk is the half that reads this back.
-        result .= InStr(v, "`n") ? "!mma`n" v "`n---`n" : "!mma " v "`n"
+        ; `!mm`, not `!mma` (Silly, 2026-12-10): the tag the team searches by.
+        result .= InStr(v, "`n") ? "!mm`n" v "`n---`n" : "!mm " v "`n"
     }
 
     for gi, grp in fuGroups {

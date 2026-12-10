@@ -21,8 +21,8 @@
 ;    6. reloads the library when the GUI says it changed.
 ;
 ;  It does NOT include sequences.ahk. 1_mass.ahk did, while sequences.ahk was ALSO
-;  its own entry in StartupScripts — so seq.openFarmolijer, seq.copyDiscordMsg and
-;  seq.selectTopPpv were each registered in two processes and fired twice per
+;  its own entry in StartupScripts — so seq.copyDiscordMsg and seq.selectTopPpv
+;  were each registered in two processes and fired twice per
 ;  press. It runs standalone; that is enough.
 ; ═══════════════════════════════════════════════════════════════════════════════
 

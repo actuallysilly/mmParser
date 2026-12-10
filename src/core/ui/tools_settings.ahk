@@ -6,10 +6,7 @@
 ; AHK loads a file once, so naming it here costs nothing.
 #Include "settings_window.ahk"
 #Include "theme.ahk"
-; The Reply timers block: tiers, the "Calibrate…" drags and the dot scan.
-#Include "../../tools/reply_box/reply_tiers.ahk"
 #Include "../text_capture/ocr_grab.ahk"
-#Include "../../tools/reply_box/reply_scan.ahk"
 ; MockflowwOpen / MockflowwBotsOpen / ChatViewOpen, and the
 ; desktop shortcuts — shared with the engine, which binds their hotkeys.
 #Include "../../ai/chat_lab/ai_suite.ahk"
@@ -29,7 +26,7 @@
 ;      read-only for the rest, because Settings ▸ Features is the one place a
 ;      feature is switched (see features_panel.ahk);
 ;    one line on what it does;
-;    any controls of its own (Reply timers' calibration, the purchase sound);
+;    any controls of its own (the purchase sound, the archive);
 ;    its rows from the field table (settings_core.ahk, the rows with `tool`).
 ;
 ;  ─── HOW THE PAGE SCROLLS ────────────────────────────────────────────────────
@@ -86,8 +83,6 @@ TW_Sections() {
         {grp: "Screen helpers"},
         {id: "statsOverlay", label: "Stats overlay", draw: "",
          desc: "A small always-on-top box with today's sales and your PPV-to-fans ratio."},
-        {id: "replyBox", label: "Reply timers", draw: "DrawReplyTimers",
-         desc: "A coloured border round any unread conversation that has waited too long."},
         {id: "timer", label: "Timer", draw: "",
          desc: "A countdown that beeps and can repeat. One key opens its window, the other starts and stops it with no window."},
         {id: "automation", label: "Automation hotkeys", draw: "",
@@ -455,242 +450,6 @@ class ToolsWindow {
         this.PaintSound()
     }
 
-    ; ── reply timers ──────────────────────────────────────────────────────────
-    ;  Moved here from Settings ▸ General. Thresholds and colours for
-    ;  screen\reply_box.ahk, which re-reads its cfg on every full pass — so a
-    ;  saved change is live within seconds and nothing restarts.
-    DrawReplyTimers(g, x, y, w) {
-        ; Where the list is: a rectangle at your window size, on your monitor.
-        ; No default is worth shipping, so "not calibrated" is said out loud.
-        btn := g.Add("Button", "x" x " y" y " w150 h28", "Calibrate the list…")
-        btn.OnEvent("Click", ObjBindMethod(this, "CalibrateReplyList"))
-        this.lblRbCal := g.Add("Text", "x" (x + 160) " y" (y + 6) " w" (w - 160), "")
-        y += 32
-        ; A separate drag: one conversation, not the list. Measures how tall a
-        ; row is and where the unread dot sits in it.
-        btn := g.Add("Button", "x" x " y" y " w150 h28", "Calibrate a row…")
-        btn.OnEvent("Click", ObjBindMethod(this, "CalibrateReplyRow"))
-        this.lblRbRow := g.Add("Text", "x" (x + 160) " y" (y + 6) " w" (w - 160), "")
-        y += 38
-
-        ; Five rows for four defaults, so adding a tier is filling in a blank. A
-        ; row with no minutes is not a tier — that is how one is deleted. The
-        ; swatch is a Progress bar: Windows ignores a Button's background colour.
-        g.SetFont("s8")
-        g.Add("Text", "x" x " y" y " w120", "After (minutes)")
-        g.Add("Text", "x" (x + 84) " y" y " w120", "Colour")
-        g.SetFont("s9")
-        y += 18
-        this.edRbMins := [], this.swRbCol := [], this.rbCols := []
-        Loop 5 {
-            i   := A_Index
-            raw := Trim(IniRead(MMA_CFG, "ReplyBox", "Tier" i, ""))
-            t   := (raw != "") ? RB_ParseTier(raw) : 0
-            this.rbCols.Push(t ? t.col : "")
-            this.edRbMins.Push(g.Add("Edit", "x" x " y" y " w52 Number", t ? t.mins : ""))
-            this.swRbCol.Push(g.Add("Progress", "x" (x + 60) " y" (y + 3) " w52 h18"
-                                              . " Background" (t ? t.col : "808080"), 0))
-            btn := g.Add("Button", "x" (x + 120) " y" y " w86 h24", "Colour…")
-            btn.OnEvent("Click", ObjBindMethod(this, "PickTierColour", i))
-            y += 28
-        }
-        y += 6
-
-        g.Add("Text", "x" x " y" (y + 3) " w96", "Row height:")
-        this.edRbRowH := g.Add("Edit", "x" (x + 100) " y" y " w52 Number",
-                               _IniInt(MMA_CFG, "ReplyBox", "RowH", 105))
-        g.Add("Text", "x" (x + 166) " y" (y + 3) " w72", "Above dot:")
-        ; -1 is "nobody has measured this"; blank says the same and invites no one
-        ; to type -1 back.
-        off := _IniInt(MMA_CFG, "ReplyBox", "RowOffsetY", -1)
-        this.edRbOff := g.Add("Edit", "x" (x + 240) " y" y " w52 Number", off < 0 ? "" : off)
-        g.Add("Text", "x" (x + 306) " y" (y + 3) " w52", "Border:")
-        this.edRbBorder := g.Add("Edit", "x" (x + 362) " y" y " w52 Number",
-                                 _IniInt(MMA_CFG, "ReplyBox", "BorderW", 4))
-        y += 30
-        ; On by default so MMA's own scan reads Infloww and not its own borders;
-        ; the cost is that the frames are invisible to any screen capture.
-        this.chkRbCapture := g.Add("Checkbox", "x" x " y" y " w" w
-                                 . (_IniInt(MMA_CFG, "ReplyBox", "ExcludeFromCapture", 1)
-                                       ? " Checked" : ""),
-                                   "Keep the boxes out of screenshots")
-        y += 26
-        this.PaintReplyBoxState()
-        return y
-    }
-
-    ; Drag a box round the conversation list; stored in the Infloww window's
-    ; CLIENT coordinates, so moving or maximising Infloww does not break it.
-    ; Written NOW rather than at Save: the drag is the measurement, and there is
-    ; no control holding it for Save to re-read.
-    CalibrateReplyList(*) {
-        win := Trim(IniRead(MMA_CFG, "ReplyBox", "WinMatch", "Infloww Messages"))
-        if !WinExist(win) {
-            MsgBox("No window matching '" win "' is open.`n`nOpen Infloww Messages"
-                 . " first — the region is stored relative to that window.",
-                   "Reply timers", 0x30)
-            return
-        }
-        ; Hidden for the drag, or you would be drawing round this window.
-        this.tg.Hide()
-        Sleep 250
-        rect := OcrSelectRegion()
-        this.tg.Show()
-        if !rect {
-            LOGI("ui.replybox", "list calibration cancelled — the region is unchanged")
-            return
-        }
-        ccx := 0, ccy := 0
-        try WinGetClientPos(&ccx, &ccy, , , win)
-        catch as e {
-            MsgBox("Could not read where '" win "' is on screen.`n`n" e.Message,
-                   "Reply timers", 0x10)
-            return
-        }
-        cx := rect.x - ccx, cy := rect.y - ccy
-        if (cx < 0 || cy < 0) {
-            MsgBox("That box starts outside the '" win "' window.`n`nDraw it inside"
-                 . " the Infloww window, around the list of conversations.",
-                   "Reply timers", 0x30)
-            return
-        }
-        reg := cx "," cy "," rect.w "," rect.h
-        try IniWrite(reg, MMA_CFG, "ReplyBox", "Region")
-        LOGI("ui.replybox", "list region calibrated to " reg " (client coords of '" win "')")
-        this.PaintReplyBoxState()
-    }
-
-    ; Drag a box round ONE unread conversation: its height is the row height, and
-    ; where the dot turned out to be inside it is the offset — found with the SAME
-    ; scan the service uses (reply_scan.ahk), so the two cannot disagree. Writes to
-    ; the boxes, not the cfg, so you can check it and still back out.
-    CalibrateReplyRow(*) {
-        win := Trim(IniRead(MMA_CFG, "ReplyBox", "WinMatch", "Infloww Messages"))
-        if !WinExist(win) {
-            MsgBox("No window matching '" win "' is open.`n`nOpen Infloww Messages"
-                 . " first.", "Reply timers", 0x30)
-            return
-        }
-        this.tg.Hide()
-        Sleep 250
-        rect := OcrSelectRegion()
-        this.tg.Show()
-        if !rect {
-            LOGI("ui.replybox", "row calibration cancelled")
-            return
-        }
-        ; A little wider than the box drawn: the dot is ~20px in from the list's
-        ; right edge and nobody drags to the pixel.
-        d    := RBS_Defaults()
-        band := _IniInt(MMA_CFG, "ReplyBox", "DotBandW", d.band)
-        gw   := Max(rect.w, band + 8)
-        img  := PILL_Grab(rect.x + rect.w - gw, rect.y, gw, rect.h)
-        dot  := img ? RBS_DotNearestCentre(img, this.RbDotOpts(d)) : 0
-        if !dot {
-            MsgBox("No unread dot was found inside that box.`n`nDraw it round a"
-                 . " conversation that IS unread (the little orange dot on the"
-                 . " right), and include the dot.", "Reply timers", 0x30)
-            return
-        }
-        this.edRbRowH.Value := rect.h
-        this.edRbOff.Value  := dot.cy - rect.y
-        LOGI("ui.replybox", "row calibrated: height " rect.h "px, dot "
-                          . (dot.cy - rect.y) "px below the top — press Save to keep it")
-        this.PaintReplyBoxState()
-    }
-
-    ; The dot-scan options as the overlay reads them, defaulted from RBS_Defaults
-    ; so this window and the service cannot fall back to different numbers.
-    RbDotOpts(d) {
-        hex := RB_CleanHex(IniRead(MMA_CFG, "ReplyBox", "DotColor", "FF7C71"))
-        col := 0xFF7C71
-        if (hex != "")
-            try col := Integer("0x" hex)
-        return {color: col,
-                tol:   Max(0, _IniInt(MMA_CFG, "ReplyBox", "DotTol",   d.tol)),
-                band:  Max(8, _IniInt(MMA_CFG, "ReplyBox", "DotBandW", d.band)),
-                step:  Max(1, Min(4, _IniInt(MMA_CFG, "ReplyBox", "DotStep", d.step))),
-                minPx: Max(1, _IniInt(MMA_CFG, "ReplyBox", "DotMinPx", d.minPx)),
-                maxPx: Max(1, _IniInt(MMA_CFG, "ReplyBox", "DotMaxPx", d.maxPx)),
-                maxH:  Max(2, _IniInt(MMA_CFG, "ReplyBox", "DotMaxH",  d.maxH)),
-                gap:   Max(1, _IniInt(MMA_CFG, "ReplyBox", "DotGap",   d.gap))}
-    }
-
-    PickTierColour(idx, *) {
-        start  := (this.rbCols[idx] != "") ? this.rbCols[idx] : "FFD24A"
-        picked := THEME_ChooseColour(start, "FFD24A")
-        if (picked = "")
-            return
-        this.rbCols[idx] := picked
-        try this.swRbCol[idx].Opt("Background" picked)
-        try WinRedraw(this.pg)
-    }
-
-    ; "Calibrated but off" and "on but never calibrated" are both states people
-    ; reach; the on/off half is the section's own state line, so this says only
-    ; what the calibration is.
-    PaintReplyBoxState() {
-        try {
-            cur := Trim(IniRead(MMA_CFG, "ReplyBox", "Region", ""))
-            if (cur = "") {
-                this.lblRbCal.SetFont("cRed")
-                this.lblRbCal.Value := "Not calibrated — nothing is painted until you"
-                                     . " draw a box round the conversation list."
-            } else {
-                p := StrSplit(cur, ",")
-                this.lblRbCal.SetFont("cGreen")
-                this.lblRbCal.Value := "Region set: " (p.Length >= 4 ? p[3] "x" p[4] : "?")
-                                     . " at " (p.Length >= 2 ? p[1] "," p[2] : "?")
-                                     . " inside the Infloww window."
-            }
-            rh  := Trim(this.edRbRowH.Value)
-            rof := Trim(this.edRbOff.Value)
-            if (rof = "") {
-                this.lblRbRow.SetFont("cGray")
-                this.lblRbRow.Value := "Row " (rh = "" ? "?" : rh) "px, dot assumed"
-                                     . " halfway — boxes will sit slightly high."
-            } else {
-                this.lblRbRow.SetFont("cGreen")
-                this.lblRbRow.Value := "Row " rh "px, dot " rof "px below the top."
-            }
-        }
-    }
-
-    ; Rewritten whole, because deleting a tier is a RENUMBER: RB_Tiers stops at
-    ; the first gap, so the surviving rows are written back from 1 and the rest
-    ; deleted. The Region is not here — the list drag writes it.
-    SaveReplyTimers() {
-        kept := []
-        for i, ed in this.edRbMins {
-            m := Trim(ed.Value)
-            if (m = "" || !RegExMatch(m, "^\d+$"))
-                continue
-            c := this.rbCols[i]
-            if (c = "")
-                continue
-            kept.Push({mins: Integer(m), col: c})
-        }
-        RB_SortTiers(kept)
-        for i, t in kept
-            IniWrite(t.mins "," t.col, MMA_CFG, "ReplyBox", "Tier" i)
-        i := kept.Length + 1
-        while (i <= 32) {
-            try IniDelete(MMA_CFG, "ReplyBox", "Tier" i)
-            i++
-        }
-        ; Clamped to the bounds RB_Cfg enforces, so a typed 0 is corrected where
-        ; it is visible on the next open.
-        rowH := Max(8, SW_Num(this.edRbRowH, 104, 8))
-        IniWrite(rowH, MMA_CFG, "ReplyBox", "RowH")
-        IniWrite(Max(1, Min(24, SW_Num(this.edRbBorder, 4, 1))), MMA_CFG, "ReplyBox", "BorderW")
-        offTxt := Trim(this.edRbOff.Value)
-        IniWrite(offTxt = "" ? -1 : Max(0, Min(rowH, SW_Num(this.edRbOff, 0, 0))),
-                 MMA_CFG, "ReplyBox", "RowOffsetY")
-        IniWrite(this.chkRbCapture.Value ? 1 : 0, MMA_CFG, "ReplyBox", "ExcludeFromCapture")
-        LOGI("ui.replybox", kept.Length " reply-timer tier(s) saved; row " rowH
-                          . "px, offset " (offTxt = "" ? "auto" : offTxt))
-    }
-
     ; ── on / off / restart, and the state lines ───────────────────────────────
     ToolOn(id, *) {
         TOOLS_Set({id: id}, true)
@@ -860,7 +619,6 @@ class ToolsWindow {
     Save(*) {
         for rows in this.rowSets
             SW_FieldPageSave(rows)
-        this.SaveReplyTimers()
         this.lblSaved.SetFont("cGreen")
         this.lblSaved.Text := "Saved. A running tool picks most changes up after"
                             . " its Restart."

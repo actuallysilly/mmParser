@@ -46,16 +46,15 @@ Check(name, got, want) {
 ; The seed wrote defaults on load; clear the two keys the region tests own so each
 ; case states its own starting point rather than inheriting one.
 IniWrite("", MMA_CFG, "ClickWall", "Region")
-IniDelete(MMA_CFG, "ReplyBox", "Region")
 
 Rect(r) => r ? (r.x "," r.y "," r.w "," r.h) : "none"
 Raw(r)  => r ? (r.x "," r.y "," r.w "," r.h " " r.src (r.client ? " client" : " screen"))
              : "none"
 
-; ── the region falls back three deep ─────────────────────────────────────────
+; ── the region falls back two deep ───────────────────────────────────────────
 ;  This is the case that decides whether a fresh install is protected at all. If
 ;  the last fallback were dropped, the wall would be silently inert on every
-;  machine that has never calibrated reply timers — on by default, doing nothing.
+;  machine that has never drawn a region — on by default, doing nothing.
 ;
 ;  CW_RegionRaw is what is checked, because it is the whole of the decision AND it
 ;  answers without a window in front, which is what lets this run headless.
@@ -64,24 +63,21 @@ IniWrite("135", MMA_CFG, "NextFu", "RegionY")
 IniWrite("727", MMA_CFG, "NextFu", "RegionH")
 Check("derived from NextFu", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 
-IniWrite("10,20,300,800", MMA_CFG, "ReplyBox", "Region")
-Check("ReplyBox beats derived", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
-
 IniWrite("5,6,700,900", MMA_CFG, "ClickWall", "Region")
-Check("ClickWall beats both", Raw(CW_RegionRaw()), "5,6,700,900 ClickWall client")
+Check("ClickWall beats derived", Raw(CW_RegionRaw()), "5,6,700,900 ClickWall client")
 
 ; A malformed region is IGNORED, not obeyed. Obeyed, it would wall a
 ; two-pixel rectangle somewhere near the origin and read as the feature being off.
 IniWrite("garbage", MMA_CFG, "ClickWall", "Region")
-Check("malformed falls through", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+Check("malformed falls through", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 IniWrite("1,2,3", MMA_CFG, "ClickWall", "Region")
-Check("too few fields falls through", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+Check("too few fields falls through", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 IniWrite("0,0,4,4", MMA_CFG, "ClickWall", "Region")
-Check("too small falls through", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+Check("too small falls through", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 
 ; ── Screen Map beats every hand-set rectangle (2026-11-29) ───────────────────
-;  ClickWall + ReplyBox + NextFu are all set at this point, so each case below is
-;  also proving that Screen Map's answer wins over all three.
+;  NextFu is set at this point, so each case below is
+;  also proving that Screen Map's answer wins over it.
 SmFile(src, hwnd, lst) {
     try FileDelete(MMA_DETECTOR)
     IniWrite(src, MMA_DETECTOR, "detector", "source")
@@ -96,15 +92,15 @@ SmFile("screenmap", "4242", "")
 Check("Screen Map: no list here = no wall", CW_RegionRaw(), 0)
 Check("...and it says why (0, not unset)", CW_SmList(), 0)
 SmFile("screenmap", "-", "0,140,520,1200")
-Check("old Screen Map (no hwnd=) falls back", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+Check("old Screen Map (no hwnd=) falls back", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 SmFile("ahk", "4242", "0,140,520,1200")
-Check("old detector's file falls back", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+Check("old detector's file falls back", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 SmFile("screenmap", "4242", "0,140,x,1200")
 Check("garbled list = no wall", CW_RegionRaw(), 0)
 SmFile("screenmap", "999999991", "0,140,520,1200")
 Check("its window is gone = nothing to wall", Rect(CW_Region()), "none")
 try FileDelete(MMA_DETECTOR)
-Check("no status file falls back", Raw(CW_RegionRaw()), "10,20,300,800 ReplyBox client")
+Check("no status file falls back", Raw(CW_RegionRaw()), "0,135,401,727 NextFu screen")
 IniWrite("", MMA_CFG, "ClickWall", "Region")
 
 ; ── the two coordinate spaces ────────────────────────────────────────────────
@@ -113,12 +109,11 @@ IniWrite("", MMA_CFG, "ClickWall", "Region")
 ;  and plays them back — a few hundred pixels away from the list, on every machine,
 ;  looking exactly like the feature simply not working.
 IniWrite("", MMA_CFG, "ClickWall", "Region")
-IniDelete(MMA_CFG, "ReplyBox", "Region")
 ; A screen-space region needs no window and comes back unchanged.
 Check("NextFu resolves as screen", Rect(CW_Region()), "0,135,401,727")
 ; A client-space one with no window to measure against REFUSES, rather than
 ; passing the numbers through as if they were screen coordinates.
-IniWrite("10,20,300,800", MMA_CFG, "ReplyBox", "Region")
+IniWrite("10,20,300,800", MMA_CFG, "ClickWall", "Region")
 IniWrite("no such window exists 4b8f2", MMA_CFG, "ClickWall", "WinMatch")
 Check("client region, no window", Rect(CW_Region()), "none")
 ; Same again with WinMatch blank: there is nothing it could be relative TO.
@@ -237,7 +232,6 @@ IniWrite("1", MMA_CFG, "Settings", "ClickWall")
 ; No region, no wall — and no exception either. A machine with a broken [NextFu]
 ; must lose the guard, not the engine.
 IniWrite("0,0,0,0", MMA_CFG, "ClickWall", "Region")
-IniDelete(MMA_CFG, "ReplyBox", "Region")
 IniWrite("0", MMA_CFG, "NextFu", "RegionX")
 Check("no region at all", Rect(CW_RegionRaw()), "none")
 CW_Arm()

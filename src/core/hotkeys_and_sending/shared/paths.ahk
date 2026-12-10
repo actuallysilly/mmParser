@@ -258,7 +258,6 @@ MMA_ScriptPath(name) {
                 MMA_ROOT "\src\tools\timer",
                 MMA_ROOT "\src\tools\tab_marks",
                 MMA_ROOT "\src\tools\stats_overlay",
-                MMA_ROOT "\src\tools\reply_box",
                 MMA_ROOT "\src\tools\idea_catcher",
                 MMA_ROOT "\src\tools\sequence_recorder",
                 MMA_ROOT "\src\tools\automation",

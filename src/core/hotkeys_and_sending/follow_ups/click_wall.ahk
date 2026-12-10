@@ -65,7 +65,7 @@
 ;
 ;  ─── CONFIG ─────────────────────────────────────────────────────────────────
 ;  [ClickWall] in settings.cfg. Region is the only one that matters, and it has a
-;  three-step fallback so a fresh install needs no calibration at all — see
+;  fallback chain so a fresh install needs no calibration at all — see
 ;  CW_Region. Everything else is a tuning number with a working default.
 ; ═══════════════════════════════════════════════════════════════════════════════
 
@@ -83,12 +83,11 @@ global CW_NO_REGION_SAID := false
 global CW_WATCHDOG_MS := 8000
 
 ; Written out on first run so the whole section is visible and hand-editable, the
-; same way reply_box.ahk and stats_overlay.ahk seed theirs. Region is seeded EMPTY
-; on purpose and that is not the same statement it is for reply timers: empty here
-; means "use the fallback chain", which for an ordinary install resolves to the
+; same way stats_overlay.ahk seeds its own. Region is seeded EMPTY on purpose:
+; empty here means "use the fallback chain", which for an ordinary install resolves to the
 ; list beside the [NextFu] pane and needs nothing calibrated. Fill it in only to
-; overrule that — and write it in the WINDOW's client coordinates, like the reply
-; timer region it sits next to, not screen ones. See CW_RegionRaw.
+; overrule that — and write it in the WINDOW's client coordinates, not screen
+; ones. See CW_RegionRaw.
 if (IniRead(MMA_CFG, "ClickWall", "HoldMaxMs", "") = "") {
     for k, v in Map("Region","", "WinMatch","Infloww Messages"
                   , "HoldMaxMs","6000", "Verify","1"
@@ -129,15 +128,11 @@ CW_Cfg() {
         patchMin: LOG_IniInt(MMA_CFG, "ClickWall", "PatchMinPct",   88)}
 }
 
-; Which rectangle to wall, and WHICH COORDINATE SPACE it is written in. Three
-; sources, most specific first, so the common install needs no calibration and an
+; Which rectangle to wall, and WHICH COORDINATE SPACE it is written in. After
+; Screen Map (below), two sources, most specific first, so the common install needs no calibration and an
 ; unusual one can still say exactly what it means:
 ;
 ;   [ClickWall] Region   drawn by hand. Wins outright. CLIENT coordinates.
-;   [ReplyBox] Region    the conversation list, already measured — it is the
-;                        rectangle the reply timers draw their boxes in, and it is
-;                        the same list this wall is protecting. If reply timers are
-;                        calibrated, the wall is too, for free. CLIENT.
 ;   [NextFu] Region      derived. The follow-up walker OCRs the CONVERSATION pane,
 ;                        so its left edge is where the pane starts, which is where
 ;                        the list ends. Everything left of it, over the same rows,
@@ -145,15 +140,15 @@ CW_Cfg() {
 ;                        keep in step. SCREEN, because that is what NextFu is.
 ;
 ; ─── THE TWO SPACES ARE NOT INTERCHANGEABLE, AND MIXING THEM IS SILENT ────────
-; The first version of this file read all three as screen coordinates. Nothing
+; The first version of this file read every source as screen coordinates. Nothing
 ; would have complained: a client rectangle IS a plausible screen rectangle, so the
 ; wall would have gone up, held clicks, and played them back — a few hundred pixels
 ; from where the user was actually clicking, on a list it was not covering. Every
 ; symptom would have pointed at the feature "not working" rather than at a unit.
 ;
-; They are stored the way they are for a reason on both sides. The calibrated ones
-; are client-relative so that moving or maximising Infloww takes them along
-; (reply_box.ahk's RB_Region and tab_marks.ahk say the same); [NextFu] is screen
+; They are stored the way they are for a reason on both sides. The hand-drawn one
+; is client-relative so that moving or maximising Infloww takes them along
+; (tab_marks.ahk says the same); [NextFu] is screen
 ; because OCR.FromRect takes screen coordinates. So the space is carried WITH the
 ; rectangle here, and CW_Region does the conversion once, at the edge.
 ; Screen Map's answer for the window in front:
@@ -192,11 +187,6 @@ CW_RegionRaw() {
     r := CW_ParseRegion(Trim(IniRead(MMA_CFG, "ClickWall", "Region", "")), "ClickWall")
     if r {
         r.client := true, r.src := "ClickWall"
-        return r
-    }
-    r := CW_ParseRegion(Trim(IniRead(MMA_CFG, "ReplyBox", "Region", "")), "ReplyBox")
-    if r {
-        r.client := true, r.src := "ReplyBox"
         return r
     }
     x := LOG_IniInt(MMA_CFG, "NextFu", "RegionX", 401)
@@ -334,9 +324,8 @@ CW_Arm(*) {
             CW_NO_REGION_SAID := true
             LOG_Bail("clickwall", "the click wall is on but there is no region to"
                                 . " wall — set [ClickWall] Region to 'x,y,w,h' in"
-                                . " settings.cfg, or calibrate the reply-timer"
-                                . " list, which the wall reuses. Clicks are NOT"
-                                . " being held.")
+                                . " settings.cfg (or turn Screen Map on)."
+                                . " Clicks are NOT being held.")
         }
         return
     }

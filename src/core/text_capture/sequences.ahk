@@ -23,23 +23,6 @@ if (IniRead(SEQ_CFG, "Discord", "HeaderW", "") = "") {
         try IniWrite(v, SEQ_CFG, "Discord", k)
 }
 
-openFarmolijerSeq() {
-    Run "discord://"
-    WinWaitActive "ahk_exe Discord.exe",, 5
-    Sleep 400
-    clickOn([24, 42]) ;DM icon
-    Sleep 100
-    clickOn([217, 46]) ;find or start a convo
-    Sleep 500
-    clickOn([815, 400]) ;Modal
-    Send "Farmolijer"
-    Sleep 100
-    clickOn([724, 1021])
-
-}
-
-HK_Bind("seq.openFarmolijer", openFarmolijerSeq)
-
 ; ── Discord channel header ────────────────────────────────────────────────────
 ;  The Ctrl+click import routes a mass to the right model by reading the channel
 ;  name Discord has open: "#-aliw-staff-chat" -> "aliw" -> the Aliw model.

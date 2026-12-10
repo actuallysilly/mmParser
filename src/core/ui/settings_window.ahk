@@ -12,24 +12,8 @@
 ; A file that names a function includes the file that defines it; AHK loads any
 ; given file once, so saying so twice costs nothing.
 #Include "theme.ahk"
-; Same reasoning as theme.ahk above: the Reply timers block on the General tab
-; parses and previews tiers with RB_ParseTier / RB_CleanHex, and a file that names
-; a function includes the file that defines it. reply_tiers.ahk is pure — no
-; timers, no ini writes, nothing that runs at load — so it is safe to pull into a
-; window process that will never paint a box itself.
-#Include "../../tools/reply_box/reply_tiers.ahk"
-; And the same again for the Reply timers "Calibrate the list…" button, which
-; draws its box with OcrSelectRegion. main_window.ahk happens to include this
-; already, so the app worked without it — which is exactly the shape of the bug
-; the theme.ahk comment above describes, and #Warn caught it here: "this local
-; variable appears to never be assigned a value: OcrSelectRegion". AHK loads any
-; given file once, so naming it twice costs nothing.
+; OcrSelectRegion (the drag-a-box picker) for the windows this file builds.
 #Include "../text_capture/ocr_grab.ahk"
-; And the dot scan, for "Calibrate a row…". Shared with screen/reply_box.ahk
-; rather than reimplemented here, which is the whole point of that file existing —
-; a calibrator that finds the dot its own way measures a row height the service
-; will not agree with. See the header of reply_scan.ahk.
-#Include "../../tools/reply_box/reply_scan.ahk"
 ; ═══════════════════════════════════════════════════════════════════════════════
 ;  settings_window.ahk — every setting in MMA, in one window, on eight tabs.
 ; ───────────────────────────────────────────────────────────────────────────────
@@ -140,10 +124,6 @@ OpenSettings(*) {
          . " Changing it restarts the message scripts and the mass engine.")
     sg.SetFont("s9")
     y += 56
-
-    ; Reply timers lived here. They are a tool, not something MMA itself needs,
-    ; so they are in the Tools window now (ui\tools_settings.ahk) — General holds
-    ; only what you have asked to be on it.
 
     ; ═══════════════════════════════════════════════════════════════════════════
     ;  Tab 2 — Models: who they are, and which one MMA thinks is on screen.

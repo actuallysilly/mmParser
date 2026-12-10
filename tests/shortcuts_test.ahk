@@ -104,7 +104,7 @@ for L in lines {
 }
 ; The commented-out examples too. Nothing at runtime ever reads these, so a
 ; rename would rot them silently until the day you uncomment one.
-for id in ["gui.toggleReplyBox", "gui.actions", "gui.quickActions",
+for id in ["gui.actions", "gui.quickActions",
            "gui.hotstringMenu"]
     Ck("commented example " id " is real", HK_META.Has(id) ? 1 : 0, 1)
 

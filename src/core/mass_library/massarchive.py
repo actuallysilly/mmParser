@@ -200,7 +200,7 @@ def export_text(rec: dict) -> str:
     v = val("mass")
     if v != "":
         v = v.replace("\r\n", "\n").replace("\r", "\n")
-        result += f"!mma\n{v}\n---\n" if "\n" in v else f"!mma {v}\n"
+        result += f"!mm\n{v}\n---\n" if "\n" in v else f"!mm {v}\n"   # !mm, not !mma (Silly, 2026-12-10)
     for gi, grp in enumerate((("fu1", "fu1_5", "fu1_7"), ("fu2", "fu2_5", "fu2_7"), ("fu3", "fu3_5", "fu3_7")), 1):
         block = "".join(val(p) + "\n" for p in grp if val(p) != "") + branch_lines(f"fu{gi}")
         if block != "":
