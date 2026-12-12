@@ -658,14 +658,62 @@ ArchiveExportDialog(owner, all, query := "") {
     }
 }
 
+; "Export !mma" (Silly, 2026-12-12): ALL of the open model's masses go to the
+; CLIPBOARD, one after another, each under its own `!mm` — which is exactly what
+; the triple parse (SplitMasses in parser.ahk) splits on, so pasting the export
+; back into the same box refills slots 1-3. The slot on screen is read from the
+; boxes, so unsaved edits are included; the other slots come from masses.json.
+; A slot with no mass text is skipped: without its `!mm` line it could not be
+; told apart from the mass before it on the way back in.
 ExportMMA(*) {
-    global tabs, edCtrls, edPaste
-    mNo     := tabs.Value
+    global tabs, edCtrls, massNoCurrent, MASS_SLOTS
+    mNo   := tabs.Value
+    shown := (mNo >= 1 && mNo <= massNoCurrent.Length) ? massNoCurrent[mNo] : 0
+    doc   := MASS_Load()
+    out := "", got := [], skipped := []
+    Loop MASS_SLOTS {
+        slot := A_Index
+        rec  := (slot = shown) ? "" : MASS_Get(doc, mNo, slot)
+        txt  := ExportOneMass(mNo, rec)
+        if (txt = "") {
+            skipped.Push(slot)
+            continue
+        }
+        out .= (out = "" ? "" : "`n`n") txt
+        got.Push(slot)
+    }
+    if (out = "") {
+        ToolTip("Nothing to export: " ModelNameForSlot(mNo) " has no masses")
+        SetTimer(() => ToolTip(), -3000)
+        return
+    }
+    A_Clipboard := out
+    msg := "Copied " ModelNameForSlot(mNo) " mass " ExportJoin(got) " to the clipboard"
+    if skipped.Length
+        msg .= "`nMass " ExportJoin(skipped) " empty, left out"
+    LOGI("gui.export", msg)
+    ToolTip(msg)
+    SetTimer(() => ToolTip(), -3000)
+}
+
+ExportJoin(arr) {
+    s := ""
+    for i, v in arr
+        s .= (i > 1 ? ", " : "") v
+    return s
+}
+
+; One mass as export text, or "" when it has no mass line. `rec` is a stored
+; record (Map), or "" to read the model's tab boxes instead.
+ExportOneMass(mNo, rec) {
+    global edCtrls
     result  := ""
     fuGroups := [["fu1","fu1_5","fu1_7"], ["fu2","fu2_5","fu2_7"], ["fu3","fu3_5","fu3_7"]]
     ppvFus   := ["ppv_f1", "ppv_f2", "ppv_f3"]
 
     GetVal(prop) {
+        if (rec is Map)
+            return rec.Has(prop) ? Trim(rec[prop]) : ""
         ck := "m" mNo "_" prop
         return edCtrls.Has(ck) ? Trim(edCtrls[ck].Value) : ""
     }
@@ -688,7 +736,9 @@ ExportMMA(*) {
     }
 
     v := GetVal("mass")
-    if (v != "") {
+    if (v = "")
+        return ""
+    {
         v := StrReplace(StrReplace(v, "`r`n", "`n"), "`r", "`n")
         ; A mass that spans lines cannot go on the marker line — the line ends at
         ; the first break and the rest would come back as follow-ups. It is written
@@ -727,5 +777,5 @@ ExportMMA(*) {
     if (block != "")
         result .= "`n" block
 
-    edPaste.Value := Trim(result)
+    return Trim(result)
 }

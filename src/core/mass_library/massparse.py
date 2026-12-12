@@ -91,6 +91,18 @@ def labelled_line(s: str) -> bool:
     return branch_marker(t) is not None
 
 
+def strip_bump(line: str) -> str:
+    """MassStripBump: `bump` / `(bump)` on a `!mm` line is a team tag (don't unsend
+    the previous mass), dropped with the marker. `(bump)` anywhere on the line, a
+    bare `bump` only straight after the marker."""
+    t = _trim(line)
+    if not re.match(r"!?mma?(?:[\s:]|$)", t, I):
+        return line
+    t = re.sub(r"\s*\(\s*bump\s*\)", "", t, flags=I)
+    t = re.sub(r"^(!?mma?\s*:?)\s*bump\b\s*", r"\1 ", t, flags=I)
+    return _trim(t)
+
+
 def mass_header_block(lines: list[str]):
     hi = next((i for i, ln in enumerate(lines) if re.fullmatch(r"!?mm[a]?\s*:?\s*", _trim(ln), I)), None)
     if hi is None:
@@ -272,7 +284,7 @@ class _Fill:
 
     def run(self, lines: list[str]) -> None:
         rec = self.rec
-        lines = [ln for ln in lines if not re.match(r"--(?:\s|$)", _trim(ln), A)]
+        lines = [strip_bump(ln) for ln in lines if not re.match(r"--(?:\s|$)", _trim(ln), A)]
         mass_found = False
         hdr = mass_header_block(lines)
         if hdr:

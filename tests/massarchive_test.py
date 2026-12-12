@@ -94,7 +94,7 @@ for f in MASS_Fields()
 {lift(ROOT / "src/core/mass_library/archive.ahk", ["ArchiveFile", "ReadArchiveEntries", "DeleteArchiveEntry", "NormalizeMass",
                                       "ArchiveDayStamp", "ArchiveFindDuplicate", "ArchiveFlatten",
                                       "ArchiveMatchesTerms", "ArchiveExportSeparator", "ArchiveExportModelKey",
-                                      "ExportMMA"])}
+                                      "ExportOneMass"])}
 
 AsMap(e) => Map("ts", e.ts, "model", e.model, "content", e.content, "preview", e.preview)
 inp := JSON.Parse(FileRead(A_Args[3], "UTF-8"))
@@ -127,8 +127,7 @@ ex := []
 for rec in inp["records"] {{
     for f, v in rec
         edCtrls["m1_" f].Value := v
-    ExportMMA()
-    ex.Push(edPaste.Value)
+    ex.Push(ExportOneMass(1, ""))
 }}
 out["export"] := ex
 out["sep"] := ArchiveExportSeparator()

@@ -86,6 +86,14 @@ MADE_UP = [
     "!mm x\nf1 a\nf1.4 ignored in keyword mode",
     "f1 one\nf2 two",
     "!mm\n!mm second marker",
+    # `bump` is a team tag dropped with the marker (Silly, 2026-12-12)
+    "!mm (bump) also what do you like abt me?\n\nf1 one",
+    "!mm bump also what do you like abt me?\nf1 one",
+    "!MM: (Bump) hi\n\nfirst",
+    "!mm hey (bump)\n\nfirst",
+    "!mm (bump)\nline one\nline two\n---\n\nfu",
+    "!mm u could bump into me\n\nfirst",
+    "!mm (bump) one\n\na\n\n!mm bump two\n\nb",
 ]
 
 cases = [c for c in real + MADE_UP]

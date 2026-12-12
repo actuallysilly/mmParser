@@ -496,6 +496,21 @@ FillPpvFollowUps(groups, gi, mNo) {
     return gi + 1
 }
 
+; `bump` / `(bump)` on a `!mm` line is a team tag, not message text (Silly,
+; 2026-12-12): "don't unsend the previous mass". It is dropped with the marker,
+; so `!mm (bump) also what do you like abt me?` sends only the question, and a
+; lone `!mm (bump)` becomes a bare header with the mass in the block under it.
+; `(bump)` goes anywhere on the marker line; a bare `bump` only straight after
+; the marker, so the word inside a message ("bump into me") is never touched.
+MassStripBump(line) {
+    t := Trim(line)
+    if !RegExMatch(t, "i)^!?mma?([\s:]|$)")
+        return line
+    t := RegExReplace(t, "i)\s*\(\s*bump\s*\)", "")
+    t := RegExReplace(t, "i)^(!?mma?\s*:?)\s*bump\b\s*", "$1 ")
+    return Trim(t)
+}
+
 FillTab(lines, mNo) {
     global
     ; ── strip -- comments ─────────────────────────────────────────────────────
@@ -511,7 +526,7 @@ FillTab(lines, mNo) {
     for _, rawLn in lines {
         if RegExMatch(Trim(rawLn), "^--(\s|$)")
             continue
-        cleaned.Push(rawLn)
+        cleaned.Push(MassStripBump(rawLn))
     }
     lines := cleaned
 
