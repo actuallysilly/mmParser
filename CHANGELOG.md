@@ -1,21 +1,6 @@
 ﻿# Changelog
 
-## Unreleased
-
-### Changed
-
-- **Export !mma** copies all of the open model's masses to the clipboard, each under its own
-  `!mm`, so pasting the export back refills masses 1–3.
-- The parser drops a `bump` / `(bump)` tag on a `!mm` line (it means "don't unsend the
-  previous mass" and is not message text).
-
-### Removed
-
-- **Navigation keys** (`nav.ahk`): mark unread, focus textbox / top chat, next chat, click
-  unread / home / PPV notification. Also **Send + remember** (Enter in Chrome) and
-  **Recover last message** (Ctrl+Shift+Z). See `docs/dead_features.md`.
-
-## 3.0.0 — 2026-12-10
+## 3.0.0 — 2026-12-12
 
 ### New folder layout (breaking)
 
@@ -46,11 +31,18 @@
 
 - OCR to clipboard moved to **Ctrl+Win+O** (was Ctrl+Shift+Win+R).
 - Export writes masses under **`!mm`** (was `!mma`). Both still parse.
+- **Export !mma** copies all of the open model's masses to the clipboard, each under its own
+  `!mm`, so pasting the export back refills masses 1–3.
+- The parser drops a `bump` / `(bump)` tag on a `!mm` line (it means "don't unsend the
+  previous mass" and is not message text).
 
 ### Removed
 
 - **Reply timers**, and their section in the Tools window. See `docs/dead_features.md`.
 - **Open Farmolijer DM** (Ctrl+Shift+Win+F).
+- **Navigation keys** (`nav.ahk`): mark unread, focus textbox / top chat, next chat, click
+  unread / home / PPV notification. Also **Send + remember** (Enter in Chrome) and
+  **Recover last message** (Ctrl+Shift+Z). See `docs/dead_features.md`.
 
 ## 2.1.0 — 2026-11-26
 

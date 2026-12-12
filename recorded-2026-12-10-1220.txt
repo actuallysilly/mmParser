@@ -1,0 +1,6 @@
+﻿; recorded 2026-12-10 12:20. Rename me, add type/key steps.
+click list_heading 49% 26%
+wait 1531
+click list_heading 97% 39%
+wait 4485
+click list 86% 16%
