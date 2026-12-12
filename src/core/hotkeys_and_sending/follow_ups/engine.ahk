@@ -27,7 +27,8 @@
 ; ═══════════════════════════════════════════════════════════════════════════════
 
 #Include "runtime.ahk"
-#Include "../nav_hotkeys/nav.ahk"
+; The AI suite's launchers (MockflowwOpen, MockflowwBotsOpen, …), bound in UtilBind.
+#Include "../../../ai/chat_lab/ai_suite.ahk"
 #Include "../../../ai/shift_helpers/grammar.ahk"
 #Include "../../../ai/shift_helpers/suggest.ahk"
 #Include "../../ppv_picker/ppvpick.ahk"
@@ -73,7 +74,23 @@ Loop MASS_MODELS
 MassBindActive()
 MassBindSelect()
 
-NavBind()
+UtilBind()
+
+; The [util] keys. They were bound in nav.ahk with the navigation keys, which
+; were deleted 2026-12-12 (Silly) along with that file; see docs/dead_features.md.
+; No keys here — every key lives in hotkeys.ini.
+UtilBind() {
+    HK_Bind("util.clickSecondGrey",  ClickSecondGrey)
+    HK_Bind("util.fixGrammarCasual", FixGrammarCasual)
+    HK_Bind("util.fixGrammarAlice",  FixGrammarAlice)
+    HK_Bind("util.suggest",          SuggestOpen)
+    HK_Bind("util.ppvPick",          PpvPickOpen)
+    HK_Bind("util.sales",            SalesShow)
+    HK_Bind("util.reword",           RewordMessage)
+    HK_Bind("util.chatView",         ChatViewOpen)
+    HK_Bind("util.testFlow",         MockflowwBotsOpen) ; TestFlow's key: Mockfloww on bot vs bot
+    HK_Bind("util.shiftViewer",      MockflowwOpen)     ; Fan Viewer's key, now Mockfloww
+}
 
 ; ── the lock badge ────────────────────────────────────────────────────────────
 ;  Lock mode aims every shared key at one model and takes the "which model?"

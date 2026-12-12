@@ -16,7 +16,7 @@
 ;
 ;  A script attaches behaviour by id and never names a key:
 ;
-;      HK_Bind("nav.unread", Unread)
+;      HK_Bind("util.suggest", SuggestOpen)
 ;
 ;  To CHANGE a key: edit hotkeys.ini, or use the Hotkeys GUI. Never touch code.
 ;  To ADD a hotkey: HK_Def(...) below + a line in hotkeys.ini + one HK_Bind call.
@@ -237,15 +237,6 @@ HK_Context("discord", (*) => WinActive("ahk_exe Discord.exe"))
 ; ── the declarations ──────────────────────────────────────────────────────────
 ;  Keep in step with hotkeys.ini. HK_Init() reports drift in either direction.
 
-HK_Section("nav", "Navigation")
-HK_Def("nav.unread",      "Mark unread / drag back",   , "engine.ahk")
-HK_Def("nav.focusAuto",   "Focus textbox or top chat", , "engine.ahk")
-HK_Def("nav.nextChat",    "Next chat down",            , "engine.ahk")
-HK_Def("nav.focusTop",    "Focus top chat",            , "engine.ahk")
-HK_Def("nav.clickUnread", "Click unread button",       , "engine.ahk")
-HK_Def("nav.clickHome",   "Click home",                , "engine.ahk")
-HK_Def("nav.clickPpv",    "Click PPV notification",    , "engine.ahk")
-
 HK_Section("mass.1", "Mass — model 1")
 HK_Def("mass.1.fu1",      "Follow-up 1",                  , "engine.ahk")
 HK_Def("mass.1.fu2",      "Follow-up 2",                  , "engine.ahk")
@@ -347,9 +338,6 @@ HK_Def("mass.select.m3",   "Active model = 3",    , "engine.ahk")
 ; screen naming it until you press this again. See core/active_model.ahk.
 HK_Def("mass.select.lock", "Lock / unlock the active model", , "engine.ahk")
 
-HK_Section("chat", "Chat")
-HK_Def("chat.captureEnter", "Send + remember last message", "chrome", "engine.ahk")
-
 HK_Section("seq", "Sequences")
 HK_Def("seq.copyDiscordMsg", "Copy Discord message → parse", "discord", "sequences.ahk")
 HK_Def("seq.selectTopPpv",   "Select top PPV",                , "sequences.ahk")
@@ -359,7 +347,6 @@ HK_Def("seq.mmGather",       "MM Gatherer: save every mass in this channel (agai
 ;                          ready to assign in the Hotkeys GUI.
 
 HK_Section("util", "Utilities")
-HK_Def("util.recoverMsg",      "Recover last typed message", , "engine.ahk")
 HK_Def("util.clickSecondGrey", "Click 2nd grey icon (composer test; no key: F24 sends PPV)", , "engine.ahk")
 ; Rewrites the message box through the local model (chat/grammar.ahk).
 HK_Def("util.fixGrammarCasual", "Fix grammar — casual",      , "engine.ahk")
@@ -485,7 +472,7 @@ HK_Key(id) {
 
 ; AHK hands a hotkey's callback the hotkey's own name as an argument. Feature
 ; functions don't want it, so it gets absorbed here — once — which is what keeps
-; every call site a plain `HK_Bind("nav.unread", Unread)`.
+; every call site a plain `HK_Bind("util.suggest", SuggestOpen)`.
 _HK_Wrap(id, fn) {
     return (*) => _HK_Fire(id, fn)
 }
@@ -811,11 +798,11 @@ HK_Migrate() {
 ;
 ;   [mass.N] / [mass.active]   fu1 ← altFu1, fu1short, mFu1   (and 2, 3)
 ;                              ppv ← mPpv     ppvFus ← b1Ppv, mPpvFus
-;   [nav]                      unread ← unreadLeft
 ;   [cap]                      enterPass ← enterPass1, enterPass2
 ;
 ; Plus lines nothing has read for a release or more: brPick/brFu2/brFu3/brPpv,
-; [util] debugGrey, [automation] hopKebabs.
+; [util] debugGrey, [automation] hopKebabs, and the navigation keys
+; ([nav], [chat] captureEnter, [util] recoverMsg) deleted 2026-12-12.
 HK_MigrateOverloads() {
     secs := ["mass.active"]
     Loop 12
@@ -828,7 +815,9 @@ HK_MigrateOverloads() {
         for dead in ["brPick", "brFu2", "brFu3", "brPpv"]
             try IniDelete(HK_INI, sec, dead)
     }
-    _HK_Fold("nav", "unread", "unreadLeft")
+    try IniDelete(HK_INI, "nav")
+    try IniDelete(HK_INI, "chat", "captureEnter")
+    try IniDelete(HK_INI, "util", "recoverMsg")
     _HK_Fold("cap", "enterPass", "enterPass1", "enterPass2")
     try IniDelete(HK_INI, "util", "debugGrey")
     try IniDelete(HK_INI, "automation", "hopKebabs")

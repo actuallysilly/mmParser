@@ -245,7 +245,6 @@ MMA_ScriptPath(name) {
     for dir in [MMA_ACC_DIR, MMA_CONTENT,
                 MMA_ROOT "\src\core\hotkeys_and_sending\follow_ups",
                 MMA_ROOT "\src\core\hotkeys_and_sending\hotstrings",
-                MMA_ROOT "\src\core\hotkeys_and_sending\nav_hotkeys",
                 MMA_ROOT "\src\core\mass_library",
                 MMA_ROOT "\src\core\text_capture",
                 MMA_ROOT "\src\core\ppv_picker",

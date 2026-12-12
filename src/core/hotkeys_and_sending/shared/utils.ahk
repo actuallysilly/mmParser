@@ -66,11 +66,6 @@ global MASS_CUR_MODEL := 1
 Afk := false
 ClearInterval := 1000*30 ; 60s
 
-; topChat is the top chat row's [x, y] and belongs to coords.ahk. This used to say
-; `global topChat := 300`, which ran AFTER coords.ahk in the engine and turned the
-; point into a number, so focusAuto's clickOn(topChat) threw "Integer has no
-; property named __Item" (known since 2026-07-12, AHK_engine.log). Declared only.
-global topChat
 ; # Win
 ; ^ CTRL
 ; ! ALT
@@ -1295,15 +1290,6 @@ HotstringKeys_Register()
 ; script that can SEND may own it. HSQ_Register decides which script that is.
 HSQ_Register()
 
-Unread() {
-    MouseGetPos &cx, &cy
-    CoordMode "Mouse", "Screen"
-    MouseClickDrag "Left", cx, cy, cx - 300, cy, 5
-    MouseMove cx - 50, cy + 60, 0
-}
-
-
-
 ; AFK — removed 2026-11-28 (Silly: "deprecated fully"). AfkClick clicked fixed
 ; screen positions, and a CheckAFK timer ran every second in EVERY script that
 ; includes this file, starting a click loop on an unset variable after 1 min idle.
@@ -1347,53 +1333,6 @@ clickReturn(coord){
     MouseMove coord[1], coord[2], 0
     Click
     MouseMove sx, sy, 0
-}
-
-_lastTyped := ""
-
-RecoverLastMsg() {
-    global _lastTyped
-    if _lastTyped = ""
-        return
-    focusTextbox()
-    Sleep 80
-    A_Clipboard := _lastTyped
-    Send "^v"
-}
-
-focusTextbox(){
-    MouseMove 800, 950
-    Click
-}
-
-focusTop(){
-    MouseMove 220,315
-    Click
-}
-
-_savedChatX := 220
-_savedChatY := 315
-
-focusAuto(){
-    global _savedChatX, _savedChatY, topChat
-    MouseGetPos &mx, &my
-    if (mx < 400) {
-        _savedChatX := mx
-        _savedChatY := my
-        focusTextbox()
-    } else {
-        ; A script without coords.ahk has no top-chat point: fall back to coords'
-        ; own value rather than throw.
-        clickOn(IsSet(topChat) && IsObject(topChat) ? topChat : [181, 308])
-        if (_savedChatY > 900)
-            Send "{WheelDown 4}"
-    }
-}
-
-nextChat(){
-   MouseGetPos &cx, &cy
-   MouseMove cx, cy + 100
-   MouseClick
 }
 
 ; ─── Crash logging ────────────────────────────────────────────────────────────

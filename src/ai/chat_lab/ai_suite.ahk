@@ -7,7 +7,7 @@
 ;  debug view.
 ; ───────────────────────────────────────────────────────────────────────────────
 ;  Its own file because two processes need it: the engine binds the hotkeys
-;  ([util] testFlow / shiftViewer / chatView, see chat\nav.ahk),
+;  ([util] testFlow / shiftViewer / chatView, see UtilBind in follow_ups\engine.ahk),
 ;  and the main window's Tools window has a button for each. A launcher that
 ;  lived in the engine's chat\suggest.ahk was one the Tools window could not call.
 ;

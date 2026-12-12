@@ -29,3 +29,21 @@ with fixed screen coordinates.
 
 **Where it was.** `openFarmolijerSeq` in `src/core/text_capture/sequences.ahk`, hotkey
 `seq.openFarmolijer`.
+
+## Navigation keys, Send + remember, Recover last message — removed 2026-12-12
+
+**What it did.** `nav.ahk`, loaded by the engine, bound the `[nav]` keys: mark unread
+(drag left, Alt+- / Shift+Left), focus textbox or top chat (Alt+Space), next chat (Down),
+focus top chat (Up), click unread / home / PPV notification (Del / End / PgDn). Every one
+clicked fixed 1920×1032 coordinates. It also owned `chat.captureEnter`: in Chrome, Enter
+copied the box before sending so `util.recoverMsg` (Ctrl+Shift+Z) could paste it back.
+
+**Why it went.** Silly, 2026-12-12: "delete everything regarding nav.ahk and the nav
+hotkeys". features.html verdict before that: "completely broken uses absolute positioning";
+Recover: "i think its broken" (CaptureEnter was Chrome-only, so it never saw an Infloww send).
+
+**Where it was.** `src/core/hotkeys_and_sending/nav_hotkeys/nav.ahk`; `Unread`, `focusAuto`,
+`focusTop`, `focusTextbox`, `nextChat`, `RecoverLastMsg`, `_lastTyped` in
+`shared/utils.ahk`; `home`, `ppvOpenNotif`, `unreadBtn`, `topChat` in `shared/coords.ahk`;
+the `[nav]` and `[chat]` sections and `[util] recoverMsg` in `hotkeys.default.ini`. The
+other `[util]` keys nav.ahk bound now bind in `UtilBind` in `follow_ups/engine.ahk`.

@@ -28,11 +28,7 @@ SM_12 := "F24"
 ; ─────────────────────────────────────────────────────────────────────────────
 
 chatheight   := 100
-home         := [95, 65]
-ppvOpenNotif := [1760, 110]
-unreadBtn    := [250, 250]
 
-topChat := [181, 308]
 secondChat := [177, 400]
 unreadsButton := [253, 248]
 fanSearchButton := [337, 105]
