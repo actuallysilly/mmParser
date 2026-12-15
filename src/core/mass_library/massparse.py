@@ -17,7 +17,7 @@ The format, briefly (parser.ahk has the long version of every rule):
     blank lines (f1, f2, f3, then a `ppv` group and its follow-ups)
   * `::name text` (or `::name` alone over its lines) is a branch's wording for
     the group it sits in
-  * `-- comment` lines are dropped; a `---` after a `ppv` fences a multi-line PPV
+  * any line starting `--` is a comment and dropped (`--idk baby` too); a `---` after a `ppv` fences a multi-line PPV
   * several `!mm` markers in one paste are several masses (triple parse)
 
 Two AHK habits are copied so the answers match: Trim() strips only spaces and
@@ -284,7 +284,7 @@ class _Fill:
 
     def run(self, lines: list[str]) -> None:
         rec = self.rec
-        lines = [strip_bump(ln) for ln in lines if not re.match(r"--(?:\s|$)", _trim(ln), A)]
+        lines = [strip_bump(ln) for ln in lines if not re.match(r"--(?!-)", _trim(ln), A)]
         mass_found = False
         hdr = mass_header_block(lines)
         if hdr:

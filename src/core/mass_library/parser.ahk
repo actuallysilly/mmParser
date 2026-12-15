@@ -514,17 +514,17 @@ MassStripBump(line) {
 FillTab(lines, mNo) {
     global
     ; ── strip -- comments ─────────────────────────────────────────────────────
-    ; A line that is `--` alone or begins with `-- ` is a comment, dropped before
-    ; any parsing. `---` (a multiline fence) is NOT a comment — its third
-    ; character is not whitespace.
+    ; Any line that begins with `--` is a comment, dropped before any parsing:
+    ; `-- note`, `--` alone and `--idk baby` alike (Silly, 2026-12-15: "-- is a
+    ; comment, the parser ignores them"; masses carry the fan's expected replies
+    ; that way). `---` and longer runs of dashes are NOT comments: those are the
+    ; multiline fence.
     ;
-    ; `--word` is no longer a branch marker (`::word` is), but it is still left
-    ; alone here rather than swallowed as a comment: masses in the wild contain
-    ; lines like "--sale ends tonight", and eating those would delete message text
-    ; on a rule the person pasting never agreed to.
+    ; Until 2026-12-15 `--word` with no space was kept as message text, to protect
+    ; a line like "--sale ends tonight". Silly overruled that.
     cleaned := []
     for _, rawLn in lines {
-        if RegExMatch(Trim(rawLn), "^--(\s|$)")
+        if RegExMatch(Trim(rawLn), "^--(?!-)")
             continue
         cleaned.Push(MassStripBump(rawLn))
     }
