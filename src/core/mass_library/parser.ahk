@@ -579,7 +579,11 @@ FillTab(lines, mNo) {
             ; Whether this line carries a keyword decides who owns it, so it is
             ; worked out BEFORE the branch check — a labelled line is never a
             ; captured one.
-            isLab := RegExMatch(t, "^(\S+)\s*(.*)", &m) && keyMap.Has(StrLower(m[1]))
+            ; One trailing colon on the label is allowed: `!mm: text`, `ppv: text`
+            ; and `f2: text` are the same labels as without it. Before 2026-12-15
+            ; `!mm:` here was no label, so a keyword paste that opened with it
+            ; came out with an empty mass.
+            isLab := RegExMatch(t, "^(\S+?):?(?=\s|$)\s*(.*)", &m) && keyMap.Has(StrLower(m[1]))
             if BranchLine(brReg, t, curGrp, mNo, &curBr, isLab)
                 continue
             if isLab {

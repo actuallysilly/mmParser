@@ -305,7 +305,9 @@ class _Fill:
                 t = _trim(ln)
                 if t == "":
                     continue
-                m = re.match(r"(\S+)\s*(.*)", t, A)
+                # One trailing colon on the label is allowed (`!mm: text`, `ppv:`),
+                # as in parser.ahk; before 2026-12-15 `!mm:` lost the mass here.
+                m = re.match(r"(\S+?):?(?=\s|$)\s*(.*)", t, A)
                 is_lab = bool(m) and m.group(1).lower() in KEY_MAP
                 used, cur_br = self.branch_line(t, cur_grp, cur_br, is_lab)
                 if used:
