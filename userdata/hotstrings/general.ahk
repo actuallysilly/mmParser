@@ -448,3 +448,13 @@ PpvNameToday()
 {
     snd("game rules: slowly edge to those pics and then send me a when you pass the stage")
 }
+
+; @added 2026-12-16 04:30
+:*:.howlongrthevids::
+{
+    snd("long enough to make you addicted")
+    snd("and i think tonight")
+    snd("we break every limit")
+    snd("every boundary")
+    snd("and go all the way for each other")
+}
