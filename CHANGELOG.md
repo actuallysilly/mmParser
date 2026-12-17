@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## 3.0.1 — 2026-12-17
+
+### Fixed
+
+- Parser: `!mm:` with a colon kept its mass in keyword mode.
+- Parser: any line starting with `--` is a comment, `--word` included.
+
+### New
+
+- Hotstring `.howlongrthevids`.
+
 ## 3.0.0 — 2026-12-12
 
 ### New folder layout (breaking)
